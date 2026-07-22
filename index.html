@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adarsh Kumar Singh — VLSI Design &amp; Verification Portfolio</title>
+<meta name="description" content="M.Tech ECE portfolio — Verilog, SystemVerilog and UVM projects with an interactive RTL waveform explorer.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+
+<!-- Favicon: simple inline SVG "chip" glyph -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='1' fill='%234fd6d2'/%3E%3Cpath stroke='%234fd6d2' stroke-width='1.5' d='M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4'/%3E%3C/svg%3E">
+</head>
+<body>
+
+<a href="#main" class="visually-hidden-focusable" style="position:absolute;left:-9999px;top:0;background:#fff;color:#000;padding:8px;z-index:100;">Skip to content</a>
+
+<nav class="nav">
+  <div class="container">
+    <a href="#top" class="nav-logo"><span class="dot">&#9635;</span> AKS<span style="color:var(--text-faint)">.rtl</span></a>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#explorer">Waveform Explorer</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact" class="nav-cta">Contact</a></li>
+    </ul>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">Menu</button>
+  </div>
+</nav>
+
+<main id="main">
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-tag">// status: open to VLSI &amp; verification internships</div>
+        <h1>Designing and verifying digital hardware, from
+          <span class="accent-verilog">gate</span> to
+          <span class="accent-sv">testbench</span> to
+          <span class="accent-uvm">signoff</span>.</h1>
+        <p class="lead">
+          M.Tech ECE, IIIT Allahabad. I write RTL, then try to break it with a
+          testbench of my own before anyone else has to — Verilog first,
+          SystemVerilog for the harder testbenches, UVM once it needs to scale.
+        </p>
+        <div class="hero-actions">
+          <a href="#explorer" class="btn btn-primary">Explore the waveforms</a>
+          <a href="#projects" class="btn-link">or jump straight to the projects &darr;</a>
+        </div>
+      </div>
+
+      <div class="hero-scope">
+        <div class="hero-scope-head">
+          <span><span class="rec">&#9679;</span> LIVE SCOPE</span>
+          <span>CH1 valid &middot; CH2 ready &middot; CH3 data</span>
+        </div>
+        <canvas id="hero-canvas" width="520" height="220" aria-label="Ambient animated waveform demo"></canvas>
+        <div class="hero-readout">9 projects &middot; 3 phases (Verilog / SV / UVM) &middot; 37 concepts documented along the way</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ ABOUT ============ -->
+  <section id="about">
+    <div class="container about-grid reveal">
+      <div>
+        <div class="eyebrow">About</div>
+        <h2 style="margin-bottom:20px; font-size: clamp(24px,3vw,32px);">I think in modules, not scripts.</h2>
+        <p>
+          I'm <strong>Adarsh Kumar Singh</strong>, an M.Tech ECE student and Placement Coordinator (ECE)
+          at IIIT Allahabad, focused on VLSI design and functional verification. My background spans
+          signal processing and applied ML, which is what pulled me toward hardware — I wanted to know
+          what's actually switching underneath every model I trained.
+        </p>
+        <p>
+          Every project on this page follows the same rule I hold myself to:
+          <strong>simulating correctly is not the same as being correct.</strong>
+          A design isn't done until a self-checking testbench — and, at the UVM level,
+          a coverage model — says so.
+        </p>
+        <p>
+          I write RTL that a synthesis tool won't quietly reinterpret, and testbenches
+          that catch the bug before an FPGA or a tape-out does.
+        </p>
+        <p style="font-size:14px; color:var(--text-faint);">
+          Small honesty: the FIFO scoreboard below took three rewrites before
+          I trusted it — the queue-based version in the explorer is the one
+          that survived.
+        </p>
+      </div>
+
+      <div class="arc">
+        <div class="arc-step" style="--dotcolor:var(--amber)">
+          <h4 style="color:var(--amber)">01 · Verilog</h4>
+          <p>RTL fundamentals — modules, combinational vs. sequential logic, FSMs,
+             and the simulation-vs-synthesis gap that catches every beginner once.</p>
+        </div>
+        <div class="arc-step" style="--dotcolor:var(--cyan)">
+          <h4 style="color:var(--cyan)">02 · SystemVerilog</h4>
+          <p>The verification upgrade — <code>logic</code>, interfaces, classes,
+             constrained randomization, assertions, and functional coverage.</p>
+        </div>
+        <div class="arc-step" style="--dotcolor:var(--violet)">
+          <h4 style="color:var(--violet)">03 · UVM</h4>
+          <p>Structured, reusable verification — drivers, monitors, scoreboards,
+             sequences, and coverage-driven test closure at team scale.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SKILLS ============ -->
+  <section id="skills">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Skills</div>
+          <h2>What I actually reach for</h2>
+        </div>
+        <p>Not a keyword wall — this is the toolset every project below draws from.</p>
+      </div>
+
+      <div class="pinout reveal">
+        <div class="pinout-row" style="--pin-color:var(--amber)">
+          <span class="pin-num">P1</span>
+          <span class="pin-label">RTL Design</span>
+          <span class="pin-items">Verilog &middot; parameterized modules &middot; FSM design &middot; timing-safe coding style &middot; synthesis-aware RTL</span>
+        </div>
+        <div class="pinout-row" style="--pin-color:var(--cyan)">
+          <span class="pin-num">P2</span>
+          <span class="pin-label">SystemVerilog</span>
+          <span class="pin-items">logic / struct / interface &middot; OOP classes &middot; constrained randomization &middot; SVA &middot; functional coverage</span>
+        </div>
+        <div class="pinout-row" style="--pin-color:var(--violet)">
+          <span class="pin-num">P3</span>
+          <span class="pin-label">Verification (UVM)</span>
+          <span class="pin-items">driver / monitor / scoreboard &middot; sequences &amp; sequencers &middot; config DB &amp; factory &middot; coverage-driven closure</span>
+        </div>
+        <div class="pinout-row" style="--pin-color:var(--green)">
+          <span class="pin-num">P4</span>
+          <span class="pin-label">Tooling &amp; Foundations</span>
+          <span class="pin-items">Python &middot; SQL &middot; signal processing &middot; Git &middot; Linux &middot; waveform-level debug</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ EXPLORER (signature element) ============ -->
+  <section id="explorer">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Signature</div>
+          <h2>Waveform Explorer</h2>
+        </div>
+        <p>Pick a project. The timing diagram and the RTL/SV that produced it render together — this is a real,
+           custom-built waveform renderer, not a screenshot.</p>
+      </div>
+      <p class="dev-note">// built this instead of pasting Wavedrom PNGs — try switching tabs, the canvas actually redraws</p>
+
+      <div class="explorer reveal">
+        <div class="explorer-tabs" id="explorer-tabs"></div>
+
+        <div class="explorer-body">
+          <div class="explorer-wave">
+            <div class="explorer-wave-head">
+              <h3 id="exp-title">—</h3>
+              <span class="tier" id="exp-tier">—</span>
+            </div>
+            <p class="explorer-blurb" id="exp-blurb">—</p>
+            <canvas id="wave-canvas" width="600" height="210" aria-label="Timing diagram for selected project"></canvas>
+
+            <div class="explorer-meta">
+              <h4 id="exp-decision-head">Key decision</h4>
+              <p id="exp-decision">—</p>
+              <h4>Concepts exercised</h4>
+              <div class="concept-pills" id="exp-concepts"></div>
+            </div>
+          </div>
+
+          <div class="explorer-code">
+            <div class="explorer-code-head">
+              <span class="dots"><i style="background:#ff6b6b"></i><i style="background:#ffb454"></i><i style="background:#6ee7a8"></i></span>
+              <span id="exp-filename">rtl.sv</span>
+            </div>
+            <pre><code id="exp-code"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PROJECTS ============ -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Projects</div>
+          <h2>Nine builds, three phases</h2>
+        </div>
+        <p>Beginner &rarr; medium &rarr; hard, repeated across Verilog, SystemVerilog, and UVM.
+           Click any card to open it in the explorer above.</p>
+      </div>
+      <div class="project-grid reveal" id="project-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ UVM ARCHITECTURE ============ -->
+  <section id="architecture">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Reference</div>
+          <h2>How a UVM environment fits together</h2>
+        </div>
+        <p>The structure every testbench in the UVM phase is built on.</p>
+      </div>
+
+      <div class="arch-wrap reveal">
+        <svg viewBox="0 0 960 360" role="img" aria-labelledby="archTitle">
+          <title id="archTitle">UVM testbench hierarchy: test, environment, agent containing sequencer, driver, and monitor, scoreboard, and DUT</title>
+
+          <!-- connecting lines -->
+          <g stroke="#232a35" stroke-width="1.5" fill="none">
+            <line x1="480" y1="50"  x2="480" y2="90"/>
+            <line x1="480" y1="130" x2="480" y2="165"/>
+            <line x1="230" y1="205" x2="230" y2="240"/>
+            <line x1="480" y1="205" x2="480" y2="240"/>
+            <line x1="730" y1="205" x2="730" y2="240"/>
+            <line x1="230" y1="240" x2="230" y2="280"/>
+            <line x1="480" y1="240" x2="480" y2="280"/>
+            <line x1="730" y1="240" x2="730" y2="280"/>
+            <line x1="730" y1="280" x2="870" y2="280"/>
+            <line x1="870" y1="280" x2="870" y2="315"/>
+            <line x1="230" y1="315" x2="480" y2="315"/>
+            <line x1="480" y1="315" x2="730" y2="315"/>
+          </g>
+          <!-- sequence -> sequencer dashed -->
+          <line x1="120" y1="215" x2="180" y2="215" stroke="#ffb454" stroke-width="1.5" stroke-dasharray="4 3"/>
+
+          <!-- uvm_test -->
+          <rect x="410" y="14" width="140" height="36" rx="8" fill="#171c25" stroke="#b18cff"/>
+          <text x="480" y="37" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">uvm_test</text>
+
+          <!-- uvm_env -->
+          <rect x="400" y="94" width="160" height="36" rx="8" fill="#171c25" stroke="#4fd6d2"/>
+          <text x="480" y="117" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">uvm_env</text>
+
+          <!-- uvm_agent container -->
+          <rect x="150" y="165" width="660" height="40" rx="8" fill="#12161d" stroke="#4fd6d2" stroke-dasharray="3 3"/>
+          <text x="180" y="189" fill="#8b93a3" font-family="JetBrains Mono, monospace" font-size="12">uvm_agent</text>
+
+          <!-- sequence (outside, dashed feed) -->
+          <rect x="10" y="197" width="110" height="36" rx="8" fill="#171c25" stroke="#ffb454"/>
+          <text x="65" y="219" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="11">uvm_sequence</text>
+
+          <!-- sequencer / driver / monitor -->
+          <rect x="170" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#ffb454"/>
+          <text x="230" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">sequencer</text>
+
+          <rect x="420" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#ffb454"/>
+          <text x="480" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">driver</text>
+
+          <rect x="670" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#4fd6d2"/>
+          <text x="730" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">monitor</text>
+
+          <!-- scoreboard -->
+          <rect x="810" y="264" width="130" height="36" rx="8" fill="#171c25" stroke="#6ee7a8"/>
+          <text x="875" y="286" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="11">scoreboard</text>
+
+          <!-- DUT -->
+          <rect x="330" y="300" width="300" height="42" rx="8" fill="#0d1016" stroke="#e7eaf0"/>
+          <text x="480" y="325" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">DUT</text>
+
+          <!-- edge labels -->
+          <text x="480" y="150" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="10">build / connect</text>
+          <text x="230" y="232" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="9">get_next_item</text>
+          <text x="730" y="232" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="9">analysis_port</text>
+          <text x="480" y="358" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="10">virtual interface</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section id="contact">
+    <div class="container">
+      <div class="contact-panel reveal">
+        <div>
+          <div class="eyebrow">Contact</div>
+          <h2>Let's talk silicon.</h2>
+          <p>Open to VLSI design and verification internships, and full-time RTL/UVM roles.
+             Source for every project above is one click away — happy to walk through any of it.</p>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:adarshkumar.ak84@gmail.com">Email <span class="arrow">&rarr;</span></a>
+          <a href="https://github.com/AdarshKumarSingh001" target="_blank" rel="noopener">GitHub <span class="arrow">&rarr;</span></a>
+          <a href="https://www.linkedin.com/in/adarsh--kr--singh" target="_blank" rel="noopener">LinkedIn <span class="arrow">&rarr;</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    Built with HTML, CSS &amp; vanilla JS — no framework, no build step. &copy; <span id="year"></span> Adarsh Kumar Singh.
+  </div>
+</footer>
+
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
