@@ -7,15 +7,21 @@ RTL/SystemVerilog code with its actual simulated waveform.
 
 ## Files
 ```
-index.html   — page structure & content
-style.css    — dark theme, layout, responsive rules
-data.js      — all 9 projects: code, waveform data, descriptions
-script.js    — waveform renderer, code highlighter, tabs, nav
-README.md    — this file
+index.html            — main portfolio: structure & content
+style.css              — dark theme, layout, responsive rules
+data.js                 — all 9 explorer projects: code, waveform data, descriptions
+script.js               — waveform renderer, code highlighter, tabs, nav
+rv32i-processor.html — standalone capstone project page (self-contained, own styles/script)
+README.md            — this file
 ```
 
 Everything runs from static files. Open `index.html` directly in a browser
 to preview locally, or serve it with `python3 -m http.server`.
+
+`rv32i-processor.html` is linked from the "Capstone" section on the main
+page and opens in a new tab. It's fully self-contained (its own `<style>`
+and `<script>`, no shared CSS/JS) so it can be copied out and reused on
+its own if you ever want to submit it separately.
 
 ## Before you publish — personalize these
 1. **Contact section** (`index.html`, near the bottom, `id="contact"`) —

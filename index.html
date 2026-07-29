@@ -26,6 +26,7 @@
       <li><a href="#skills">Skills</a></li>
       <li><a href="#explorer">Waveform Explorer</a></li>
       <li><a href="#projects">Projects</a></li>
+      <li><a href="#capstone">Capstone</a></li>
       <li><a href="#contact" class="nav-cta">Contact</a></li>
     </ul>
     <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">Menu</button>
@@ -60,7 +61,7 @@
           <span>CH1 valid &middot; CH2 ready &middot; CH3 data</span>
         </div>
         <canvas id="hero-canvas" width="520" height="220" aria-label="Ambient animated waveform demo"></canvas>
-        <div class="hero-readout">9 projects &middot; 3 phases (Verilog / SV / UVM) &middot; 37 concepts documented along the way</div>
+        <div class="hero-readout">9 projects &middot; 3 phases (Verilog / SV / UVM) &middot; 37 concepts documented &middot; 1 full RV32I core built from them</div>
       </div>
     </div>
   </header>
@@ -207,6 +208,38 @@
            Click any card to open it in the explorer above.</p>
       </div>
       <div class="project-grid reveal" id="project-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ CAPSTONE ============ -->
+  <section id="capstone">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">Capstone</div>
+          <h2>Where the nine projects come together</h2>
+        </div>
+        <p>Every concept above rebuilt into one working core — with an interactive datapath you can
+           actually step through, instruction by instruction.</p>
+      </div>
+
+      <a class="capstone-card reveal" href="rv32i-processor.html" target="_blank" rel="noopener">
+        <div class="capstone-glow" aria-hidden="true"></div>
+        <div class="capstone-top">
+          <span class="capstone-tag">Verilog &middot; RV32I &middot; Single-Cycle</span>
+          <span class="capstone-open">Open the full build &rarr;</span>
+        </div>
+        <h3>RV32I Single-Cycle Processor</h3>
+        <p>Program counter, instruction &amp; data memory, register file, ALU, and a two-level control unit
+           — decoding R-type, load, store, and branch instructions in one clock edge. Click through R-type /
+           load / store / branch on the live page and watch which wires actually light up for each one.</p>
+        <div class="capstone-meta">
+          <span>9 modules, 1 clock domain</span>
+          <span>Interactive datapath viewer</span>
+          <span>Self-checking testbench</span>
+          <span>Opcode &rarr; ALUControl table</span>
+        </div>
+      </a>
     </div>
   </section>
 
