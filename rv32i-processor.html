@@ -136,6 +136,7 @@
   }
   .led{ transition: fill .2s ease, opacity .2s ease; }
   .led-label{ font-family: var(--mono); font-size: 10px; fill: var(--text-faint); }
+  .led-label.dim{ font-size: 9px; fill: var(--text-faint); opacity: 0.6; }
 
   .diagram-caption{ margin-top: 14px; font-family: var(--mono); font-size: 12px; color: var(--text-faint); border-top: 1px solid var(--line); padding-top: 12px;}
   .diagram-caption b{ color: var(--text-muted); }
@@ -144,6 +145,62 @@
     .dp-pulse.run{ animation: none; opacity: 0; }
     .pulse-btn{ transition:none; }
   }
+
+  /* BIT ENCODING STRIP */
+  .bitstrip{
+    display:flex; border: 1px solid var(--line); border-radius: 8px; overflow:hidden;
+    margin-bottom: 16px; transition: border-color .25s ease, box-shadow .25s ease;
+  }
+  .bitstrip.on-decode{ border-color: var(--signal); box-shadow: 0 0 0 1px rgba(79,216,196,0.25); }
+  .bit-field{
+    flex: 1 1 0; min-width: 0; text-align:center; padding: 8px 4px 7px;
+    border-right: 1px solid var(--line); background: rgba(255,255,255,0.015);
+  }
+  .bit-field:last-child{ border-right:none; }
+  .bit-field .lbl{ font-family: var(--mono); font-size: 9.5px; color: var(--copper); text-transform:uppercase; letter-spacing:0.05em; }
+  .bit-field .bits{ font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); letter-spacing: 0.03em; margin-top:3px; overflow-wrap: anywhere; }
+  @media (max-width: 640px){ .bit-field .lbl{ font-size:8px; } .bit-field .bits{ font-size:9.5px; } }
+
+  /* STEP CONTROLS */
+  .step-toolbar{
+    display:flex; align-items:center; justify-content:space-between; gap: 14px; flex-wrap: wrap;
+    margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--line);
+  }
+  .step-dots{ display:flex; gap:8px; }
+  .step-dot{
+    font-family: var(--mono); font-size: 10.5px; color: var(--text-faint);
+    background: rgba(255,255,255,0.02); border: 1px solid var(--line); border-radius: 20px;
+    padding: 5px 11px; cursor:pointer; transition: all .15s ease;
+  }
+  .step-dot:hover{ color: var(--text); border-color: var(--copper-dim); }
+  .step-dot.active{ background: rgba(79,216,196,0.12); border-color: var(--signal); color: var(--signal); }
+  .step-dot.done{ color: var(--text-muted); }
+  .step-controls{ display:flex; align-items:center; gap:10px; }
+  .step-btn{
+    font-family: var(--mono); font-size: 12px; color: var(--text-muted);
+    background: rgba(255,255,255,0.02); border: 1px solid var(--line); border-radius:6px;
+    padding: 8px 13px; cursor:pointer; transition: all .15s ease;
+  }
+  .step-btn:hover:not(:disabled){ border-color: var(--copper-dim); color: var(--text); }
+  .step-btn:disabled{ opacity: 0.35; cursor: not-allowed; }
+  .pulse-btn:disabled{ opacity: 0.5; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+
+  /* LIVE VALUES */
+  .live-values{
+    margin-top: 16px; display:grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow:hidden;
+  }
+  @media (max-width: 720px){ .live-values{ grid-template-columns: repeat(2, 1fr); } }
+  .lv-col{ background: var(--panel-2); padding: 12px 14px; min-height: 92px; }
+  .lv-title{ font-family: var(--mono); font-size: 10px; color: var(--text-faint); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px; }
+  .lv-rows{ display:flex; flex-direction:column; gap:5px; }
+  .lv-row{ display:flex; justify-content:space-between; gap:8px; font-family: var(--mono); font-size:12.5px; }
+  .lv-row .lv-key{ color: var(--text-faint); }
+  .lv-row .lv-val{ color: var(--signal); }
+  .lv-row .lv-val.copper{ color: var(--copper); }
+  .lv-row .lv-val.muted{ color: var(--text-faint); }
+  .lv-row.pending .lv-val{ color: var(--text-faint); opacity:0.5; }
+  .lv-empty{ color: var(--text-faint); font-size: 12px; font-style: italic; }
 
   /* SECTIONS */
   section{ padding: 76px 0; border-top: 1px solid var(--line); }
@@ -234,7 +291,7 @@
 
 <header class="nav">
   <div class="wrap nav-row">
-    <a class="brand" href="#top"><span class="dot"></span>A. Kumar Singh</a>
+    <a class="brand" href="#top"><span class="dot"></span>Adarsh Kumar Singh</a>
     <nav class="nav-links">
       <a class="back" href="index.html">&larr; Portfolio</a>
       <a href="#architecture">Architecture</a>
@@ -260,50 +317,57 @@
 
     <div class="diagram-card">
       <div class="diagram-toolbar">
-        <div class="instr-select" role="group" aria-label="Instruction type">
-          <button class="instr-btn active" data-instr="rtype">R-TYPE (add/sub/and/or/slt)</button>
-          <button class="instr-btn" data-instr="load">LOAD (lw)</button>
-          <button class="instr-btn" data-instr="store">STORE (sw)</button>
-          <button class="instr-btn" data-instr="branch">BRANCH (beq)</button>
+        <div class="instr-select" role="group" aria-label="Example instruction">
+          <button class="instr-btn active" data-instr="add">ADD x3, x1, x2</button>
+          <button class="instr-btn" data-instr="sub">SUB x3, x1, x2</button>
+          <button class="instr-btn" data-instr="and">AND x3, x1, x2</button>
+          <button class="instr-btn" data-instr="or">OR x3, x1, x2</button>
+          <button class="instr-btn" data-instr="slt">SLT x3, x1, x2</button>
+          <button class="instr-btn" data-instr="lw">LW x5, 8(x2)</button>
+          <button class="instr-btn" data-instr="sw">SW x3, 4(x1)</button>
+          <button class="instr-btn" data-instr="beq">BEQ x1, x2, +8</button>
         </div>
-        <div class="clock-controls">
-          <div class="readout">
-            <div><div class="k">PC</div><div class="v" id="pcVal">0x00</div></div>
-            <div><div class="k">Cycle</div><div class="v" id="cycVal">0</div></div>
-          </div>
-          <button class="pulse-btn" id="pulseBtn">PULSE ▶ CLK</button>
+      </div>
+
+      <div class="bitstrip" id="bitStrip" aria-label="32-bit instruction encoding"></div>
+
+      <div class="step-toolbar">
+        <div class="step-dots" id="stepDots" role="group" aria-label="Datapath stage"></div>
+        <div class="step-controls">
+          <button class="step-btn" id="prevBtn" aria-label="Previous stage">&larr; Prev</button>
+          <button class="pulse-btn" id="playBtn">PLAY &#9654;</button>
+          <button class="step-btn" id="nextBtn" aria-label="Next stage">Next &rarr;</button>
+          <button class="step-btn" id="resetBtn" aria-label="Reset to fetch">&#8635;</button>
         </div>
       </div>
 
       <svg class="datapath" viewBox="0 0 980 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L8,4 L0,8 z" fill="var(--text-faint)"/>
+          </marker>
+        </defs>
         <!-- wires (drawn first, under boxes) -->
-        <path class="dp-wire" id="w-pc-imem" d="M 95 90 H 150" />
-        <path class="dp-wire" id="w-pc-add4" d="M 60 90 V 40 H 150" />
-        <path class="dp-wire" id="w-pc-addbr" d="M 60 300 V 340 H 150" />
-        <path class="dp-wire" id="w-imem-cu" d="M 210 120 V 300 H 150" />
-        <path class="dp-wire" id="w-imem-rf" d="M 240 120 V 150 H 300" />
-        <path class="dp-wire" id="w-imem-se" d="M 250 120 V 200 H 300" />
-        <path class="dp-wire" id="w-rf-alu" d="M 400 150 H 470" />
-        <path class="dp-wire" id="w-se-alu" d="M 400 200 H 440 V 175 H 470" />
-        <path class="dp-wire" id="w-alu-dmem" d="M 580 155 H 650" />
-        <path class="dp-wire" id="w-dmem-wb" d="M 760 155 H 830" />
-        <path class="dp-wire" id="w-alu-wb" d="M 580 155 V 250 H 830 V 165" />
-        <path class="dp-wire" id="w-wb-rf" d="M 860 130 V 60 H 350 V 120" />
-        <path class="dp-wire" id="w-alu-zero" d="M 580 130 V 60 H 700 V 300 H 720" />
+        <path class="dp-wire" id="w-pc-imem" d="M 95 90 H 150" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-pc-add4" d="M 60 90 V 40 H 150" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-pc-addbr" d="M 60 300 V 340 H 150" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-imem-cu" d="M 210 120 V 300 H 150" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-imem-rf" d="M 240 120 V 150 H 300" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-imem-se" d="M 250 120 V 200 H 300" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-rf-alu" d="M 400 150 H 470" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-se-alu" d="M 400 200 H 440 V 175 H 470" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-alu-dmem" d="M 580 155 H 650" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-dmem-wb" d="M 760 155 H 830" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-alu-wb" d="M 580 155 V 250 H 830 V 165" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-wb-rf" d="M 860 130 V 60 H 350 V 120" marker-end="url(#arrow)"/>
+        <path class="dp-wire" id="w-alu-zero" d="M 580 130 V 60 H 700 V 300 H 720" marker-end="url(#arrow)"/>
 
         <!-- control wires (dashed, come from control unit) -->
-        <path class="dp-wire ctrl" id="c-regwrite" d="M 210 260 H 350 V 118" />
-        <path class="dp-wire ctrl" id="c-alusrc" d="M 210 270 H 440 V 205" />
-        <path class="dp-wire ctrl" id="c-memwrite" d="M 210 280 H 700 V 175" />
-        <path class="dp-wire ctrl" id="c-resultsrc" d="M 210 290 H 860 V 132" />
-        <path class="dp-wire ctrl" id="c-pcsrc" d="M 720 300 H 60 V 320" />
-
-        <!-- traveling pulse overlays -->
-        <path class="dp-pulse" id="p1" d="M 95 90 H 150" />
-        <path class="dp-pulse" id="p2" d="M 240 120 V 150 H 400" />
-        <path class="dp-pulse" id="p3" d="M 400 150 H 580" />
-        <path class="dp-pulse" id="p4" d="M 580 155 H 760" />
-        <path class="dp-pulse" id="p5" d="M 830 155 V 60 H 350 V 118" />
+        <path class="dp-wire ctrl" id="c-regwrite" d="M 210 260 H 350 V 118" marker-end="url(#arrow)"/>
+        <path class="dp-wire ctrl" id="c-alusrc" d="M 210 270 H 440 V 205" marker-end="url(#arrow)"/>
+        <path class="dp-wire ctrl" id="c-memwrite" d="M 210 280 H 700 V 175" marker-end="url(#arrow)"/>
+        <path class="dp-wire ctrl" id="c-resultsrc" d="M 210 290 H 860 V 132" marker-end="url(#arrow)"/>
+        <path class="dp-wire ctrl" id="c-pcsrc" d="M 720 300 H 60 V 320" marker-end="url(#arrow)"/>
 
         <!-- PC -->
         <rect class="dp-box" id="box-pc" x="20" y="70" width="75" height="40" rx="5"/>
@@ -365,13 +429,33 @@
           <text class="led-label" x="862" y="105" text-anchor="middle">ResultSrc</text>
 
           <circle class="led" id="led-pcsrc" cx="60" cy="335" r="4" fill="#1e2a24"/>
-          <text class="led-label" x="70" y="338">PCSrc (Branch·Zero)</text>
+          <text class="led-label" x="70" y="338">PCSrc</text>
+          <text class="led-label dim" x="70" y="351">(Branch·Zero)</text>
         </g>
       </svg>
 
       <p class="diagram-caption" id="dpCaption">
-        <b>R-type:</b> operands come straight from the register file; the ALU result writes back on the same edge. No memory access, no branch — every wire not on this path stays dark, exactly as the RTL leaves it undriven for this opcode.
+        Pick an instruction above, then step through fetch &rarr; decode &rarr; register read &rarr; execute &rarr; writeback.
       </p>
+
+      <div class="live-values" id="liveValues">
+        <div class="lv-col">
+          <div class="lv-title">Registers</div>
+          <div class="lv-rows" id="lvRegs"></div>
+        </div>
+        <div class="lv-col">
+          <div class="lv-title">Control signals</div>
+          <div class="lv-rows" id="lvControl"></div>
+        </div>
+        <div class="lv-col">
+          <div class="lv-title">ALU</div>
+          <div class="lv-rows" id="lvAlu"></div>
+        </div>
+        <div class="lv-col">
+          <div class="lv-title">Memory</div>
+          <div class="lv-rows" id="lvMem"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -553,91 +637,336 @@ assign ALUControl =
 
 <script>
 (function(){
-  const wires = {
-    common: ['w-pc-imem','w-pc-add4'],
-    rtype: ['w-imem-rf','w-rf-alu','w-alu-wb','w-wb-rf','c-regwrite'],
-    load: ['w-imem-rf','w-imem-se','w-se-alu','w-alu-dmem','w-dmem-wb','w-wb-rf','c-alusrc','c-resultsrc','c-regwrite'],
-    store: ['w-imem-rf','w-imem-se','w-se-alu','w-alu-dmem','c-alusrc','c-memwrite'],
-    branch: ['w-imem-rf','w-rf-alu','w-alu-zero','w-pc-addbr','c-pcsrc']
+
+  const STAGE_NAMES = ['FETCH','DECODE','EXECUTE','MEMORY','WB'];
+
+  // Cumulative box/wire adds per stage, per instruction type.
+  const STAGE_DEFS = {
+    rtype: [
+      { boxes:['box-pc','box-add4'],                 wires:['w-pc-imem','w-pc-add4'] },
+      { boxes:['box-imem','box-cu','box-rf'],        wires:['w-imem-rf','w-imem-cu'], ctrl:['c-regwrite'] },
+      { boxes:['box-alu'],                            wires:['w-rf-alu'] },
+      { boxes:[],                                     wires:[] },
+      { boxes:['box-wb'],                             wires:['w-alu-wb','w-wb-rf'] }
+    ],
+    load: [
+      { boxes:['box-pc','box-add4'],                 wires:['w-pc-imem','w-pc-add4'] },
+      { boxes:['box-imem','box-cu','box-rf','box-se'],wires:['w-imem-rf','w-imem-se','w-imem-cu'], ctrl:['c-alusrc','c-resultsrc','c-regwrite'] },
+      { boxes:['box-alu'],                            wires:['w-se-alu'] },
+      { boxes:['box-dmem'],                           wires:['w-alu-dmem'] },
+      { boxes:['box-wb'],                             wires:['w-dmem-wb','w-wb-rf'] }
+    ],
+    store: [
+      { boxes:['box-pc','box-add4'],                 wires:['w-pc-imem','w-pc-add4'] },
+      { boxes:['box-imem','box-cu','box-rf','box-se'],wires:['w-imem-rf','w-imem-se','w-imem-cu'], ctrl:['c-alusrc','c-memwrite'] },
+      { boxes:['box-alu'],                            wires:['w-se-alu'] },
+      { boxes:['box-dmem'],                           wires:['w-alu-dmem'] },
+      { boxes:[],                                     wires:[] }
+    ],
+    branch: [
+      { boxes:['box-pc','box-add4'],                 wires:['w-pc-imem','w-pc-add4'] },
+      { boxes:['box-imem','box-cu','box-rf'],        wires:['w-imem-rf','w-imem-cu'] },
+      { boxes:['box-alu'],                            wires:['w-rf-alu'] },
+      { boxes:['box-badd'],                           wires:['w-alu-zero','w-pc-addbr'], ctrl:['c-pcsrc'] },
+      { boxes:[],                                     wires:[] }
+    ]
   };
-  const boxes = {
-    rtype: ['box-pc','box-imem','box-add4','box-cu','box-rf','box-alu','box-wb'],
-    load: ['box-pc','box-imem','box-add4','box-cu','box-rf','box-se','box-alu','box-dmem','box-wb'],
-    store: ['box-pc','box-imem','box-add4','box-cu','box-rf','box-se','box-alu','box-dmem'],
-    branch: ['box-pc','box-imem','box-add4','box-cu','box-rf','box-alu','box-badd']
-  };
-  const leds = {
+
+  const LEDS = {
     rtype:  {regwrite:1, alusrc:0, memwrite:0, resultsrc:0, pcsrc:0},
     load:   {regwrite:1, alusrc:1, memwrite:0, resultsrc:1, pcsrc:0},
     store:  {regwrite:0, alusrc:1, memwrite:1, resultsrc:0, pcsrc:0},
     branch: {regwrite:0, alusrc:0, memwrite:0, resultsrc:0, pcsrc:'cond'}
   };
-  const captions = {
-    rtype: '<b>R-type:</b> operands come straight from the register file; the ALU result writes back on the same edge. No memory access, no branch — every wire not on this path stays dark, exactly as the RTL leaves it undriven for this opcode.',
-    load: '<b>Load (lw):</b> the immediate goes through the ALU as an address offset, DMEM is read, and the WB mux selects memory data over the ALU result — <code>ResultSrc = 1</code>.',
-    store: '<b>Store (sw):</b> same address path as a load, but nothing returns to the register file — <code>RegWrite</code> stays low and <code>MemWrite</code> gates the DMEM write port instead.',
-    branch: '<b>Branch (beq):</b> the ALU quietly computes rs1 − rs2 for the Zero flag while the register file is read as usual. <code>PCSrc = Branch &amp; Zero</code> steers the next PC only if the comparison holds.'
+
+  const FETCH_CAP = 'PC addresses instruction memory while a dedicated adder computes PC+4 in parallel — the sequential-fetch fallback is ready before this instruction is even decoded.';
+
+  const DECODE_CAP = {
+    rtype:  'The instruction splits three ways: opcode/funct3/funct7 feed the control unit, rs1 and rs2 fields address the register file\'s two read ports.',
+    load:   'Same split, plus the 12-bit I-type immediate (bits [31:20]) peels off into the sign extender to become the address offset.',
+    store:  'Same split, plus the S-type immediate — assembled from two separate instruction fields — is sign-extended for the address offset.',
+    branch: 'Same split; rs1 and rs2 are read for comparison, and the opcode alone already tells the control unit this is a branch.'
   };
 
-  let current = 'rtype';
-  let cycle = 0;
-  let pcAddr = 0;
+  const EXEC_CAP = {
+    add:  'ALUControl = 000 (ADD). The ALU adds rs1 + rs2 directly — no immediate involved.',
+    sub:  'ALUControl = 001 (SUB), selected because funct7[5] = 1 on this R-type opcode. The ALU computes rs1 − rs2.',
+    and:  'ALUControl = 010, selected by funct3 = 111 under ALUOp = 10. The ALU computes rs1 & rs2 bitwise.',
+    or:   'ALUControl = 011, selected by funct3 = 110 under ALUOp = 10. The ALU computes rs1 | rs2 bitwise.',
+    slt:  'ALUControl = 101, selected by funct3 = 010 under ALUOp = 10. The ALU subtracts rs1 − rs2 internally and reports 1 only if the result is negative.',
+    lw:   'ALUSrc = 1 selects the sign-extended immediate as ALU input B. The ALU adds rs1 + imm to form the load address.',
+    sw:   'ALUSrc = 1 again — loads and stores share the exact same address datapath. The ALU adds rs1 + imm.',
+    beq:  'ALUControl = 001 (SUB), even though nothing here is arithmetic — subtracting rs1 − rs2 is the cheapest way to test equality: the result is zero iff they match.'
+  };
+
+  const MEM_CAP = {
+    add:  'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    sub:  'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    and:  'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    or:   'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    slt:  'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    lw:   'MemWrite = 0, so DMEM performs a read at the ALU-computed address and drives its output onto the WB mux.',
+    sw:   'MemWrite = 1 gates DMEM\'s write port. rs2\'s value is written at the ALU-computed address — nothing is read back.',
+    beq:  'A second adder computes PC + immediate in parallel with the ALU\'s comparison. PCSrc = Branch & Zero decides which PC value survives to the next fetch.'
+  };
+
+  const WB_CAP = {
+    add:  'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
+    sub:  'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
+    and:  'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
+    or:   'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
+    slt:  'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
+    lw:   'ResultSrc = 1 selects DMEM\'s output instead of the ALU result. RegWrite = 1 commits it into rd.',
+    sw:   'RegWrite stays 0 — store instructions have no destination register, so nothing reaches the write port.',
+    beq:  'RegWrite stays 0. The only architectural effect of this instruction was decided in the Memory stage: which value loads into PC next.'
+  };
+
+  // Concrete example data for each instruction, used to drive the live-value panels.
+  const INSTR = {
+    add: { type:'rtype', text:'ADD x3, x1, x2',
+      fields:[['funct7','0000000'],['rs2','00010'],['rs1','00001'],['funct3','000'],['rd','00011'],['opcode','0110011']],
+      regs:{a:{n:'x1',v:5}, b:{n:'x2',v:3}}, alu:{op:'ADD', a:5, b:3, result:8, zero:0},
+      mem:null, wb:{reg:'x3', value:8, src:'ALU result'} },
+    sub: { type:'rtype', text:'SUB x3, x1, x2',
+      fields:[['funct7','0100000'],['rs2','00010'],['rs1','00001'],['funct3','000'],['rd','00011'],['opcode','0110011']],
+      regs:{a:{n:'x1',v:5}, b:{n:'x2',v:3}}, alu:{op:'SUB', a:5, b:3, result:2, zero:0},
+      mem:null, wb:{reg:'x3', value:2, src:'ALU result'} },
+    and: { type:'rtype', text:'AND x3, x1, x2',
+      fields:[['funct7','0000000'],['rs2','00010'],['rs1','00001'],['funct3','111'],['rd','00011'],['opcode','0110011']],
+      regs:{a:{n:'x1',v:12}, b:{n:'x2',v:10}}, alu:{op:'AND', a:12, b:10, result:8, zero:0},
+      mem:null, wb:{reg:'x3', value:8, src:'ALU result'} },
+    or: { type:'rtype', text:'OR x3, x1, x2',
+      fields:[['funct7','0000000'],['rs2','00010'],['rs1','00001'],['funct3','110'],['rd','00011'],['opcode','0110011']],
+      regs:{a:{n:'x1',v:12}, b:{n:'x2',v:10}}, alu:{op:'OR', a:12, b:10, result:14, zero:0},
+      mem:null, wb:{reg:'x3', value:14, src:'ALU result'} },
+    slt: { type:'rtype', text:'SLT x3, x1, x2',
+      fields:[['funct7','0000000'],['rs2','00010'],['rs1','00001'],['funct3','010'],['rd','00011'],['opcode','0110011']],
+      regs:{a:{n:'x1',v:3}, b:{n:'x2',v:7}}, alu:{op:'SLT', a:3, b:7, result:1, zero:0},
+      mem:null, wb:{reg:'x3', value:1, src:'ALU result'} },
+    lw: { type:'load', text:'LW x5, 8(x2)',
+      fields:[['imm[11:0]','000000001000'],['rs1','00010'],['funct3','010'],['rd','00101'],['opcode','0000011']],
+      regs:{a:{n:'x2',v:100}}, alu:{op:'ADD', a:100, b:8, result:108, zero:0},
+      mem:{mode:'read', addr:108, value:42}, wb:{reg:'x5', value:42, src:'DMEM data'} },
+    sw: { type:'store', text:'SW x3, 4(x1)',
+      fields:[['imm[11:5]','0000000'],['rs2','00011'],['rs1','00001'],['funct3','010'],['imm[4:0]','00100'],['opcode','0100011']],
+      regs:{a:{n:'x1',v:200}, b:{n:'x3',v:77}}, alu:{op:'ADD', a:200, b:4, result:204, zero:0},
+      mem:{mode:'write', addr:204, value:77}, wb:null },
+    beq: { type:'branch', text:'BEQ x1, x2, +8',
+      fields:[['imm[12|10:5]','0000000'],['rs2','00010'],['rs1','00001'],['funct3','000'],['imm[4:1|11]','01000'],['opcode','1100011']],
+      regs:{a:{n:'x1',v:9}, b:{n:'x2',v:9}}, alu:{op:'SUB', a:9, b:9, result:0, zero:1},
+      mem:{mode:'branch', target:8, taken:true}, wb:null }
+  };
+
+  let current = 'add';
+  let stage = 0;
+  let playing = false;
+  let playTimer = null;
+
+  const dpCaption = document.getElementById('dpCaption');
+  const bitStrip = document.getElementById('bitStrip');
+  const stepDots = document.getElementById('stepDots');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const playBtn = document.getElementById('playBtn');
+  const resetBtn = document.getElementById('resetBtn');
 
   function clearAll(){
     document.querySelectorAll('.dp-wire').forEach(w => w.classList.remove('lit'));
     document.querySelectorAll('.dp-box').forEach(b => b.classList.remove('lit'));
   }
 
-  function setLeds(kind){
-    const l = leds[kind];
+  function setLeds(kind, upto){
+    const l = LEDS[kind];
     const map = {regwrite:'led-regwrite', alusrc:'led-alusrc', memwrite:'led-memwrite', resultsrc:'led-resultsrc', pcsrc:'led-pcsrc'};
     Object.keys(map).forEach(k => {
       const el = document.getElementById(map[k]);
       if(!el) return;
+      if(upto < 1){ el.setAttribute('fill', '#1e2a24'); el.style.opacity = 1; return; }
       const val = l[k];
       if(val === 1){ el.setAttribute('fill', '#d9a066'); el.style.opacity = 1; }
-      else if(val === 'cond'){ el.setAttribute('fill', '#4fd8c4'); el.style.opacity = 0.85; }
+      else if(val === 'cond'){ el.setAttribute('fill', upto >= 3 ? '#4fd8c4' : '#1e2a24'); el.style.opacity = 0.9; }
       else { el.setAttribute('fill', '#1e2a24'); el.style.opacity = 1; }
     });
   }
 
-  function selectInstr(kind){
-    current = kind;
-    document.querySelectorAll('.instr-btn').forEach(b => b.classList.toggle('active', b.dataset.instr === kind));
+  function renderBitStrip(){
+    const data = INSTR[current];
+    bitStrip.innerHTML = data.fields.map(([label, bits]) =>
+      `<div class="bit-field"><div class="lbl">${label}</div><div class="bits">${bits}</div></div>`
+    ).join('');
+    bitStrip.classList.toggle('on-decode', stage === 1);
+  }
+
+  function fmtHex(n){ return '0x' + n.toString(16).toUpperCase(); }
+
+  function renderLiveValues(){
+    const data = INSTR[current];
+    const lvRegs = document.getElementById('lvRegs');
+    const lvControl = document.getElementById('lvControl');
+    const lvAlu = document.getElementById('lvAlu');
+    const lvMem = document.getElementById('lvMem');
+
+    // Registers: read operands known from Decode (stage>=1), write result known at WB (stage>=4)
+    let regRows = '';
+    if(stage < 1){
+      regRows = '<div class="lv-empty">not yet decoded</div>';
+    } else {
+      regRows += `<div class="lv-row"><span class="lv-key">${data.regs.a.n}</span><span class="lv-val">${data.regs.a.v}</span></div>`;
+      if(data.regs.b) regRows += `<div class="lv-row"><span class="lv-key">${data.regs.b.n}</span><span class="lv-val">${data.regs.b.v}</span></div>`;
+      if(data.wb){
+        const known = stage >= 4;
+        regRows += `<div class="lv-row ${known?'':'pending'}"><span class="lv-key">${data.wb.reg} &larr;</span><span class="lv-val copper">${known ? data.wb.value : '?'}</span></div>`;
+      } else {
+        regRows += `<div class="lv-row"><span class="lv-key">write</span><span class="lv-val muted">none</span></div>`;
+      }
+    }
+    lvRegs.innerHTML = regRows;
+
+    // Control signals: known from Decode onward
+    if(stage < 1){
+      lvControl.innerHTML = '<div class="lv-empty">not yet decoded</div>';
+    } else {
+      const l = LEDS[data.type];
+      const rows = [
+        ['RegWrite', l.regwrite],
+        ['ALUSrc', l.alusrc],
+        ['MemWrite', l.memwrite],
+        ['ResultSrc', l.resultsrc],
+        ['PCSrc', l.pcsrc === 'cond' ? (stage >= 3 ? data.alu.zero : '?') : l.pcsrc]
+      ];
+      lvControl.innerHTML = rows.map(([k,v]) => `<div class="lv-row"><span class="lv-key">${k}</span><span class="lv-val">${v}</span></div>`).join('');
+    }
+
+    // ALU: known from Execute onward
+    if(stage < 2){
+      lvAlu.innerHTML = '<div class="lv-empty">not yet executed</div>';
+    } else {
+      lvAlu.innerHTML = `
+        <div class="lv-row"><span class="lv-key">op</span><span class="lv-val">${data.alu.op}</span></div>
+        <div class="lv-row"><span class="lv-key">A , B</span><span class="lv-val">${data.alu.a} , ${data.alu.b}</span></div>
+        <div class="lv-row"><span class="lv-key">result</span><span class="lv-val copper">${data.alu.result}</span></div>
+        <div class="lv-row"><span class="lv-key">zero</span><span class="lv-val">${data.alu.zero}</span></div>`;
+    }
+
+    // Memory: known from Memory stage onward
+    if(stage < 3 || !data.mem){
+      lvMem.innerHTML = stage < 3 ? '<div class="lv-empty">not yet reached</div>' : '<div class="lv-empty">no access this instruction</div>';
+    } else if(data.mem.mode === 'read'){
+      lvMem.innerHTML = `
+        <div class="lv-row"><span class="lv-key">addr</span><span class="lv-val">${fmtHex(data.mem.addr)}</span></div>
+        <div class="lv-row"><span class="lv-key">read</span><span class="lv-val copper">${data.mem.value}</span></div>`;
+    } else if(data.mem.mode === 'write'){
+      lvMem.innerHTML = `
+        <div class="lv-row"><span class="lv-key">addr</span><span class="lv-val">${fmtHex(data.mem.addr)}</span></div>
+        <div class="lv-row"><span class="lv-key">write</span><span class="lv-val copper">${data.mem.value}</span></div>`;
+    } else if(data.mem.mode === 'branch'){
+      lvMem.innerHTML = `
+        <div class="lv-row"><span class="lv-key">target</span><span class="lv-val">PC+${data.mem.target}</span></div>
+        <div class="lv-row"><span class="lv-key">taken</span><span class="lv-val copper">${data.mem.taken ? 'yes' : 'no'}</span></div>`;
+    }
+  }
+
+  function renderDots(){
+    stepDots.innerHTML = STAGE_NAMES.map((name, i) =>
+      `<button type="button" class="step-dot ${i===stage?'active':(i<stage?'done':'')}" data-stage="${i}">${name}</button>`
+    ).join('');
+    stepDots.querySelectorAll('.step-dot').forEach(dot => {
+      dot.addEventListener('click', () => { stopPlay(); stage = parseInt(dot.dataset.stage,10); render(true); });
+    });
+  }
+
+  function renderCaption(){
+    const data = INSTR[current];
+    const capByStage = [FETCH_CAP, DECODE_CAP[data.type], EXEC_CAP[current], MEM_CAP[current], WB_CAP[current]];
+    dpCaption.innerHTML = `<b>${STAGE_NAMES[stage]}</b> — ${capByStage[stage]}`;
+  }
+
+  function render(animate){
+    const data = INSTR[current];
+    const defs = STAGE_DEFS[data.type];
     clearAll();
-    (wires.common.concat(wires[kind])).forEach(id => {
-      const el = document.getElementById(id);
-      if(el) el.classList.add('lit');
+
+    let boxSet = new Set(), wireSet = new Set(), ctrlUpto = 0;
+    for(let i=0; i<=stage; i++){
+      defs[i].boxes.forEach(id => boxSet.add(id));
+      defs[i].wires.forEach(id => wireSet.add(id));
+      if(defs[i].ctrl) ctrlUpto = i;
+    }
+    boxSet.forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('lit'); });
+    wireSet.forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('lit'); });
+    setLeds(data.type, stage);
+
+    prevBtn.disabled = stage === 0;
+    nextBtn.disabled = stage === STAGE_NAMES.length - 1;
+
+    renderDots();
+    renderCaption();
+    renderBitStrip();
+    renderLiveValues();
+
+    if(animate) pulseWires(defs[stage].wires);
+  }
+
+  function pulseWires(ids){
+    const svg = document.querySelector('svg.datapath');
+    if(!svg || !ids || !ids.length) return;
+    ids.forEach(id => {
+      const src = document.getElementById(id);
+      if(!src) return;
+      const d = src.getAttribute('d');
+      const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      pulse.setAttribute('d', d);
+      pulse.setAttribute('class', 'dp-pulse');
+      svg.appendChild(pulse);
+      requestAnimationFrame(() => pulse.classList.add('run'));
+      const cleanup = () => { if(pulse.parentNode) pulse.parentNode.removeChild(pulse); };
+      pulse.addEventListener('animationend', cleanup);
+      setTimeout(cleanup, 1400);
     });
-    boxes[kind].forEach(id => {
-      const el = document.getElementById(id);
-      if(el) el.classList.add('lit');
-    });
-    setLeds(kind);
-    document.getElementById('dpCaption').innerHTML = captions[kind];
+  }
+
+  function selectInstr(key){
+    current = key;
+    stage = 0;
+    document.querySelectorAll('.instr-btn').forEach(b => b.classList.toggle('active', b.dataset.instr === key));
+    render(true);
+  }
+
+  function stopPlay(){
+    playing = false;
+    clearTimeout(playTimer);
+    playBtn.textContent = 'PLAY \u25B6';
+  }
+
+  function stepForward(){
+    if(stage < STAGE_NAMES.length - 1){ stage += 1; render(true); return true; }
+    return false;
   }
 
   document.querySelectorAll('.instr-btn').forEach(btn => {
-    btn.addEventListener('click', () => selectInstr(btn.dataset.instr));
+    btn.addEventListener('click', () => { stopPlay(); selectInstr(btn.dataset.instr); });
   });
 
-  document.getElementById('pulseBtn').addEventListener('click', () => {
-    cycle += 1;
-    pcAddr += 4;
-    document.getElementById('cycVal').textContent = cycle;
-    document.getElementById('pcVal').textContent = '0x' + pcAddr.toString(16).padStart(2,'0').toUpperCase();
+  prevBtn.addEventListener('click', () => { stopPlay(); if(stage > 0){ stage -= 1; render(true); } });
+  nextBtn.addEventListener('click', () => { stopPlay(); stepForward(); });
+  resetBtn.addEventListener('click', () => { stopPlay(); stage = 0; render(true); });
 
-    selectInstr(current);
-    ['p1','p2','p3','p4','p5'].forEach(id => {
-      const el = document.getElementById(id);
-      if(!el) return;
-      el.classList.remove('run');
-      void el.offsetWidth;
-      el.classList.add('run');
-    });
+  playBtn.addEventListener('click', () => {
+    if(playing){ stopPlay(); return; }
+    if(stage === STAGE_NAMES.length - 1) stage = 0;
+    playing = true;
+    playBtn.textContent = 'PAUSE \u23F8';
+    render(true);
+    const tick = () => {
+      if(!playing) return;
+      const more = stepForward();
+      if(more){ playTimer = setTimeout(tick, 1100); }
+      else { stopPlay(); }
+    };
+    playTimer = setTimeout(tick, 1100);
   });
 
-  selectInstr('rtype');
+  selectInstr('add');
 })();
 </script>
 
