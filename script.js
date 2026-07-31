@@ -236,7 +236,7 @@ const elFilename = document.getElementById('exp-filename');
 function renderExplorer(project) {
   const meta = PHASE_META[project.phase];
   const ext = project.phase === 'verilog' ? '.v' : '.sv';
-  elFilename.textContent = project.id.replace(/-/g, '_') + ext;
+  elFilename.textContent = project.file ? project.file.split('/').pop() : project.id.replace(/-/g, '_') + ext;
   elTitle.textContent = project.title;
   elTier.textContent = `${meta.label} · ${project.tier}`;
   elBlurb.textContent = project.blurb;
@@ -244,6 +244,16 @@ function renderExplorer(project) {
   elConcepts.innerHTML = project.concepts.map(c => `<span>${c}</span>`).join('');
   elCode.innerHTML = highlight(project.code);
   renderWave(waveCanvas, project.signals, { labelW: 92 });
+
+  const sourceLink = document.getElementById('exp-source-link');
+  if (sourceLink) {
+    if (project.file) {
+      sourceLink.href = project.file;
+      sourceLink.style.display = '';
+    } else {
+      sourceLink.style.display = 'none';
+    }
+  }
 
   tabsEl.querySelectorAll('.explorer-tab').forEach(t => {
     t.classList.toggle('active', t.dataset.id === project.id);

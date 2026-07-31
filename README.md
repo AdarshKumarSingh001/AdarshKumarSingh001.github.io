@@ -1,9 +1,19 @@
-# VLSI / RTL Portfolio
+# Adarsh Kumar Singh — VLSI / RTL Portfolio
+
+**M.Tech ECE (VLSI & Signal Processing), IIIT Allahabad** · Placement
+Coordinator, ECE PG batch
+
+- 📧 [adarshkumar.ak84@gmail.com](mailto:adarshkumar.ak84@gmail.com)
+- 💻 [github.com/AdarshKumarSingh001](https://github.com/AdarshKumarSingh001)
+- 🔗 [linkedin.com/in/adarsh--kr--singh](https://www.linkedin.com/in/adarsh--kr--singh)
+- 🌐 Live site: [adarshkumarsingh001.github.io](https://adarshkumarsingh001.github.io)
 
 A dark, custom-coded ECE portfolio built with plain HTML/CSS/JS — no framework,
 no build step. The centerpiece is a **Waveform Explorer**: a real canvas-based
 timing-diagram renderer (not a screenshot or embed) that pairs a project's
-RTL/SystemVerilog code with its actual simulated waveform.
+RTL/SystemVerilog code with its actual simulated waveform, plus a standalone
+**single-cycle RV32I processor** capstone page with a stage-by-stage
+interactive datapath simulator.
 
 ## Files
 ```
@@ -12,8 +22,38 @@ style.css              — dark theme, layout, responsive rules
 data.js                 — all 9 explorer projects: code, waveform data, descriptions
 script.js               — waveform renderer, code highlighter, tabs, nav
 rv32i-processor.html — standalone capstone project page (self-contained, own styles/script)
+verilog/               — full RTL source files referenced by the portfolio (see below)
 README.md            — this file
 ```
+
+## Verilog source files
+The `verilog/` folder holds the real, compilable source behind each project
+card so recruiters can open actual `.v` / `.sv` files in the repo instead of
+only viewing code through the in-browser Explorer:
+```
+verilog/alu.v                    — 4-bit ALU (Beginner)
+verilog/traffic_light_fsm.v      — Traffic Light FSM (Medium)
+verilog/uart_tx.v                — UART Transmitter (Medium)
+verilog/fifo_sv.sv               — Parameterized FIFO (SystemVerilog)
+verilog/protocol_checker_sva.sv  — SVA protocol checker
+verilog/uart_cov_tb.sv           — Constrained-random TB + coverage (UART)
+verilog/uvm_alu_scoreboard.sv    — UVM TB — 4-bit ALU
+verilog/uvm_fifo_env.sv          — UVM Env — Synchronous FIFO
+verilog/uvm_uart_tb.sv           — UVM TB — UART (coverage-closed)
+```
+Some of these files are the exact modules shown in the Explorer; a few were
+originally stored as short illustrative excerpts in `data.js` (structural
+context — port lists, missing signals — filled in to make them build/lint
+cleanly). If you have the original, complete versions of any of these
+modules, drop them in over these files — they'll be more accurate than the
+reconstruction.
+
+The **RV32I single-cycle processor** (11 modules) and **TinyGPU** (4-lane
+SIMT core) are documented in depth on their own pages/README sections but
+their full source isn't in this repo yet — copy your original `.v` files
+from wherever you built and simulated them (Icarus Verilog project folder)
+into a `verilog/riscv/` and `verilog/tinygpu/` subfolder respectively, and
+link to them from the capstone page and README once added.
 
 Everything runs from static files. Open `index.html` directly in a browser
 to preview locally, or serve it with `python3 -m http.server`.
