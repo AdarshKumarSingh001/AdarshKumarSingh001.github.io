@@ -1,0 +1,972 @@
+/* ============================================================
+   EXPERIENCE LAYER
+   1. Boot sequence: "Fire up the clock" -> 4-sided glowing copper CPU traces -> name
+   2. Page-wide cursor light (background bloom + ambient sheen + ring/dot + cards)
+   3. "Leave a mark" wafer wall (notes + smooth doodle pad, local or Firestore)
+   4. Kinetic vertical slot-roll ending line
+   ============================================================ */
+(function () {
+  'use strict';
+
+  const root = document.documentElement;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.__bootReady = true;
+
+  /* ============================================================
+     1. BOOT SEQUENCE ("Fire up the clock")
+     ============================================================ */
+  const boot = document.getElementById('boot');
+  let resetBoot = null;
+
+  (function bootSequence() {
+    if (!boot) return;
+
+    const canvas = document.getElementById('boot-canvas');
+    const ctx = canvas.getContext('2d');
+    const trigger = document.getElementById('boot-trigger');
+    const skipBtn = document.getElementById('boot-skip');
+    const nameLine = document.getElementById('boot-name-line');
+
+    // Split name into word groups -> letters so mobile wraps cleanly between words, never mid-word
+    const fullName = nameLine.textContent.trim();
+    nameLine.textContent = '';
+    const letters = [];
+    const words = fullName.split(/\s+/);
+    words.forEach((word, wi) => {
+      const wSpan = document.createElement('span');
+      wSpan.className = 'boot-word';
+      for (const c of word) {
+        const s = document.createElement('span');
+        s.className = 'ch';
+        s.textContent = c;
+        letters.push(s);
+        wSpan.appendChild(s);
+      }
+      nameLine.appendChild(wSpan);
+      if (wi < words.length - 1) {
+        const sp = document.createElement('span');
+        sp.className = 'sp';
+        sp.textContent = ' ';
+        nameLine.appendChild(sp);
+      }
+    });
+
+    let W = 0, H = 0, DPR = 1;
+    function resize() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resize();
+
+    /* ---------- 8-direction copper trace router from all 4 sides ---------- */
+    const CELL = 10;
+    const DIRS = [[1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1]]; // E NE N NW W SW S SE
+    let cols, rows, occ, diag, traces, die, dieCenter;
+
+    const key = (x, y) => y * cols + x;
+    const inGrid = (x, y) => x >= -2 && y >= -2 && x < cols + 2 && y < rows + 2;
+    const isOcc = (x, y) => x >= 0 && y >= 0 && x < cols && y < rows && occ[key(x, y)];
+    const setOcc = (x, y) => { if (x >= 0 && y >= 0 && x < cols && y < rows) occ[key(x, y)] = 1; };
+
+    function canMove(x, y, d) {
+      const [dx, dy] = DIRS[d];
+      const nx = x + dx, ny = y + dy;
+      if (isOcc(nx, ny)) return false;
+      if (dx && dy) {
+        const a = Math.min(x, nx), b = Math.min(y, ny);
+        const crossing = (dx === dy) ? `${a},${b},/` : `${a},${b},\\`;
+        if (diag.has(crossing)) return false;
+      }
+      return true;
+    }
+    function markDiag(x, y, d) {
+      const [dx, dy] = DIRS[d];
+      if (!(dx && dy)) return;
+      const nx = x + dx, ny = y + dy;
+      const a = Math.min(x, nx), b = Math.min(y, ny);
+      diag.add((dx === dy) ? `${a},${b},\\` : `${a},${b},/`);
+    }
+    const dirDelta = (a, b) => { const d = Math.abs(a - b) % 8; return d > 4 ? 8 - d : d; };
+
+    function buildCircuit() {
+      cols = Math.ceil(W / CELL); rows = Math.ceil(H / CELL);
+      occ = new Uint8Array(cols * rows);
+      diag = new Set();
+      traces = [];
+
+      const r = trigger.getBoundingClientRect();
+      const padX = 14, padY = 20;
+      const x0 = Math.floor((r.left - padX) / CELL), x1 = Math.ceil((r.right + padX) / CELL);
+      const y0 = Math.floor((r.top - padY) / CELL), y1 = Math.ceil((r.bottom + padY) / CELL);
+      die = { x0, y0, x1, y1 };
+      dieCenter = [((x0 + x1 + 1) * CELL) / 2, ((y0 + y1 + 1) * CELL) / 2];
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) setOcc(x, y);
+
+      // Pins on ALL 4 sides of the die. Left & right use denser 1-cell pitch & wider range
+      // so the horizontal flanks flood as richly as top and bottom.
+      const heads = [];
+      const addPin = (x, y, d, normal, range, straight) =>
+        heads.push({ x, y, d, normal, range, pts: [[x, y, 0]], born: 0, straight, lastDir: -1 });
+
+      for (let x = x0 + 1; x < x1; x += 2) {
+        addPin(x, y0 - 1, 2, 2, 1, 2); // North
+        addPin(x, y1 + 1, 6, 6, 1, 2); // South
+      }
+      for (let y = y0; y <= y1; y += 1) {
+        addPin(x0 - 1, y, 4, 4, 2, 3); // West
+        addPin(x1 + 1, y, 0, 0, 2, 3); // East
+      }
+      // Corner diagonal bus traces to immediately carry signal into all 4 quadrants
+      addPin(x0 - 1, y0 - 1, 3, 3, 1, 3);
+      addPin(x1 + 1, y0 - 1, 1, 1, 1, 3);
+      addPin(x0 - 1, y1 + 1, 5, 5, 1, 3);
+      addPin(x1 + 1, y1 + 1, 7, 7, 1, 3);
+
+      heads.forEach((h) => setOcc(h.x, h.y));
+
+      const MAX_TRACES = 1150;
+      let active = heads.slice();
+      traces.push(...heads);
+      let step = 0;
+
+      while (active.length && step < 420) {
+        step++;
+        const next = [];
+        for (let i = active.length - 1; i > 0; i--) {
+          const j = (Math.random() * (i + 1)) | 0;
+          [active[i], active[j]] = [active[j], active[i]];
+        }
+        for (const h of active) {
+          let d = h.d;
+          if (h.straight > 0) { h.straight--; }
+          else if (Math.random() < 0.14) {
+            const nd = (d + (Math.random() < 0.5 ? 1 : 7)) % 8;
+            if (dirDelta(nd, h.normal) <= h.range) d = nd;
+          }
+          const options = [d, (d + 1) % 8, (d + 7) % 8].filter((o) => dirDelta(o, h.normal) <= h.range);
+          let moved = false;
+          for (const o of options) {
+            if (canMove(h.x, h.y, o)) {
+              markDiag(h.x, h.y, o);
+              h.x += DIRS[o][0]; h.y += DIRS[o][1]; h.d = o;
+              setOcc(h.x, h.y);
+              if (h.lastDir === o && h.pts.length > 1) {
+                const last = h.pts[h.pts.length - 1];
+                last[0] = h.x; last[1] = h.y; last[2] = step;
+              } else {
+                h.pts.push([h.x, h.y, step]);
+              }
+              h.lastDir = o;
+              moved = true;
+              break;
+            }
+          }
+          if (!moved) { h.end = 'via'; h.died = step; continue; }
+          if (!inGrid(h.x, h.y)) { h.end = 'edge'; h.died = step; continue; }
+          if (step > 20 && Math.random() < 0.0055) { h.end = 'via'; h.died = step; continue; }
+          next.push(h);
+
+          // Fork a child trace at 45 degrees so the screen fills densely with copper traces
+          const isHorizontal = h.normal === 0 || h.normal === 4;
+          const branchProb = isHorizontal ? 0.105 : 0.072;
+          if (traces.length < MAX_TRACES && step > 3 && Math.random() < branchProb) {
+            const bd = (h.d + (Math.random() < 0.5 ? 1 : 7)) % 8;
+            if (dirDelta(bd, h.normal) <= 2 && canMove(h.x, h.y, bd)) {
+              const b = { x: h.x, y: h.y, d: bd, normal: h.normal, range: 2, pts: [[h.x, h.y, step]], born: step, straight: 1, lastDir: -1 };
+              traces.push(b); next.push(b);
+            }
+          }
+        }
+        active = next;
+      }
+
+      for (const t of traces) {
+        t.px = t.pts.map(([x, y]) => [x * CELL + CELL / 2, y * CELL + CELL / 2]);
+        t.st = t.pts.map((p) => p[2]);
+        t.lastStep = t.st[t.st.length - 1];
+        let L = 0; t.cum = [0];
+        for (let i = 1; i < t.px.length; i++) {
+          L += Math.hypot(t.px[i][0] - t.px[i - 1][0], t.px[i][1] - t.px[i - 1][1]);
+          t.cum.push(L);
+        }
+        t.len = L;
+        t.baked = false;
+      }
+      traces = traces.filter((t) => t.len > 0);
+    }
+
+    /* ---------- Offscreen bake + glow sprite ---------- */
+    const bake = document.createElement('canvas');
+    const bctx = bake.getContext('2d');
+    function sizeBake() {
+      bake.width = canvas.width; bake.height = canvas.height;
+      bctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      bctx.clearRect(0, 0, W, H);
+    }
+
+    const sprite = document.createElement('canvas');
+    sprite.width = sprite.height = 56;
+    (function () {
+      const s = sprite.getContext('2d');
+      const g = s.createRadialGradient(28, 28, 0, 28, 28, 28);
+      g.addColorStop(0, 'rgba(255,255,244,1)');
+      g.addColorStop(0.16, 'rgba(255,204,124,0.95)');
+      g.addColorStop(0.42, 'rgba(255,118,26,0.42)');
+      g.addColorStop(1, 'rgba(255,86,8,0)');
+      s.fillStyle = g; s.fillRect(0, 0, 56, 56);
+    })();
+
+    function pointAt(t, dist) {
+      if (dist >= t.len) return t.px[t.px.length - 1];
+      let i = 1;
+      while (i < t.cum.length && t.cum[i] < dist) i++;
+      const a = t.px[i - 1], b = t.px[i];
+      const f = (dist - t.cum[i - 1]) / (t.cum[i] - t.cum[i - 1] || 1);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    function headAtStep(t, s) {
+      let i = 1;
+      while (i < t.st.length && t.st[i] < s) i++;
+      if (i >= t.st.length) return t.px[t.px.length - 1];
+      const a = t.px[i - 1], b = t.px[i];
+      const f = (s - t.st[i - 1]) / (t.st[i] - t.st[i - 1] || 1);
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    function strokePartial(c, t, dist) {
+      c.beginPath();
+      c.moveTo(t.px[0][0], t.px[0][1]);
+      for (let i = 1; i < t.px.length; i++) {
+        if (t.cum[i] <= dist) c.lineTo(t.px[i][0], t.px[i][1]);
+        else { const p = pointAt(t, dist); c.lineTo(p[0], p[1]); break; }
+      }
+    }
+    function strokeToStep(c, t, s) {
+      c.beginPath();
+      c.moveTo(t.px[0][0], t.px[0][1]);
+      for (let i = 1; i < t.px.length; i++) {
+        if (t.st[i] <= s) c.lineTo(t.px[i][0], t.px[i][1]);
+        else { const p = headAtStep(t, s); c.lineTo(p[0], p[1]); break; }
+      }
+    }
+    function drawTrace(c, t, dist) {
+      strokePartial(c, t, dist);
+      c.strokeStyle = 'rgba(255, 96, 12, 0.12)'; c.lineWidth = 6.5; c.stroke();
+      c.strokeStyle = 'rgba(255, 132, 42, 0.78)'; c.lineWidth = 1.45; c.stroke();
+    }
+    function drawTraceStep(c, t, s) {
+      strokeToStep(c, t, s);
+      c.strokeStyle = 'rgba(255, 96, 12, 0.12)'; c.lineWidth = 6.5; c.stroke();
+      c.strokeStyle = 'rgba(255, 132, 42, 0.78)'; c.lineWidth = 1.45; c.stroke();
+    }
+    function drawEndCap(c, t) {
+      const p = t.px[t.px.length - 1];
+      if (t.end === 'via') {
+        c.beginPath(); c.arc(p[0], p[1], 3.1, 0, Math.PI * 2);
+        c.strokeStyle = 'rgba(255, 156, 76, 0.85)'; c.lineWidth = 1.2; c.stroke();
+        c.fillStyle = 'rgba(0,0,0,0.92)'; c.fill();
+      }
+      const s = t.px[0];
+      if (t.born === 0) {
+        c.fillStyle = 'rgba(255, 174, 104, 0.92)';
+        c.fillRect(s[0] - 1.5, s[1] - 1.5, 3, 3);
+      }
+    }
+    function drawDie(c, p, fadeOut) {
+      if (!die) return;
+      const x = die.x0 * CELL + 2, y = die.y0 * CELL + 2;
+      const w = (die.x1 - die.x0 + 1) * CELL - 4, h = (die.y1 - die.y0 + 1) * CELL - 4;
+      const per = 2 * (w + h);
+      const alpha = Math.max(0, 1 - fadeOut);
+      if (alpha <= 0.01) return;
+      c.save();
+      c.globalAlpha = alpha;
+      const g = c.createLinearGradient(x, y, x + w, y + h);
+      g.addColorStop(0, `rgba(48, 22, 8, ${0.9 * p})`);
+      g.addColorStop(1, `rgba(18, 9, 4, ${0.9 * p})`);
+      c.fillStyle = g;
+      c.fillRect(x, y, w, h);
+      c.setLineDash([per * p, per]);
+      c.strokeStyle = 'rgba(255, 148, 66, 0.98)';
+      c.lineWidth = 1.3;
+      c.shadowColor = 'rgba(255, 112, 20, 0.95)'; c.shadowBlur = 16;
+      c.strokeRect(x, y, w, h);
+      c.restore();
+    }
+
+    let running = false, finished = false, t0 = 0, packets = [], lastPacket = 0;
+    let namedAt = 0, nameStarted = false, timers = [];
+    const STEP_MS = 16;
+    const DIE_MS = 340;
+
+    function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+    function finish(fast) {
+      if (finished) return;
+      finished = true;
+      clearTimers();
+      try { sessionStorage.setItem('aks-booted', '1'); } catch (_) {}
+      boot.classList.add('leaving');
+      setTimeout(() => {
+        boot.classList.add('gone');
+        root.classList.remove('booting');
+        running = false;
+        window.dispatchEvent(new Event('boot:done'));
+      }, fast ? 420 : 950);
+    }
+
+    function frame(now) {
+      if (!running) return;
+      const t = Math.max(0, now - t0);
+      ctx.clearRect(0, 0, W, H);
+
+      // Clock-edge shockwave pulse expanding outward on ignition
+      if (t > 0 && t < 950 && dieCenter) {
+        const k = t / 950;
+        const eased = 1 - Math.pow(1 - k, 3);
+        const rad = eased * Math.hypot(W, H) * 0.58;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(dieCenter[0], dieCenter[1], rad, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 138, 52, ${(1 - k) * 0.34})`;
+        ctx.lineWidth = 2.2 * (1 - k * 0.6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const dieFade = nameStarted ? Math.min(1, (t - DIE_MS - 980) / 500) : 0;
+      drawDie(ctx, Math.min(1, t / DIE_MS), dieFade);
+
+      const gt = t - DIE_MS;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.drawImage(bake, 0, 0, W, H);
+
+      if (gt > 0) {
+        const sNow = gt / STEP_MS;
+        for (const tr of traces) {
+          if (tr.baked) continue;
+          if (sNow < tr.born) continue;
+          if (sNow >= tr.lastStep) {
+            drawTrace(bctx, tr, tr.len);
+            bctx.globalCompositeOperation = 'source-over';
+            drawEndCap(bctx, tr);
+            bctx.globalCompositeOperation = 'lighter';
+            tr.baked = true;
+            continue;
+          }
+          drawTraceStep(ctx, tr, sNow);
+          const p = headAtStep(tr, sNow);
+          ctx.drawImage(sprite, p[0] - 11, p[1] - 11, 22, 22);
+        }
+      }
+
+      // Luminous data pulses streaming outward from the CPU along completed copper traces
+      if (gt > 260 && now - lastPacket > 22) {
+        lastPacket = now;
+        const done = traces.filter((x) => x.baked && x.len > 70);
+        for (let k = 0; k < 4 && done.length; k++) {
+          packets.push({ tr: done[(Math.random() * done.length) | 0], d: 0, v: 0.62 + Math.random() * 0.55 });
+        }
+      }
+      for (let i = packets.length - 1; i >= 0; i--) {
+        const pk = packets[i];
+        pk.d += pk.v * 16;
+        if (pk.d > pk.tr.len) { packets.splice(i, 1); continue; }
+        for (let k = 0; k < 4; k++) {
+          const p = pointAt(pk.tr, Math.max(0, pk.d - k * 7));
+          const sz = 16 - k * 3.2;
+          ctx.globalAlpha = 1 - k * 0.22;
+          ctx.drawImage(sprite, p[0] - sz / 2, p[1] - sz / 2, sz, sz);
+        }
+        ctx.globalAlpha = 1;
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Once orange traces flood the screen, reveal ADARSH KUMAR SINGH over a soft central dark well
+      if (!nameStarted && gt > 980) {
+        nameStarted = true;
+        boot.classList.add('naming');
+        letters.forEach((el, i) => timers.push(setTimeout(() => el.classList.add('on'), 90 + i * 52)));
+        namedAt = now + 90 + letters.length * 52;
+        timers.push(setTimeout(() => boot.classList.add('named'), 90 + letters.length * 52));
+      }
+      if (nameStarted) {
+        const k = Math.min(1, (t - DIE_MS - 980) / 680);
+        const rad = Math.max(W, H) * 0.44;
+        const g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, rad);
+        g.addColorStop(0, `rgba(0,0,0,${0.84 * k})`);
+        g.addColorStop(0.55, `rgba(0,0,0,${0.56 * k})`);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (nameStarted && now > namedAt + 1450 && !finished) finish(false);
+
+      requestAnimationFrame(frame);
+    }
+
+    function powerOn() {
+      if (boot.classList.contains('powered')) {
+        if (nameStarted) finish(true);
+        return;
+      }
+      boot.classList.add('powered');
+      resize(); sizeBake();
+      buildCircuit();
+      packets = []; lastPacket = 0; nameStarted = false; finished = false;
+      running = true;
+      t0 = performance.now();
+      requestAnimationFrame(frame);
+    }
+
+    resetBoot = function () {
+      clearTimers();
+      running = false; finished = false; nameStarted = false; packets = [];
+      letters.forEach((el) => el.classList.remove('on'));
+      boot.classList.remove('powered', 'naming', 'named', 'leaving', 'gone');
+      root.classList.add('booting');
+      resize(); sizeBake();
+      ctx.clearRect(0, 0, W, H);
+    };
+
+    skipBtn.addEventListener('click', (e) => { e.stopPropagation(); finish(true); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && root.classList.contains('booting')) finish(true);
+    });
+    trigger.addEventListener('click', powerOn);
+    boot.addEventListener('click', (e) => { if (e.target === boot || e.target === canvas) powerOn(); });
+    window.addEventListener('resize', () => { if (!running && root.classList.contains('booting')) resize(); });
+
+    if (!root.classList.contains('booting')) {
+      boot.classList.add('gone');
+    }
+
+    // Footer "Fire up the clock" replay button
+    const replayBtn = document.getElementById('replay-intro');
+    replayBtn?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      resetBoot();
+    });
+  })();
+
+  /* ============================================================
+     2. PAGE-WIDE CURSOR LIGHT (works across whole viewport + cards)
+     ============================================================ */
+  (function cursorLight() {
+    if (prefersReduced || !window.matchMedia('(pointer: fine)').matches) return;
+    const glow = document.getElementById('cursor-glow');
+    const sheen = document.getElementById('cursor-sheen');
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    if (!glow || !ring) return;
+
+    let tx = innerWidth / 2, ty = innerHeight / 2;
+    let gx = tx, gy = ty, rx = tx, ry = ty;
+    let raf = 0;
+    const HOVER_SEL = 'a, button, [role="tab"], input, textarea, select, label, summary, .project-card, .mark, .mark-ghost';
+
+    const visibleCards = new Set();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? visibleCards.add(en.target) : visibleCards.delete(en.target)));
+    }, { rootMargin: '160px' });
+    const observeCards = () => document.querySelectorAll('.surface-card, .liquid-glass, .mark').forEach((c) => {
+      if (!c.dataset.lightBound) { c.dataset.lightBound = '1'; io.observe(c); }
+    });
+    observeCards();
+    new MutationObserver(observeCards).observe(document.body, { childList: true, subtree: true });
+
+    function tick() {
+      gx += (tx - gx) * 0.14; gy += (ty - gy) * 0.14;
+      rx += (tx - rx) * 0.28; ry += (ty - ry) * 0.28;
+
+      glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+      if (sheen) sheen.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+      if (dot) dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+
+      visibleCards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        const lx = gx - r.left, ly = gy - r.top;
+        c.style.setProperty('--gx', `${lx.toFixed(0)}px`);
+        c.style.setProperty('--gy', `${ly.toFixed(0)}px`);
+        if (c.classList.contains('glass-interactive')) {
+          c.style.setProperty('--mx', `${((lx / r.width) * 100).toFixed(1)}%`);
+          c.style.setProperty('--my', `${((ly / r.height) * 100).toFixed(1)}%`);
+        }
+      });
+
+      if (Math.abs(tx - gx) + Math.abs(ty - gy) + Math.abs(tx - rx) + Math.abs(ty - ry) > 0.35) {
+        raf = requestAnimationFrame(tick);
+      } else {
+        raf = 0;
+      }
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY;
+      root.classList.add('cursor-on');
+      root.classList.toggle('cursor-hover', !!(e.target.closest && e.target.closest(HOVER_SEL)));
+      kick();
+    }, { passive: true });
+    window.addEventListener('scroll', kick, { passive: true });
+    document.addEventListener('pointerleave', () => root.classList.remove('cursor-on'));
+    document.documentElement.addEventListener('mouseleave', () => root.classList.remove('cursor-on'));
+    window.addEventListener('pointerdown', () => root.classList.add('cursor-down'));
+    window.addEventListener('pointerup', () => root.classList.remove('cursor-down'));
+  })();
+
+  /* ============================================================
+     3. LEAVE A MARK: WAFER WALL
+     ------------------------------------------------------------
+     Works immediately in local mode (localStorage). To share marks
+     across all visitors on GitHub Pages, create a free Firebase
+     Firestore project and fill in WALL_CONFIG below (no SDK needed).
+     ============================================================ */
+  const WALL_CONFIG = {
+    firebaseProjectId: '',
+    firebaseApiKey: ''
+  };
+
+  (function wall() {
+    const grid = document.getElementById('wall-grid');
+    if (!grid) return;
+    const dlg = document.getElementById('mark-dialog');
+    const form = document.getElementById('mark-form');
+    const openBtn = document.getElementById('wall-open-btn');
+    const nameIn = document.getElementById('mark-name');
+    const noteIn = document.getElementById('mark-note');
+    const noteCount = document.getElementById('mark-note-count');
+    const errEl = document.getElementById('mark-error');
+    const submitBtn = document.getElementById('mark-submit');
+    const countEl = document.getElementById('wall-count');
+    const latestEl = document.getElementById('wall-latest');
+    const modeEl = document.getElementById('wall-mode');
+    const pad = document.getElementById('mark-pad');
+    const pctx = pad.getContext('2d');
+
+    /* Generate two authentic hand-drawn hardware doodles by Adarsh so the wall looks alive immediately */
+    function makeDoodle(drawFn) {
+      const c = document.createElement('canvas');
+      c.width = 560; c.height = 340;
+      const g = c.getContext('2d');
+      g.fillStyle = '#fbfaf7';
+      g.fillRect(0, 0, 560, 340);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      drawFn(g);
+      return c.toDataURL('image/png');
+    }
+
+    const DOODLE_DFF = makeDoodle((g) => {
+      // Hand-drawn D Flip-Flop & rising clock edge
+      g.strokeStyle = '#18181c'; g.lineWidth = 4.2;
+      g.beginPath();
+      g.moveTo(192, 66); g.lineTo(366, 62); g.lineTo(368, 256); g.lineTo(188, 260); g.closePath();
+      g.stroke();
+      // Input/output pins
+      g.beginPath();
+      g.moveTo(108, 114); g.lineTo(190, 114);
+      g.moveTo(108, 214); g.lineTo(190, 214);
+      g.moveTo(368, 114); g.lineTo(454, 114);
+      g.moveTo(368, 214); g.lineTo(454, 214);
+      g.stroke();
+      // Clock triangle
+      g.strokeStyle = '#e8590c'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(190, 198); g.lineTo(222, 214); g.lineTo(190, 230); g.stroke();
+      // Labels
+      g.fillStyle = '#18181c'; g.font = '600 32px "IBM Plex Mono", monospace';
+      g.fillText('D', 208, 126);
+      g.fillText('Q', 324, 126);
+      g.fillText('Q̅', 322, 226);
+      g.fillStyle = '#e8590c'; g.font = '600 22px "IBM Plex Mono", monospace';
+      g.fillText('@(posedge clk)', 176, 306);
+      // Tiny rising edge arrow on left
+      g.beginPath(); g.moveTo(64, 228); g.lineTo(82, 228); g.lineTo(82, 194); g.lineTo(100, 194); g.stroke();
+    });
+
+    const DOODLE_CHIP = makeDoodle((g) => {
+      // Smiling little IC chip with "0ns slack!"
+      g.strokeStyle = '#e8590c'; g.lineWidth = 4;
+      for (let i = 0; i < 4; i++) {
+        const p = 212 + i * 44;
+        g.beginPath(); g.moveTo(p, 58); g.lineTo(p, 96); g.stroke();
+        g.beginPath(); g.moveTo(p, 230); g.lineTo(p, 268); g.stroke();
+      }
+      for (let i = 0; i < 3; i++) {
+        const p = 128 + i * 38;
+        g.beginPath(); g.moveTo(144, p); g.lineTo(184, p); g.stroke();
+        g.beginPath(); g.moveTo(376, p); g.lineTo(416, p); g.stroke();
+      }
+      g.strokeStyle = '#18181c'; g.lineWidth = 4.6;
+      g.beginPath();
+      g.roundRect(184, 96, 192, 134, 18);
+      g.stroke();
+      // Cute smiling face
+      g.fillStyle = '#18181c';
+      g.beginPath(); g.arc(246, 150, 7, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(314, 150, 7, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#e8590c'; g.lineWidth = 4.5;
+      g.beginPath(); g.arc(280, 168, 26, 0.18 * Math.PI, 0.82 * Math.PI); g.stroke();
+      g.fillStyle = '#18181c'; g.font = '600 22px "IBM Plex Mono", monospace';
+      g.fillText('timing closed ✓', 176, 308);
+    });
+
+    const SEED_MARKS = [
+      {
+        id: 'owner-welcome', kind: 'note', owner: true,
+        name: 'Adarsh',
+        text: 'First mark on the wafer. Say hi, drop a doodle, or tell me your favourite flip-flop.',
+        createdAt: '2026-12-29T00:00:00Z'
+      },
+      {
+        id: 'owner-dff', kind: 'draw', owner: true,
+        name: 'Adarsh',
+        image: DOODLE_DFF,
+        createdAt: '2026-12-29T00:01:00Z'
+      },
+      {
+        id: 'owner-chip', kind: 'draw', owner: true,
+        name: 'Adarsh',
+        image: DOODLE_CHIP,
+        createdAt: '2026-12-29T00:02:00Z'
+      }
+    ];
+
+    /* ---------- Storage adapters ---------- */
+    const remote = !!(WALL_CONFIG.firebaseProjectId && WALL_CONFIG.firebaseApiKey);
+    const FS_BASE = remote
+      ? `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(WALL_CONFIG.firebaseProjectId)}/databases/(default)/documents/marks`
+      : '';
+    const LS_KEY = 'aks-wafer-marks';
+
+    const store = remote ? {
+      async list() {
+        const res = await fetch(`${FS_BASE}?key=${WALL_CONFIG.firebaseApiKey}&pageSize=200&orderBy=createdAt%20desc`);
+        if (!res.ok) throw new Error('load failed');
+        const json = await res.json();
+        return (json.documents || []).map((doc) => {
+          const f = doc.fields || {};
+          return {
+            id: doc.name.split('/').pop(),
+            kind: f.kind?.stringValue || 'note',
+            name: f.name?.stringValue || 'anon',
+            text: f.text?.stringValue || '',
+            image: f.image?.stringValue || '',
+            createdAt: f.createdAt?.timestampValue || doc.createTime
+          };
+        });
+      },
+      async add(m) {
+        const fields = {
+          kind: { stringValue: m.kind }, name: { stringValue: m.name },
+          createdAt: { timestampValue: m.createdAt }
+        };
+        if (m.text) fields.text = { stringValue: m.text };
+        if (m.image) fields.image = { stringValue: m.image };
+        const res = await fetch(`${FS_BASE}?key=${WALL_CONFIG.firebaseApiKey}`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields })
+        });
+        if (!res.ok) throw new Error('save failed');
+        const doc = await res.json();
+        return { ...m, id: doc.name.split('/').pop() };
+      }
+    } : {
+      async list() {
+        try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (_) { return []; }
+      },
+      async add(m) {
+        const all = await this.list();
+        const rec = { ...m, id: `local-${Date.now().toString(36)}` };
+        all.unshift(rec);
+        try { localStorage.setItem(LS_KEY, JSON.stringify(all.slice(0, 60))); } catch (_) { throw new Error('Storage is full in this browser.'); }
+        return rec;
+      }
+    };
+
+    const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+    const fmtDate = (iso) => {
+      const d = new Date(iso);
+      return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    };
+
+    function markEl(m) {
+      const h = hash(m.id + m.name);
+      const el = document.createElement('article');
+      el.className = 'mark' + (m.owner ? ' is-owner' : '');
+      el.style.setProperty('--tilt', `${((h % 260) / 100 - 1.3).toFixed(2)}deg`);
+      const pin = document.createElement('span'); pin.className = 'mark-pin'; pin.setAttribute('aria-hidden', 'true');
+      el.appendChild(pin);
+      if (m.kind === 'draw' && m.image && /^data:image\/(png|webp|jpeg);base64,/.test(m.image)) {
+        const paper = document.createElement('div'); paper.className = 'mark-paper';
+        const img = document.createElement('img'); img.src = m.image; img.alt = `Drawing by ${m.name}`; img.loading = 'lazy';
+        paper.appendChild(img); el.appendChild(paper);
+      } else {
+        const p = document.createElement('p'); p.className = 'mark-note'; p.textContent = m.text;
+        el.appendChild(p);
+      }
+      const foot = document.createElement('div'); foot.className = 'mark-foot';
+      const who = document.createElement('span'); who.className = 'mark-who';
+      const av = document.createElement('i'); av.className = 'mark-avatar'; av.style.setProperty('--h', String(h % 360));
+      av.textContent = (m.name.trim()[0] || '?').toUpperCase();
+      const nm = document.createElement('span'); nm.textContent = m.name;
+      who.append(av, nm);
+      const dt = document.createElement('time'); dt.className = 'mark-date'; dt.dateTime = m.createdAt; dt.textContent = fmtDate(m.createdAt);
+      foot.append(who, dt);
+      el.appendChild(foot);
+      return el;
+    }
+
+    function ghostEl() {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mark-ghost';
+      btn.innerHTML = '<span class="mark-ghost-plus" aria-hidden="true">+</span><strong>Pin your mark</strong><span>Write a line or sketch a doodle</span>';
+      btn.addEventListener('click', openDialog);
+      return btn;
+    }
+
+    let marks = [];
+    function render() {
+      grid.textContent = '';
+      const all = [...marks, ...SEED_MARKS];
+      all.forEach((m, i) => {
+        const el = markEl(m);
+        el.style.animationDelay = `${Math.min(i, 12) * 40}ms`;
+        grid.appendChild(el);
+      });
+      grid.appendChild(ghostEl());
+      countEl.textContent = `${all.length} ${all.length === 1 ? 'mark' : 'marks'}`;
+      latestEl.textContent = marks.length ? `latest ${fmtDate(marks[0].createdAt)}` : 'be the next one';
+      modeEl.textContent = remote ? 'Live' : 'Saved in this browser';
+      modeEl.classList.toggle('local', !remote);
+    }
+    store.list().then((list) => { marks = list; render(); }).catch(() => { marks = []; render(); });
+
+    /* ---------- Dialog & smooth quadratic drawing pad ---------- */
+    let mode = 'note';
+    const tabs = Array.from(form.querySelectorAll('.mark-tab'));
+    function setMode(m) {
+      mode = m;
+      tabs.forEach((t) => { const on = t.dataset.mode === m; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
+      document.getElementById('mark-pane-note').hidden = m !== 'note';
+      document.getElementById('mark-pane-draw').hidden = m !== 'draw';
+      errEl.textContent = '';
+    }
+    tabs.forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
+
+    let ink = '#16161a';
+    let brushSize = 3.2;
+    let strokes = [];
+    let current = null;
+
+    function paintPad() {
+      pctx.fillStyle = '#fbfaf7';
+      pctx.fillRect(0, 0, pad.width, pad.height);
+      pctx.lineCap = 'round'; pctx.lineJoin = 'round';
+      for (const s of strokes) {
+        pctx.strokeStyle = s.ink;
+        pctx.lineWidth = s.size || 3.2;
+        pctx.beginPath();
+        const pts = s.pts;
+        pctx.moveTo(pts[0][0], pts[0][1]);
+        if (pts.length === 1) {
+          pctx.lineTo(pts[0][0] + 0.1, pts[0][1]);
+        } else if (pts.length === 2) {
+          pctx.lineTo(pts[1][0], pts[1][1]);
+        } else {
+          for (let i = 1; i < pts.length - 1; i++) {
+            const mx = (pts[i][0] + pts[i + 1][0]) / 2;
+            const my = (pts[i][1] + pts[i + 1][1]) / 2;
+            pctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+          }
+          pctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+        }
+        pctx.stroke();
+      }
+    }
+    const padPos = (e) => {
+      const r = pad.getBoundingClientRect();
+      return [((e.clientX - r.left) / r.width) * pad.width, ((e.clientY - r.top) / r.height) * pad.height];
+    };
+    pad.addEventListener('pointerdown', (e) => {
+      pad.setPointerCapture(e.pointerId);
+      current = { ink, size: brushSize, pts: [padPos(e)] };
+      strokes.push(current);
+      paintPad();
+    });
+    pad.addEventListener('pointermove', (e) => { if (!current) return; current.pts.push(padPos(e)); paintPad(); });
+    const endStroke = () => { current = null; };
+    pad.addEventListener('pointerup', endStroke);
+    pad.addEventListener('pointercancel', endStroke);
+
+    document.getElementById('mark-undo').addEventListener('click', () => { strokes.pop(); paintPad(); });
+    document.getElementById('mark-clear').addEventListener('click', () => { strokes = []; paintPad(); });
+    form.querySelectorAll('.mark-ink').forEach((b) => b.addEventListener('click', () => {
+      ink = b.dataset.ink;
+      form.querySelectorAll('.mark-ink').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+    form.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => {
+      brushSize = parseFloat(b.dataset.size) || 3.2;
+      form.querySelectorAll('[data-size]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+
+    noteIn.addEventListener('input', () => { noteCount.textContent = `${noteIn.value.length} / 160`; });
+
+    function openDialog() {
+      errEl.textContent = '';
+      try { nameIn.value = localStorage.getItem('aks-wafer-name') || nameIn.value; } catch (_) {}
+      paintPad();
+      if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+      setTimeout(() => (nameIn.value ? (mode === 'note' ? noteIn : pad) : nameIn).focus(), 50);
+    }
+    const closeDialog = () => (dlg.close ? dlg.close() : dlg.removeAttribute('open'));
+    openBtn.addEventListener('click', openDialog);
+    document.getElementById('mark-close').addEventListener('click', closeDialog);
+    document.getElementById('mark-cancel').addEventListener('click', closeDialog);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) closeDialog(); });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errEl.textContent = '';
+      const name = nameIn.value.trim().slice(0, 32);
+      if (!name) { errEl.textContent = 'Add a name so people know who left it.'; nameIn.focus(); return; }
+      let lastAt = 0;
+      try { lastAt = Number(localStorage.getItem('aks-wafer-last') || 0); } catch (_) {}
+      if (Date.now() - lastAt < 15000) { errEl.textContent = 'Give the clock a few seconds before pinning another.'; return; }
+
+      const m = { name, kind: mode, createdAt: new Date().toISOString() };
+      if (mode === 'note') {
+        m.text = noteIn.value.trim().slice(0, 160);
+        if (!m.text) { errEl.textContent = 'Write a line first.'; noteIn.focus(); return; }
+      } else {
+        if (!strokes.length) { errEl.textContent = 'Draw something first.'; return; }
+        let url = pad.toDataURL('image/webp', 0.84);
+        if (!url.startsWith('data:image/webp')) url = pad.toDataURL('image/jpeg', 0.86);
+        m.image = url;
+      }
+      submitBtn.disabled = true; submitBtn.textContent = 'Pinning...';
+      try {
+        const saved = await store.add(m);
+        marks.unshift(saved);
+        render();
+        try {
+          localStorage.setItem('aks-wafer-name', name);
+          localStorage.setItem('aks-wafer-last', String(Date.now()));
+        } catch (_) {}
+        noteIn.value = ''; noteCount.textContent = '0 / 160'; strokes = [];
+        closeDialog();
+        grid.firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        errEl.textContent = err.message === 'save failed' ? 'Could not pin that right now. Try again in a moment.' : err.message;
+      } finally {
+        submitBtn.disabled = false; submitBtn.textContent = 'Pin it';
+      }
+    });
+  })();
+
+  /* ============================================================
+     4. KINETIC ENDING LINE (vertical slot-roll word swapper)
+     "> built with sweat, chai and silicon"
+     ============================================================ */
+  (function endingLine() {
+    const slots = Array.from(document.querySelectorAll('.ending-slot'));
+    if (!slots.length) return;
+
+    function buildWordSpan(word, extraClass) {
+      const wrap = document.createElement('span');
+      wrap.className = 'ending-word' + (extraClass ? ' ' + extraClass : '');
+      for (const ch of word) {
+        const s = document.createElement('span');
+        s.className = 'ending-ch' + (extraClass === 'incoming' ? ' pre' : '');
+        s.textContent = ch === ' ' ? '\u00a0' : ch;
+        wrap.appendChild(s);
+      }
+      return wrap;
+    }
+
+    const state = slots.map((el) => {
+      const words = el.dataset.words.split('|');
+      el.textContent = '';
+      el.appendChild(buildWordSpan(words[0]));
+      return { el, words, idx: 0 };
+    });
+
+    let visible = false, busy = false, lastSlot = -1, timer = 0;
+
+    function measureWord(slotEl, word) {
+      const probe = buildWordSpan(word);
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;';
+      slotEl.appendChild(probe);
+      const w = probe.getBoundingClientRect().width;
+      probe.remove();
+      return w;
+    }
+
+    function swap() {
+      if (busy || !visible) return;
+      busy = true;
+      let si;
+      do { si = (Math.random() * state.length) | 0; } while (si === lastSlot && state.length > 1);
+      lastSlot = si;
+      const s = state[si];
+      let ni;
+      do { ni = (Math.random() * s.words.length) | 0; } while (ni === s.idx);
+      s.idx = ni;
+      const nextWord = s.words[ni];
+
+      if (prefersReduced) {
+        s.el.textContent = '';
+        s.el.appendChild(buildWordSpan(nextWord));
+        busy = false;
+        return;
+      }
+
+      const oldWrap = s.el.querySelector('.ending-word');
+      const startW = s.el.getBoundingClientRect().width;
+      const targetW = measureWord(s.el, nextWord);
+
+      s.el.style.width = `${startW}px`;
+      const newWrap = buildWordSpan(nextWord, 'incoming');
+      s.el.appendChild(newWrap);
+
+      // Force layout, then smoothly animate slot width + staggered vertical character roll
+      void s.el.offsetWidth;
+      s.el.style.width = `${targetW}px`;
+
+      const oldChars = Array.from(oldWrap.children);
+      const newChars = Array.from(newWrap.children);
+      const stagger = 24;
+
+      oldChars.forEach((ch, i) => {
+        setTimeout(() => ch.classList.add('out'), i * stagger);
+      });
+      newChars.forEach((ch, i) => {
+        setTimeout(() => { ch.classList.remove('pre'); ch.classList.add('in'); }, 70 + i * stagger);
+      });
+
+      const totalMs = Math.max(oldChars.length, newChars.length) * stagger + 440;
+      setTimeout(() => {
+        oldWrap.remove();
+        newWrap.classList.remove('incoming');
+        s.el.style.width = '';
+        busy = false;
+      }, totalMs);
+    }
+
+    function loop() {
+      clearTimeout(timer);
+      if (!visible) return;
+      swap();
+      timer = setTimeout(loop, 2200 + Math.random() * 800);
+    }
+
+    const line = slots[0].closest('.ending-line');
+    new IntersectionObserver((en) => {
+      visible = en[0].isIntersecting;
+      if (visible) timer = setTimeout(loop, 800);
+      else clearTimeout(timer);
+    }, { threshold: 0.15 }).observe(line);
+  })();
+})();

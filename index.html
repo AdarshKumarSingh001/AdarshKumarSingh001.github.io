@@ -1,17 +1,57 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Adarsh Kumar Singh | VLSI Design &amp; Verification Portfolio</title>
   <meta name="description" content="M.Tech ECE portfolio at IIIT Allahabad featuring Verilog, SystemVerilog, and UVM verification projects, a live RTL waveform explorer, an AMS UVM AI agent, and an RV32I processor.">
+  <script>
+    /* Decide before first paint whether to play the boot intro (once per session, never for reduced motion). */
+    (function () {
+      var d = document.documentElement, show = true;
+      try {
+        if (localStorage.getItem('aks-glass-theme') === 'light') d.setAttribute('data-theme', 'light');
+        if (sessionStorage.getItem('aks-booted') && !/[?&]intro/.test(location.search)) show = false;
+      } catch (e) {}
+      if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) show = false;
+      if (location.hash && location.hash.length > 1 && !/[?&]intro/.test(location.search)) show = false;
+      if (show) {
+        d.classList.add('booting');
+        setTimeout(function () { if (!window.__bootReady) d.classList.remove('booting'); }, 4000);
+      }
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="experience.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230066cc'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath stroke='%230066cc' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 </head>
 <body>
+  <!-- ============================================================
+       BOOT SEQUENCE: "Fire up the clock" -> copper traces flood out of the die -> name
+       ============================================================ -->
+  <div class="boot" id="boot" role="dialog" aria-modal="true" aria-label="Intro: fire up the clock">
+    <canvas class="boot-canvas" id="boot-canvas" aria-hidden="true"></canvas>
+    <button type="button" class="boot-die" id="boot-trigger" aria-label="Fire up the clock and enter the portfolio">
+      <span class="boot-die-label">Fire up the clock</span>
+      <span class="boot-die-wave" aria-hidden="true"></span>
+    </button>
+    <p class="boot-hint" id="boot-hint" aria-hidden="true">click to power on</p>
+    <div class="boot-name" id="boot-name" aria-hidden="true">
+      <span class="boot-name-line" id="boot-name-line">ADARSH KUMAR SINGH</span>
+      <span class="boot-name-sub">VLSI Design &amp; Verification</span>
+    </div>
+    <button type="button" class="boot-skip" id="boot-skip">Skip intro</button>
+  </div>
+
+  <!-- Page-wide cursor light (background bloom + top-layer ambient sheen + tactile ring/dot) -->
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-sheen" id="cursor-sheen" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
   <!-- Subtle atmospheric studio refraction behind the Liquid Glass surfaces -->
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -87,6 +127,15 @@
           <span class="vernier-label">Contact</span>
           <span class="vernier-tick major"></span>
         </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="wall">
+        <a href="#wall" class="vernier-major" data-section="wall">
+          <span class="vernier-label">The Wafer</span>
+          <span class="vernier-tick major"></span>
+        </a>
       </div>
     </div>
   </aside>
@@ -113,6 +162,7 @@
         <li><a href="#explorer" data-section="explorer">Waveforms</a></li>
         <li><a href="#projects" data-section="projects">Projects</a></li>
         <li><a href="#capstone" data-section="capstone">Systems</a></li>
+        <li><a href="#wall" data-section="wall">Wafer</a></li>
       </ul>
 
       <div class="nav-controls">
@@ -174,7 +224,7 @@
           </div>
 
           <h1 class="hero-anim" style="--d:70ms">
-            Designing and verifying digital hardware, from gate to signoff.
+            Designing and verifying digital hardware, <em class="hero-accent">from gate to signoff.</em>
           </h1>
 
           <p class="lead hero-anim" style="--d:140ms">
@@ -1195,15 +1245,102 @@
         </div>
       </div>
     </section>
+
+    <!-- ============================================================
+         LEAVE A MARK (visitor wall)
+         ============================================================ -->
+    <section id="wall" class="section section-wall">
+      <div class="container">
+        <div class="wall-head reveal">
+          <div class="wall-head-copy">
+            <p class="wall-kicker">the wafer remembers <svg viewBox="0 0 40 10" width="34" height="9" aria-hidden="true"><path d="M1 6c5-6 9 4 14-1s9-4 13 0 8 1 11-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></p>
+            <h2 class="wall-title">Marks left on <em>the wafer.</em></h2>
+            <p class="wall-lead">Notes and doodles from people passing through. Write a line or draw one, and pin it here for good.</p>
+            <p class="wall-meta"><span id="wall-count">0 marks</span><span class="wall-meta-sep">·</span><span id="wall-latest">be the first</span><span class="wall-mode" id="wall-mode"></span></p>
+          </div>
+          <div class="wall-cta">
+            <svg class="wall-squiggle" viewBox="0 0 420 70" aria-hidden="true"><path d="M2 52 C60 60 90 20 140 34 S220 70 260 40 s40-26 30-10 -20 20 10 14 S360 20 418 30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <button type="button" class="btn btn-primary wall-open-btn" id="wall-open-btn">
+              <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+              Leave a mark
+            </button>
+          </div>
+        </div>
+        <div class="wall-grid" id="wall-grid" aria-live="polite"></div>
+      </div>
+
+      <dialog class="mark-dialog" id="mark-dialog" aria-labelledby="mark-dialog-title">
+        <form class="mark-form" id="mark-form" method="dialog">
+          <div class="mark-form-head">
+            <h3 id="mark-dialog-title">Leave a mark</h3>
+            <button type="button" class="mark-close" id="mark-close" aria-label="Close">×</button>
+          </div>
+          <div class="mark-tabs" role="tablist" aria-label="Mark type">
+            <button type="button" role="tab" class="mark-tab active" aria-selected="true" data-mode="note" id="mark-tab-note">Write</button>
+            <button type="button" role="tab" class="mark-tab" aria-selected="false" data-mode="draw" id="mark-tab-draw">Draw</button>
+          </div>
+          <label class="mark-field">
+            <span>Your name</span>
+            <input type="text" id="mark-name" maxlength="32" placeholder="Ada Lovelace" autocomplete="nickname" required>
+          </label>
+          <div class="mark-pane" id="mark-pane-note">
+            <label class="mark-field">
+              <span>Your note <em id="mark-note-count">0 / 160</em></span>
+              <textarea id="mark-note" maxlength="160" rows="3" placeholder="Timing closed on the first try. Just kidding."></textarea>
+            </label>
+          </div>
+          <div class="mark-pane" id="mark-pane-draw" hidden>
+            <div class="mark-pad-wrap">
+              <canvas id="mark-pad" width="560" height="340" aria-label="Drawing pad"></canvas>
+            </div>
+            <div class="mark-pad-tools">
+              <div class="mark-inks" role="group" aria-label="Ink colour">
+                <button type="button" class="mark-ink active" data-ink="#16161a" style="--ink:#16161a" aria-label="Graphite"></button>
+                <button type="button" class="mark-ink" data-ink="#e8590c" style="--ink:#e8590c" aria-label="Copper"></button>
+                <button type="button" class="mark-ink" data-ink="#1c7ed6" style="--ink:#1c7ed6" aria-label="Blue"></button>
+                <button type="button" class="mark-ink" data-ink="#c2255c" style="--ink:#c2255c" aria-label="Magenta"></button>
+              </div>
+              <div class="mark-pad-actions">
+                <button type="button" class="mark-mini-btn active" data-size="3.2" id="mark-size-fine">Fine</button>
+                <button type="button" class="mark-mini-btn" data-size="6.4" id="mark-size-bold">Bold</button>
+                <button type="button" class="mark-mini-btn" id="mark-undo">Undo</button>
+                <button type="button" class="mark-mini-btn" id="mark-clear">Clear</button>
+              </div>
+            </div>
+          </div>
+          <p class="mark-error" id="mark-error" role="alert"></p>
+          <div class="mark-form-foot">
+            <button type="button" class="btn btn-secondary" id="mark-cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" id="mark-submit">Pin it</button>
+          </div>
+        </form>
+      </dialog>
+    </section>
   </main>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>© <span id="year">2026</span> Adarsh Kumar Singh.</span>
+  <footer class="footer ending">
+    <div class="container">
+      <p class="ending-line" aria-live="off">
+        <span class="ending-prompt">&gt;</span> built with
+        <span class="ending-slot" data-words="sweat|sleepless nights|negative slack|late-night labs|timing violations|tears|stubbornness">sweat</span>,
+        <span class="ending-slot" data-words="chai|maggi|filter coffee|canteen samosas|chhaas|hostel wifi|lab biscuits">chai</span>
+        and
+        <span class="ending-slot" data-words="silicon|verilog|UVM|gtkwave|synthesis|tape-out dreams|flip-flops">silicon</span><span class="ending-caret" aria-hidden="true"></span>
+      </p>
+      <div class="footer-inner">
+        <span>© <span id="year">2026</span> Adarsh Kumar Singh</span>
+        <span class="footer-sep">·</span>
+        <span>Taped out at IIIT Allahabad</span>
+        <span class="footer-sep">·</span>
+        <button type="button" class="footer-replay" id="replay-intro">Fire up the clock ↻</button>
+        <span class="footer-sep">·</span>
+        <a href="#top" class="footer-top">Back to reset ↑</a>
+      </div>
     </div>
   </footer>
 
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script src="experience.js"></script>
 </body>
 </html>

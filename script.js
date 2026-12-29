@@ -40,7 +40,7 @@ function applyTheme(theme) {
 (function initTheme() {
   let saved = null;
   try { saved = localStorage.getItem('aks-glass-theme'); } catch (_) {}
-  applyTheme(saved === 'dark' ? 'dark' : 'light');
+  applyTheme(saved === 'light' ? 'light' : 'dark');
 })();
 
 themeToggle?.addEventListener('click', () => {
@@ -61,10 +61,10 @@ const STUDIO_WASH_LIGHT = [
 ];
 
 const STUDIO_WASH_DARK = [
-  { x: 0.16, y: 0.14, r: 0.56, c: [52, 122, 214, 0.22] },
-  { x: 0.86, y: 0.20, r: 0.50, c: [44, 132, 152, 0.16] },
-  { x: 0.50, y: 0.72, r: 0.58, c: [84, 108, 158, 0.14] },
-  { x: 0.82, y: 0.84, r: 0.48, c: [132, 92, 62, 0.12] }
+  { x: 0.12, y: 0.10, r: 0.60, c: [255, 112, 28, 0.13] },
+  { x: 0.88, y: 0.22, r: 0.50, c: [60, 96, 170, 0.12] },
+  { x: 0.50, y: 0.78, r: 0.60, c: [190, 74, 18, 0.09] },
+  { x: 0.84, y: 0.90, r: 0.46, c: [255, 150, 60, 0.07] }
 ];
 
 function resizeLiquidCanvas() {
@@ -83,9 +83,9 @@ function drawLiquidBackdropFrame() {
 
   const baseGrad = liquidCtx.createLinearGradient(0, 0, w, h);
   if (isDark) {
-    baseGrad.addColorStop(0, '#090b10');
-    baseGrad.addColorStop(0.55, '#0e1118');
-    baseGrad.addColorStop(1, '#090a0e');
+    baseGrad.addColorStop(0, '#0a0908');
+    baseGrad.addColorStop(0.55, '#0c0c0e');
+    baseGrad.addColorStop(1, '#08080a');
   } else {
     baseGrad.addColorStop(0, '#edf2f9');
     baseGrad.addColorStop(0.55, '#f4f5f8');
@@ -191,7 +191,7 @@ function updateActiveNav() {
     scrollProgressEl.style.transform = `scaleX(${prog.toFixed(4)})`;
   }
 
-  const allSections = ['about', 'experience', 'education', 'skills', 'explorer', 'projects', 'capstone', 'achievements', 'contact'];
+  const allSections = ['about', 'experience', 'education', 'skills', 'explorer', 'projects', 'capstone', 'achievements', 'contact', 'wall'];
   const navSections = new Set(navAnchors.map((a) => a.dataset.section));
   const scrollPos = window.scrollY + 200;
   let currentAll = null;
