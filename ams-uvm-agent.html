@@ -3,107 +3,113 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Autonomous AMS UVM Verification AI Agent — Adarsh Kumar Singh</title>
-<meta name="description" content="Closed-loop AI verification agent co-simulated with a Verilator 5.038 SV-RNM 4-bit trimmable LDO — scaling 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations with automated mixed-signal fault triage.">
+<title>Autonomous AMS UVM Verification AI Agent | Adarsh Kumar Singh</title>
+<meta name="description" content="Closed-loop AI verification agent co-simulated with a Verilator 5.038 SV-RNM 4-bit trimmable LDO, scaling 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations with automated mixed-signal fault triage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%232457d6'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath stroke='%232457d6' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230066cc'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath stroke='%230066cc' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 <style>
   :root,
   [data-theme="light"] {
-    --bg-base:           #eaf0f6;
-    --text:              #0e1726;
-    --text-secondary:    #36465c;
-    --text-muted:        #5e7189;
-    --text-faint:        #798ba3;
+    --bg-base:           #f5f5f7;
+    --text:              #1d1d1f;
+    --text-secondary:    #424247;
+    --text-muted:        #5c5c63;
+    --text-faint:        #66666e;
 
-    --copper:            #c0641a;
-    --copper-soft:       rgba(192, 100, 26, 0.14);
-    --signal:            #0b8286;
-    --signal-soft:       rgba(11, 130, 134, 0.14);
-    --cobalt:            #2457d6;
-    --cobalt-soft:       rgba(36, 87, 214, 0.13);
-    --pass:              #0f8b63;
-    --pass-soft:         rgba(15, 139, 99, 0.14);
-    --fail:              #cf3f3f;
-    --fail-soft:         rgba(207, 63, 63, 0.13);
+    --copper:            #b85d14;
+    --copper-soft:       rgba(184, 93, 20, 0.12);
+    --signal:            #0a7c7e;
+    --signal-soft:       rgba(10, 124, 126, 0.12);
+    --cobalt:            #0066cc;
+    --cobalt-soft:       rgba(0, 102, 204, 0.11);
+    --pass:              #157a4c;
+    --pass-soft:         rgba(21, 122, 76, 0.12);
+    --fail:              #c9342c;
+    --fail-soft:         rgba(201, 52, 44, 0.11);
 
-    --glass-bg:          linear-gradient(148deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.44) 100%);
-    --glass-bg-elevated: linear-gradient(148deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.52) 100%);
-    --glass-border:      rgba(255, 255, 255, 0.84);
-    --glass-border-soft: rgba(15, 33, 58, 0.09);
+    --glass-bg:          linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.44) 52%, rgba(246, 249, 255, 0.58) 100%);
+    --glass-bg-elevated: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.50) 52%, rgba(246, 249, 255, 0.64) 100%);
+    --glass-border:      rgba(255, 255, 255, 0.86);
+    --glass-border-soft: rgba(15, 23, 42, 0.08);
     --glass-highlight:   rgba(255, 255, 255, 0.98);
-    --glass-inner-shade: rgba(18, 42, 74, 0.08);
-    --glass-shadow:      0 18px 44px -16px rgba(15, 38, 70, 0.16), 0 4px 14px -4px rgba(15, 38, 70, 0.08);
-    --glass-shadow-hover:0 26px 56px -18px rgba(15, 38, 70, 0.22), 0 8px 22px -6px rgba(15, 38, 70, 0.10);
-    --specular-color:    rgba(255, 255, 255, 0.72);
+    --glass-inner-shade: rgba(15, 23, 42, 0.06);
+    --glass-shadow:      0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 20px 48px -22px rgba(15, 23, 42, 0.16), 0 3px 10px -2px rgba(15, 23, 42, 0.05);
+    --glass-shadow-hover:0 0 0 0.5px rgba(15, 23, 42, 0.11), 0 26px 56px -22px rgba(15, 23, 42, 0.21), 0 5px 14px -3px rgba(15, 23, 42, 0.07);
+    --specular-color:    rgba(255, 255, 255, 0.58);
 
-    --well-bg:           rgba(244, 248, 253, 0.58);
-    --well-border:       rgba(15, 36, 66, 0.11);
-    --pill-bg:           rgba(255, 255, 255, 0.56);
-    --pill-border:       rgba(15, 36, 66, 0.11);
+    --well-bg:           rgba(232, 236, 243, 0.56);
+    --well-border:       rgba(15, 23, 42, 0.08);
+    --pill-bg:           rgba(255, 255, 255, 0.72);
+    --pill-border:       rgba(15, 23, 42, 0.10);
+    --surface-bg:        rgba(255, 255, 255, 0.78);
+    --surface-border:    rgba(15, 23, 42, 0.08);
+    --surface-shadow:    inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.11);
 
-    --code-bg:           rgba(11, 21, 34, 0.90);
-    --code-head-bg:      rgba(255, 255, 255, 0.05);
-    --code-border:       rgba(255, 255, 255, 0.10);
-    --code-text:         #dde7f3;
+    --code-bg:           #14161b;
+    --code-head-bg:      rgba(255, 255, 255, 0.04);
+    --code-border:       rgba(255, 255, 255, 0.09);
+    --code-text:         #e4ebf4;
 
-    --cta-bg:            linear-gradient(155deg, #16263b 0%, #0a1320 100%);
-    --cta-text:          #f7fafd;
-    --cta-shadow:        0 10px 24px -10px rgba(11, 20, 34, 0.45), inset 0 1px 0.5px rgba(255, 255, 255, 0.26);
+    --cta-bg:            #1d1d1f;
+    --cta-text:          #ffffff;
+    --cta-shadow:        0 6px 18px -8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
-    --display:           'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-    --serif:             'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-    --mono:              'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+    --display:           -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Figtree', 'Helvetica Neue', sans-serif;
+    --text-font:         -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Figtree', 'Helvetica Neue', sans-serif;
+    --mono:              'SF Mono', ui-monospace, 'IBM Plex Mono', Menlo, monospace;
 
-    --radius-xl:         26px;
-    --radius-lg:         20px;
+    --radius-xl:         28px;
+    --radius-lg:         22px;
     --radius-md:         14px;
     --spring:            cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-theme="dark"] {
-    --bg-base:           #050d16;
-    --text:              #eef4fa;
-    --text-secondary:    #b7c8db;
-    --text-muted:        #849bb5;
-    --text-faint:        #627a96;
+    --bg-base:           #090a0d;
+    --text:              #f5f5f7;
+    --text-secondary:    #b8b8c0;
+    --text-muted:        #9696a0;
+    --text-faint:        #8a8a94;
 
-    --copper:            #f0a458;
-    --copper-soft:       rgba(240, 164, 88, 0.17);
-    --signal:            #3ad5cc;
-    --signal-soft:       rgba(58, 213, 204, 0.16);
-    --cobalt:            #6aa4ff;
-    --cobalt-soft:       rgba(106, 164, 255, 0.16);
-    --pass:              #4ade9c;
-    --pass-soft:         rgba(74, 222, 156, 0.15);
-    --fail:              #ff7a7a;
-    --fail-soft:         rgba(255, 122, 122, 0.16);
+    --copper:            #f2a65a;
+    --copper-soft:       rgba(242, 166, 90, 0.15);
+    --signal:            #3fd0c9;
+    --signal-soft:       rgba(63, 208, 201, 0.14);
+    --cobalt:            #409cff;
+    --cobalt-soft:       rgba(64, 156, 255, 0.15);
+    --pass:              #34d37c;
+    --pass-soft:         rgba(52, 211, 124, 0.14);
+    --fail:              #ff6961;
+    --fail-soft:         rgba(255, 105, 97, 0.14);
 
-    --glass-bg:          linear-gradient(148deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.036) 52%, rgba(255, 255, 255, 0.072) 100%);
-    --glass-bg-elevated: linear-gradient(148deg, rgba(255, 255, 255, 0.145) 0%, rgba(255, 255, 255, 0.050) 50%, rgba(255, 255, 255, 0.090) 100%);
-    --glass-border:      rgba(255, 255, 255, 0.18);
-    --glass-border-soft: rgba(255, 255, 255, 0.10);
-    --glass-highlight:   rgba(255, 255, 255, 0.38);
-    --glass-inner-shade: rgba(0, 0, 0, 0.45);
-    --glass-shadow:      0 22px 48px -16px rgba(0, 0, 0, 0.60), 0 4px 16px -4px rgba(0, 0, 0, 0.35);
-    --glass-shadow-hover:0 30px 62px -16px rgba(0, 0, 0, 0.72), 0 10px 24px -6px rgba(0, 0, 0, 0.45);
-    --specular-color:    rgba(255, 255, 255, 0.15);
+    --glass-bg:          linear-gradient(155deg, rgba(54, 56, 66, 0.56) 0%, rgba(28, 30, 38, 0.42) 54%, rgba(40, 42, 52, 0.50) 100%);
+    --glass-bg-elevated: linear-gradient(155deg, rgba(60, 62, 72, 0.62) 0%, rgba(32, 34, 42, 0.48) 54%, rgba(44, 46, 56, 0.56) 100%);
+    --glass-border:      rgba(255, 255, 255, 0.16);
+    --glass-border-soft: rgba(255, 255, 255, 0.08);
+    --glass-highlight:   rgba(255, 255, 255, 0.28);
+    --glass-inner-shade: rgba(0, 0, 0, 0.46);
+    --glass-shadow:      0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 24px 52px -20px rgba(0, 0, 0, 0.70), 0 4px 14px -4px rgba(0, 0, 0, 0.38);
+    --glass-shadow-hover:0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 28px 60px -20px rgba(0, 0, 0, 0.78), 0 6px 18px -4px rgba(0, 0, 0, 0.46);
+    --specular-color:    rgba(255, 255, 255, 0.12);
 
-    --well-bg:           rgba(4, 11, 20, 0.50);
-    --well-border:       rgba(255, 255, 255, 0.10);
-    --pill-bg:           rgba(255, 255, 255, 0.08);
-    --pill-border:       rgba(255, 255, 255, 0.15);
+    --well-bg:           rgba(12, 13, 18, 0.56);
+    --well-border:       rgba(255, 255, 255, 0.09);
+    --pill-bg:           rgba(255, 255, 255, 0.075);
+    --pill-border:       rgba(255, 255, 255, 0.13);
+    --surface-bg:        rgba(24, 25, 30, 0.78);
+    --surface-border:    rgba(255, 255, 255, 0.10);
+    --surface-shadow:    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -18px rgba(0, 0, 0, 0.56);
 
-    --code-bg:           rgba(5, 11, 18, 0.76);
-    --code-head-bg:      rgba(255, 255, 255, 0.04);
-    --code-border:       rgba(255, 255, 255, 0.10);
-    --code-text:         #dbe6f4;
+    --code-bg:           #0f1116;
+    --code-head-bg:      rgba(255, 255, 255, 0.035);
+    --code-border:       rgba(255, 255, 255, 0.09);
+    --code-text:         #dde6f2;
 
-    --cta-bg:            linear-gradient(155deg, #f2f7fc 0%, #d4e4f4 100%);
-    --cta-text:          #07111d;
-    --cta-shadow:        0 12px 28px -10px rgba(58, 213, 204, 0.24), inset 0 1px 0.5px rgba(255, 255, 255, 0.92);
+    --cta-bg:            #f5f5f7;
+    --cta-text:          #111114;
+    --cta-shadow:        0 8px 22px -10px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -112,91 +118,109 @@
     margin: 0;
     background: var(--bg-base);
     color: var(--text);
-    font-family: var(--display);
+    font-family: var(--text-font);
     font-size: 16px;
-    line-height: 1.65;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    transition: background-color 0.4s ease, color 0.3s ease;
+    transition: background-color 0.35s ease, color 0.3s ease;
   }
 
   #liquid-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .ambient-grain {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.032;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-  }
-  [data-theme="dark"] .ambient-grain { opacity: 0.045; }
 
-  a { color: var(--signal); }
+  a { color: var(--cobalt); }
   button { font-family: inherit; }
+  button:not(:disabled), a[href] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
   canvas { display: block; max-width: 100%; }
-  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 
   .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
-  .serif-inline { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: -0.005em; }
 
   .glass {
     position: relative;
     background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    backdrop-filter: blur(44px) saturate(210%) brightness(1.03);
+    -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.03);
     border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1.5px 1px var(--glass-highlight), inset 1px 0 1px rgba(255, 255, 255, 0.34), inset 0 -1.5px 2px var(--glass-inner-shade), var(--glass-shadow);
-    transition: transform 0.35s var(--spring), box-shadow 0.35s var(--spring), border-color 0.25s ease;
+    box-shadow: inset 0 1.5px 0 var(--glass-highlight), inset 0 -1px 1px var(--glass-inner-shade), var(--glass-shadow);
+    transition: transform 0.34s var(--spring), box-shadow 0.34s var(--spring), border-color 0.25s ease;
   }
-  .glass-elevated { background: var(--glass-bg-elevated); backdrop-filter: blur(32px) saturate(200%); -webkit-backdrop-filter: blur(32px) saturate(200%); }
+  [data-theme="dark"] .glass {
+    backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+    -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+  }
+  .glass-elevated { background: var(--glass-bg-elevated); }
+  .surface-card {
+    position: relative;
+    background: var(--surface-bg);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
+    transition: transform 0.3s var(--spring), box-shadow 0.3s var(--spring), border-color 0.22s ease;
+  }
   .glass-interactive { overflow: hidden; }
   .glass-interactive::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 20%), var(--specular-color), transparent 62%);
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 15%), var(--specular-color), transparent 62%);
     transition: opacity 0.35s ease; z-index: 1;
   }
   .glass-interactive:hover::after { opacity: 1; }
   .glass-interactive > * { position: relative; z-index: 2; }
 
-  /* FLOATING NAV DOCK */
+  @supports (corner-shape: squircle) {
+    :root, [data-theme="light"], [data-theme="dark"] {
+      --radius-xl: 34px;
+      --radius-lg: 27px;
+      --radius-md: 18px;
+    }
+    .workbench, .sim-local-card, .cov-strip, .pvt-panel, .wave-panel, .corner-box,
+    .assert-card, .triage-table-wrap, .verdict-box, .loop-flow, .loop-node,
+    .module-card, .table-wrap, .code-card, .decision-panel, .sim-cmd-bar, .sim-file-btn, .iter-btn, .play-btn {
+      corner-shape: squircle;
+    }
+  }
+
+  /* FLOATING APPLE LIQUID GLASS NAV CAPSULE */
   header.nav-shell { position: sticky; top: 16px; z-index: 80; padding: 0 20px; pointer-events: none; }
   .nav-dock {
-    pointer-events: auto; max-width: 960px; margin: 0 auto; height: 58px; padding: 6px 10px 6px 14px;
+    pointer-events: auto; max-width: 920px; margin: 0 auto; height: 54px; padding: 5px 8px 5px 12px;
     border-radius: 999px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .brand-group { display: flex; align-items: center; gap: 10px; }
   .brand-back {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-    font-family: var(--mono); font-size: 12px; font-weight: 600; text-decoration: none; color: var(--cobalt);
-    background: var(--pill-bg); border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0.5px var(--glass-highlight); transition: transform 0.22s var(--spring), color 0.18s ease;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; text-decoration: none; color: var(--cobalt);
+    background: var(--pill-bg); border: 0.5px solid var(--pill-border);
+    transition: transform 0.22s var(--spring), color 0.18s ease;
   }
   .brand-back:hover { transform: translateX(-2px); color: var(--text); }
-  .brand { font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--text); text-decoration: none; }
-  .nav-links { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; background: var(--well-bg); border: 1px solid var(--well-border); }
+  .brand { font-family: var(--display); font-size: 14.5px; font-weight: 600; color: var(--text); text-decoration: none; }
+  .nav-links { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--well-bg); border: 0.5px solid var(--well-border); }
   .nav-links a { padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 500; color: var(--text-secondary); text-decoration: none; transition: color 0.18s ease, background 0.18s ease; white-space: nowrap; }
   .nav-links a:hover { color: var(--text); background: var(--pill-bg); }
   .theme-toggle {
     display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px;
-    border: 1px solid var(--glass-border); background: var(--pill-bg); color: var(--text-secondary);
-    font-size: 12.5px; font-weight: 600; cursor: pointer; box-shadow: inset 0 1px 0.5px var(--glass-highlight);
-    transition: transform 0.22s var(--spring), color 0.18s ease;
+    border: 0.5px solid var(--pill-border); background: var(--pill-bg); color: var(--text-secondary);
+    font-size: 13px; font-weight: 500; transition: color 0.18s ease;
   }
-  .theme-toggle:hover { color: var(--text); transform: translateY(-1px); }
+  .theme-toggle:hover { color: var(--text); }
   [data-theme="light"] .icon-moon { display: none; }
   [data-theme="dark"] .icon-sun { display: none; }
   @media (max-width: 780px) { .nav-links { display: none; } }
   @media (max-width: 480px) { .theme-label { display: none; } header.nav-shell { padding: 0 12px; top: 10px; } }
 
   /* HERO */
-  .hero { padding: 64px 0 34px; }
+  .hero { padding: 56px 0 34px; }
   .eyebrow {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--cobalt);
-    letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 16px;
-    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--cobalt);
+    letter-spacing: -0.005em; margin: 0 0 10px;
   }
-  .eyebrow::before { content: ''; width: 20px; height: 1.5px; background: currentColor; opacity: 0.55; border-radius: 2px; }
-  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.15rem, 4.7vw, 3.45rem); line-height: 1.07; margin: 0 0 18px; letter-spacing: -0.032em; max-width: 19ch; }
-  .lede { color: var(--text-secondary); font-size: 17px; max-width: 66ch; margin: 0 0 26px; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
-  .meta-pill { padding: 7px 14px; border-radius: 999px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.1rem, 4.4vw, 3.25rem); line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.032em; max-width: 19ch; }
+  .lede { color: var(--text-secondary); font-size: 17px; max-width: 66ch; margin: 0 0 24px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta-pill { padding: 7px 13px; border-radius: 10px; font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
   .meta-pill b { color: var(--text); font-weight: 600; margin-right: 4px; }
 
   /* INTERACTIVE WORKBENCH */
@@ -221,17 +245,17 @@
 
   .iter-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .iter-btn {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 7px 13px; border-radius: 999px;
+    font-family: var(--mono); font-size: 11.5px; font-weight: 600; padding: 7px 12px; border-radius: 10px;
     border: 1px solid var(--pill-border); background: var(--pill-bg); color: var(--text-secondary);
     cursor: pointer; transition: all 0.22s var(--spring);
   }
   .iter-btn:hover { color: var(--text); transform: translateY(-1px); }
-  .iter-btn.active { background: var(--signal); border-color: transparent; color: #ffffff; box-shadow: 0 6px 16px -6px rgba(11, 130, 134, 0.55); }
+  .iter-btn.active { background: var(--signal); border-color: transparent; color: #ffffff; box-shadow: 0 6px 16px -6px rgba(10, 124, 126, 0.45); }
   [data-theme="dark"] .iter-btn.active { color: #051218; }
   .play-btn {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em;
-    padding: 8px 16px; border-radius: 999px; border: none; background: var(--copper); color: #ffffff;
-    cursor: pointer; box-shadow: 0 8px 18px -8px rgba(192, 100, 26, 0.55);
+    font-family: var(--text-font); font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em;
+    padding: 8px 15px; border-radius: 10px; border: none; background: var(--copper); color: #ffffff;
+    cursor: pointer; box-shadow: 0 8px 18px -8px rgba(184, 93, 20, 0.48);
     transition: transform 0.2s var(--spring);
   }
   [data-theme="dark"] .play-btn { color: #160e06; }
@@ -251,7 +275,7 @@
   .cov-kpis { display: flex; gap: 12px; flex-wrap: wrap; font-family: var(--mono); font-size: 12px; }
   .kpi-box { padding: 8px 14px; border-radius: 12px; background: var(--pill-bg); border: 1px solid var(--pill-border); text-align: center; }
   .kpi-box strong { display: block; font-size: 15px; color: var(--text); }
-  .kpi-box span { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .kpi-box span { font-size: 10.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
 
   .wb-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr); gap: 22px; align-items: start; }
   .wb-grid > * { min-width: 0; }
@@ -260,7 +284,7 @@
   /* 27-BIN PVT MATRIX */
   .pvt-panel { background: var(--well-bg); border: 1px solid var(--well-border); border-radius: 18px; padding: 18px; }
   .panel-hdr { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .panel-hdr h3 { font-size: 15.5px; margin: 0; }
+  .panel-hdr h3 { font-size: 15.5px; font-weight: 600; margin: 0; }
   .legend-row { display: flex; gap: 12px; font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
   .legend-row span { display: inline-flex; align-items: center; gap: 5px; }
   .legend-row i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
@@ -270,7 +294,7 @@
   .corner-box {
     background: var(--pill-bg); border: 1px solid var(--pill-border); border-radius: 14px; padding: 12px;
   }
-  .corner-title { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--cobalt); letter-spacing: 0.08em; margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .corner-title { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--cobalt); letter-spacing: 0.06em; margin-bottom: 8px; display: flex; justify-content: space-between; }
   .corner-sub { font-weight: 500; color: var(--text-muted); }
   .bin-grid { display: grid; grid-template-columns: auto repeat(3, 1fr); gap: 5px; align-items: center; }
   .bin-axis { font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); text-align: center; }
@@ -288,7 +312,7 @@
   }
   .pvt-bin.new-hit {
     border-style: solid; border-color: var(--copper); background: var(--copper-soft); color: var(--copper);
-    box-shadow: 0 4px 12px -4px rgba(192, 100, 26, 0.35);
+    box-shadow: 0 4px 12px -4px rgba(184, 93, 20, 0.35);
   }
   .pvt-bin.selected { outline: 2px solid var(--cobalt); outline-offset: 1px; }
 
@@ -316,7 +340,7 @@
     padding: 14px 16px; border-radius: 14px; background: var(--pill-bg); border: 1px solid var(--pill-border);
     font-size: 13.5px; color: var(--text-secondary); line-height: 1.6;
   }
-  .agent-log-tag { font-family: var(--mono); font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--cobalt); margin-bottom: 5px; display: block; }
+  .agent-log-tag { font-family: var(--text-font); font-size: 12px; font-weight: 600; color: var(--cobalt); margin-bottom: 5px; display: block; }
   .agent-log strong { color: var(--text); }
 
   /* FAULT TRIAGE PANEL */
@@ -333,14 +357,14 @@
   .assert-card.pass { border-color: var(--pass); }
   .assert-card.fail { border-color: var(--fail); }
   .assert-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; font-weight: 700; }
-  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+  .badge { font-size: 10.5px; padding: 2px 8px; border-radius: 7px; font-weight: 700; white-space: nowrap; }
   .badge.pass { background: var(--pass-soft); color: var(--pass); }
   .badge.fail { background: var(--fail-soft); color: var(--fail); }
   .assert-card p { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
   .triage-table-wrap { max-width: 100%; overflow-x: auto; border-radius: 16px; border: 1px solid var(--well-border); background: var(--well-bg); }
   .triage-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; min-width: 480px; }
-  .triage-table th { text-align: left; padding: 11px 13px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); border-bottom: 1px solid var(--well-border); white-space: nowrap; }
+  .triage-table th { text-align: left; padding: 11px 13px; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border-bottom: 1px solid var(--well-border); white-space: nowrap; }
   .triage-table td { padding: 10px 13px; border-bottom: 1px solid var(--glass-border-soft); color: var(--text-secondary); white-space: nowrap; }
   .triage-table tr:last-child td { border-bottom: none; }
   .bit-hi { color: var(--fail); font-weight: 700; text-decoration: underline; }
@@ -350,14 +374,14 @@
     padding: 18px 20px; border-radius: 16px; background: var(--fail-soft); border: 1px solid var(--fail);
     font-size: 14px; color: var(--text-secondary);
   }
-  .verdict-box .v-title { font-family: var(--mono); font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.09em; color: var(--fail); margin-bottom: 6px; display: block; }
+  .verdict-box .v-title { font-family: var(--text-font); font-size: 12.5px; font-weight: 600; color: var(--fail); margin-bottom: 6px; display: block; }
   .verdict-box strong { color: var(--text); }
 
   /* SECTIONS */
   section.content-sec { padding: 62px 0; scroll-margin-top: 90px; }
   .section-head { margin-bottom: 30px; }
-  .section-num { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; }
-  h2 { font-family: var(--display); font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 8px 0 0; font-weight: 700; letter-spacing: -0.028em; }
+  .section-num { font-family: var(--text-font); font-size: 13.5px; font-weight: 600; color: var(--cobalt); letter-spacing: -0.005em; }
+  h2 { font-family: var(--display); font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 6px 0 0; font-weight: 600; letter-spacing: -0.028em; }
   .section-sub { color: var(--text-secondary); max-width: 64ch; margin-top: 10px; font-size: 15.5px; }
   code { font-family: var(--mono); font-size: 0.88em; padding: 1px 6px; border-radius: 6px; background: var(--well-bg); border: 1px solid var(--well-border); color: var(--text); white-space: nowrap; }
 
@@ -370,21 +394,21 @@
     flex: 1; min-width: 170px; padding: 14px 16px; border-radius: 14px;
     background: var(--well-bg); border: 1px solid var(--well-border);
   }
-  .loop-node span { display: block; font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--cobalt); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
-  .loop-node strong { font-size: 14px; color: var(--text); }
+  .loop-node span { display: block; font-family: var(--text-font); font-size: 12px; font-weight: 600; color: var(--cobalt); margin-bottom: 4px; }
+  .loop-node strong { font-size: 14px; font-weight: 600; color: var(--text); }
   .loop-arrow { font-family: var(--mono); color: var(--text-muted); font-size: 16px; flex-shrink: 0; }
 
   .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
   .module-card { border-radius: var(--radius-lg); padding: 22px; }
-  .module-card:hover { transform: translateY(-3px); box-shadow: inset 0 1.5px 1px var(--glass-highlight), var(--glass-shadow-hover); }
-  .module-card .fname { font-family: var(--mono); font-size: 11.5px; font-weight: 700; color: var(--signal); }
-  .module-card h3 { font-size: 17px; margin: 8px 0 8px; }
+  .module-card:hover { transform: translateY(-2px); border-color: var(--pill-border); }
+  .module-card .fname { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--signal); }
+  .module-card h3 { font-size: 17px; font-weight: 600; margin: 8px 0 8px; }
   .module-card p { color: var(--text-secondary); font-size: 14px; margin: 0; line-height: 1.6; }
 
   /* ASSERTIONS TABLE */
   .table-wrap { overflow-x: auto; border-radius: var(--radius-xl); }
   table.spec-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12.5px; min-width: 620px; }
-  .spec-table thead th { text-align: left; padding: 15px 18px; background: var(--well-bg); color: var(--text-muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.09em; border-bottom: 1px solid var(--glass-border-soft); }
+  .spec-table thead th { text-align: left; padding: 15px 18px; background: var(--well-bg); color: var(--text-muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em; border-bottom: 1px solid var(--glass-border-soft); }
   .spec-table tbody td { padding: 13px 18px; border-bottom: 1px solid var(--glass-border-soft); color: var(--text-secondary); }
   .spec-table tbody tr:last-child td { border-bottom: none; }
   .spec-table td.name-col { color: var(--text); font-weight: 700; }
@@ -394,8 +418,8 @@
   .code-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 22px; align-items: stretch; }
   @media (max-width: 860px) { .code-grid { grid-template-columns: 1fr; } }
   .code-card {
-    background: var(--code-bg); color: var(--code-text); border: 1px solid var(--glass-border);
-    border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--glass-shadow);
+    background: var(--code-bg); color: var(--code-text); border: 1px solid var(--code-border);
+    border-radius: var(--radius-xl); overflow: hidden; box-shadow: var(--surface-shadow);
     display: flex; flex-direction: column;
   }
   .code-card .code-title {
@@ -410,21 +434,21 @@
   .code-card .cm { color: #72859c; font-style: italic; }
 
   .decision-panel { border-radius: var(--radius-xl); padding: 28px; display: flex; flex-direction: column; justify-content: center; }
-  .decision-panel h3 { font-size: 18px; margin: 0 0 10px; }
+  .decision-panel h3 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
   .decision-panel p { color: var(--text-secondary); font-size: 14.5px; margin: 0; }
 
   /* FOOTER */
   footer { padding: 40px 0 60px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-  .tag-chip { font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary); background: var(--pill-bg); border: 1px solid var(--glass-border); padding: 5px 12px; border-radius: 999px; }
+  .tag-chip { font-family: var(--text-font); font-size: 12.5px; font-weight: 500; color: var(--text-secondary); background: var(--pill-bg); border: 1px solid var(--surface-border); padding: 5px 12px; border-radius: 9px; }
   .footer-row {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;
     padding-top: 20px; border-top: 1px solid var(--glass-border-soft);
-    color: var(--text-muted); font-size: 12.5px; font-family: var(--mono);
+    color: var(--text-muted); font-size: 13px;
   }
   .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
   .footer-row a { color: var(--text); font-weight: 600; text-decoration: none; }
-  .footer-row a:hover { color: var(--signal); }
+  .footer-row a:hover { color: var(--cobalt); }
 
   /* DOWNLOAD & SIMULATE LOCALLY DOCK */
   .sim-local-card {
@@ -444,11 +468,9 @@
   }
   .sim-local-info { min-width: 0; }
   .sim-local-eyebrow {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--text-font);
+    font-size: 12.5px;
+    font-weight: 600;
     color: var(--pass);
     margin-bottom: 3px;
   }
@@ -467,24 +489,24 @@
     align-items: center;
     gap: 7px;
     padding: 9px 15px;
-    border-radius: 999px;
+    border-radius: 12px;
     text-decoration: none;
-    font-family: var(--mono);
-    font-size: 12px;
+    font-family: var(--text-font);
+    font-size: 13px;
     font-weight: 600;
     color: var(--text);
     background: var(--pill-bg);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--pill-border);
     box-shadow: inset 0 1px 0.5px var(--glass-highlight);
     transition: transform 0.22s var(--spring), border-color 0.18s ease;
   }
   .sim-file-btn:hover { transform: translateY(-1px); border-color: var(--cobalt); }
   .sim-file-btn.tb-btn {
     color: var(--pass);
-    border-color: rgba(15, 139, 99, 0.34);
+    border-color: rgba(21, 122, 76, 0.32);
   }
   [data-theme="dark"] .sim-file-btn.tb-btn {
-    border-color: rgba(74, 222, 156, 0.34);
+    border-color: rgba(52, 211, 124, 0.34);
   }
   .sim-cmd-bar {
     display: flex;
@@ -540,7 +562,6 @@
 </head>
 <body>
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
-  <div class="ambient-grain" aria-hidden="true"></div>
 
   <header class="nav-shell">
     <div class="nav-dock glass">
@@ -568,7 +589,7 @@
             <path d="M16.5 12.1A6.8 6.8 0 0 1 7.9 3.5a6.9 6.9 0 1 0 8.6 8.6Z"/>
           </svg>
         </span>
-        <span class="theme-label" id="theme-label">Quartz</span>
+        <span class="theme-label" id="theme-label">Light</span>
       </button>
     </div>
   </header>
@@ -576,24 +597,24 @@
   <main class="wrap">
     <section class="hero" id="top">
       <p class="eyebrow">Flagship Verification Project · Nov 2026</p>
-      <h1>Closed-loop AMS verification, <span class="serif-inline">from 55.6% to 100% in three iterations.</span></h1>
+      <h1>Closed-loop AMS verification, from 55.6% to 100% in three iterations.</h1>
       <p class="lede">
         An autonomous closed-loop AI verification agent co-simulated with a <code>-Wall</code>-clean Verilator 5.038
         SystemVerilog Real-Number Model (SV-RNM) of a 4-bit trimmable LDO via a custom C++ <code>stdin</code>/<code>stdout</code>
         harness with VCD waveform tracing, 27-bin PVT cross-coverage closure, and automated root-cause fault triage.
       </p>
       <div class="hero-meta">
-        <span class="meta-pill glass"><b>Simulator</b> Verilator 5.038 (-Wall clean)</span>
-        <span class="meta-pill glass"><b>DUT</b> 4-bit Trimmable LDO (SV-RNM)</span>
-        <span class="meta-pill glass"><b>Coverage</b> 27-bin PVT (55.6% &rarr; 100%)</span>
-        <span class="meta-pill glass"><b>Triage</b> 4 Mixed-Signal Assertions</span>
+        <span class="meta-pill surface-card"><b>Simulator</b> Verilator 5.038 (-Wall clean)</span>
+        <span class="meta-pill surface-card"><b>DUT</b> 4-bit Trimmable LDO (SV-RNM)</span>
+        <span class="meta-pill surface-card"><b>Coverage</b> 27-bin PVT (55.6% to 100%)</span>
+        <span class="meta-pill surface-card"><b>Triage</b> 4 Mixed-Signal Assertions</span>
       </div>
 
       <!-- INTERACTIVE CLOSED-LOOP AMS WORKBENCH -->
       <div class="workbench glass glass-elevated" id="workbench">
         <div class="wb-topbar">
           <div class="mode-switch" role="tablist" aria-label="Workbench mode">
-            <button type="button" role="tab" class="mode-btn active" data-mode="coverage" aria-selected="true">PVT Coverage Closure (55.6% &rarr; 100%)</button>
+            <button type="button" role="tab" class="mode-btn active" data-mode="coverage" aria-selected="true">PVT Coverage Closure (55.6% to 100%)</button>
             <button type="button" role="tab" class="mode-btn" data-mode="triage" aria-selected="false">Fault Triage (trim[2] stuck-at-0)</button>
           </div>
 
@@ -601,7 +622,7 @@
             <button type="button" class="iter-btn active" data-iter="1">Iter 1 · 55.6%</button>
             <button type="button" class="iter-btn" data-iter="2">Iter 2 · 81.5%</button>
             <button type="button" class="iter-btn" data-iter="3">Iter 3 · 100%</button>
-            <button type="button" class="play-btn" id="play-loop-btn">PLAY &#9654;</button>
+            <button type="button" class="play-btn" id="play-loop-btn">Play</button>
           </div>
         </div>
 
@@ -609,7 +630,7 @@
         <div class="cov-strip" id="cov-strip">
           <div class="cov-bar-wrap">
             <div class="cov-bar-labels">
-              <span id="cov-stage-label">Iteration 1 — Baseline constrained-random sweep across PVT corners</span>
+              <span id="cov-stage-label">Iteration 1: Baseline constrained-random sweep across PVT corners</span>
               <span class="cov-pct" id="cov-pct">55.6%</span>
             </div>
             <div class="cov-track"><div class="cov-fill" id="cov-fill" style="width:55.6%"></div></div>
@@ -711,8 +732,8 @@
             <p>Self-contained SV-RNM LDO and mixed-signal testbench with 4 assertions, 27-bin PVT sweep, VCD tracing, and <code>+FAULT_TRIM2</code> stuck-at-0 fault injection.</p>
           </div>
           <div class="sim-local-btns">
-            <a class="sim-file-btn" href="sim/ldo_rnm.sv" download="ldo_rnm.sv">&darr; Download SV-RNM LDO</a>
-            <a class="sim-file-btn tb-btn" href="sim/ldo_rnm_tb.sv" download="ldo_rnm_tb.sv">&darr; Download Mixed-Signal TB</a>
+            <a class="sim-file-btn" href="sim/ldo_rnm.sv" download="ldo_rnm.sv">Download SV-RNM LDO</a>
+            <a class="sim-file-btn tb-btn" href="sim/ldo_rnm_tb.sv" download="ldo_rnm_tb.sv">Download Mixed-Signal TB</a>
           </div>
         </div>
         <div class="sim-cmd-bar">
@@ -722,17 +743,17 @@
       </div>
     </section>
 
-    <!-- 01 — ARCHITECTURE -->
+    <!-- ARCHITECTURE -->
     <section id="architecture" class="content-sec">
       <div class="section-head">
-        <div class="section-num">01 — Co-Simulation Architecture</div>
-        <h2>Closing the loop between <span class="serif-inline">AI, UVM, and SV-RNM</span></h2>
+        <div class="section-num">Co-simulation architecture</div>
+        <h2>Closing the loop between AI, UVM, and SV-RNM</h2>
         <p class="section-sub">
           Instead of writing static test matrices by hand, the agent reads uncovered PVT bins and assertion failures directly from the Verilator C++ harness and synthesizes the next directed sequence automatically.
         </p>
       </div>
 
-      <div class="loop-flow glass glass-elevated">
+      <div class="loop-flow surface-card">
         <div class="loop-node"><span>01 · Agent</span><strong>Coverage &amp; Triage Policy</strong></div>
         <span class="loop-arrow" aria-hidden="true">&harr;</span>
         <div class="loop-node"><span>02 · Bridge</span><strong>C++ stdin/stdout Harness</strong></div>
@@ -743,32 +764,32 @@
       </div>
 
       <div class="module-grid">
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">ldo_rnm.sv · Verilator 5.038</div>
           <h3>-Wall-Clean SV-RNM LDO</h3>
           <p>SystemVerilog Real-Number Model of a 4-bit trimmable LDO modeling <code>Vin</code>, <code>en</code>, <code>trim[3:0]</code>, PVT corner drift, UVLO threshold, settling dynamics, and digital <code>pgood</code> output.</p>
         </div>
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">sim_harness.cpp</div>
           <h3>C++ stdin/stdout Co-Sim Harness</h3>
           <p>Drives compiled Verilator cycles from structured transaction commands over <code>stdin</code>, streams sampled real-number outputs and assertion flags back on <code>stdout</code>, and dumps VCD waveforms for GTKWave debug.</p>
         </div>
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">uvm_ams_env</div>
           <h3>UVM-Structured Mixed-Signal TB</h3>
-          <p>Driver, monitor, scoreboard, and 27-bin PVT cross-coverage model — separating stimulus generation from analog tolerance checking and assertion evaluation.</p>
+          <p>Driver, monitor, scoreboard, and 27-bin PVT cross-coverage model separating stimulus generation from analog tolerance checking and assertion evaluation.</p>
         </div>
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">agent_loop.py</div>
           <h3>Closed-Loop Coverage Agent</h3>
           <p>Inspects uncovered Process × Voltage × Temperature bins after every run and emits targeted directed sequences, closing functional coverage from <strong>55.6% to 100% in 3 iterations</strong>.</p>
         </div>
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">triage_engine.py</div>
           <h3>Automated Fault Triage</h3>
-          <p>Correlates failing transactions across all 4 mixed-signal assertions against passing bit patterns — isolating an injected <code>trim[2]</code> stuck-at-0 defect from 6 failing transactions.</p>
+          <p>Correlates failing transactions across all 4 mixed-signal assertions against passing bit patterns to isolate an injected <code>trim[2]</code> stuck-at-0 defect from 6 failing transactions.</p>
         </div>
-        <div class="module-card glass glass-interactive">
+        <div class="module-card surface-card">
           <div class="fname">trace.vcd · GTKWave</div>
           <h3>Waveform-Level Signoff</h3>
           <p>Every closed-loop run records full mixed-signal VCD traces so real-valued <code>Vout</code> trajectories and digital control transitions remain inspectable offline.</p>
@@ -776,14 +797,14 @@
       </div>
     </section>
 
-    <!-- 02 — MIXED-SIGNAL ASSERTIONS -->
+    <!-- MIXED-SIGNAL ASSERTIONS -->
     <section id="assertions" class="content-sec">
       <div class="section-head">
-        <div class="section-num">02 — Mixed-Signal Assertions</div>
-        <h2>Four checks guarding <span class="serif-inline">analog &amp; digital boundaries</span></h2>
+        <div class="section-num">Mixed-signal assertions</div>
+        <h2>Four checks guarding analog and digital boundaries</h2>
         <p class="section-sub">Every transaction is checked simultaneously against four mixed-signal assertions inside the scoreboard/monitor before contributing to PVT coverage closure.</p>
       </div>
-      <div class="table-wrap glass glass-elevated">
+      <div class="table-wrap surface-card">
         <table class="spec-table">
           <thead>
             <tr><th>Assertion</th><th>Domain</th><th>Condition Verified</th><th>Role in Fault Triage</th></tr>
@@ -797,7 +818,7 @@
             </tr>
             <tr>
               <td class="name-col">Shutdown Gating</td>
-              <td>Digital &rarr; Analog</td>
+              <td>Digital to Analog</td>
               <td class="rule-col">!en &rArr; Vout &rarr; 0.0 &amp;&amp; pgood == 0</td>
               <td>Verifies enable control cleanly shuts down the pass element without leakage.</td>
             </tr>
@@ -809,7 +830,7 @@
             </tr>
             <tr>
               <td class="name-col">pgood</td>
-              <td>Analog &rarr; Digital</td>
+              <td>Analog to Digital</td>
               <td class="rule-col">pgood == (Vout &ge; V_pgood_th) after settling</td>
               <td>Cross-checks comparator flag against regulated output across extreme PVT corners.</td>
             </tr>
@@ -818,11 +839,11 @@
       </div>
     </section>
 
-    <!-- 03 — SV-RNM & HARNESS DESIGN -->
+    <!-- SV-RNM & HARNESS DESIGN -->
     <section id="design" class="content-sec">
       <div class="section-head">
-        <div class="section-num">03 — Engineering Architecture</div>
-        <h2>Why Verilator SV-RNM + <span class="serif-inline">C++ pipe co-simulation</span></h2>
+        <div class="section-num">Engineering architecture</div>
+        <h2>Why Verilator SV-RNM with a C++ pipe harness</h2>
         <p class="section-sub">Architectural choices that make closed-loop AI verification fast enough to iterate interactively while staying strict enough for signoff discipline.</p>
       </div>
       <div class="code-grid">
@@ -849,11 +870,11 @@
     <span class="kw">end</span>
 <span class="kw">endmodule</span></pre>
         </div>
-        <div class="decision-panel glass glass-elevated">
+        <div class="decision-panel surface-card">
           <h3>Real-Number Modeling at digital simulation speed</h3>
           <p>Running full transistor-level SPICE inside an iterative verification loop is orders of magnitude too slow for 27-corner PVT closure. Modeling the 4-bit trimmable LDO with <code>-Wall</code>-clean SystemVerilog <code>real</code> signals in Verilator 5.038 preserves analog voltage tolerance, UVLO, and PVT sensitivity while executing thousands of cycles per second.</p>
           <h3 style="margin-top:24px;">Decoupled C++ stdin/stdout harness</h3>
-          <p>Streaming transactions over <code>stdin</code>/<code>stdout</code> lets the compiled Verilator binary run continuously while the verification agent inspects coverage holes and assertion verdicts between iterations — emitting VCD traces on every run without recompiling the simulator.</p>
+          <p>Streaming transactions over <code>stdin</code>/<code>stdout</code> lets the compiled Verilator binary run continuously while the verification agent inspects coverage holes and assertion verdicts between iterations, emitting VCD traces on every run without recompiling the simulator.</p>
         </div>
       </div>
     </section>
@@ -869,9 +890,9 @@
         <span class="tag-chip">Fault Triage</span>
       </div>
       <div class="footer-row">
-        <span>Built as a closed-loop mixed-signal verification workflow — Verilator + C++ + UVM.</span>
+        <span>Closed-loop mixed-signal verification workflow (Verilator, C++, and UVM).</span>
         <div class="footer-links">
-          <a href="rv32i-processor.html">RV32I Processor &rarr;</a>
+          <a href="rv32i-processor.html">RV32I Processor</a>
           <a href="index.html">&larr; Back to portfolio</a>
         </div>
       </div>
@@ -889,7 +910,7 @@
   function getTheme() { return rootEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function applyTheme(theme) {
     rootEl.setAttribute('data-theme', theme);
-    if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Obsidian' : 'Quartz';
+    if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
     try { localStorage.setItem('aks-glass-theme', theme); } catch (_) {}
     themeListeners.forEach((fn) => { try { fn(theme); } catch (_) {} });
   }
@@ -900,63 +921,59 @@
   })();
   themeToggle?.addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark'));
 
-  // Living optical silicon backdrop
+  // Calm Apple Studio atmospheric refraction (no endless 60fps loop)
   const bgCanvas = document.getElementById('liquid-bg');
   const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
-  let ptr = { x: 0.5, y: 0.3, tx: 0.5, ty: 0.3 };
-  window.addEventListener('pointermove', (e) => {
-    ptr.tx = e.clientX / Math.max(window.innerWidth, 1);
-    ptr.ty = e.clientY / Math.max(window.innerHeight, 1);
-  }, { passive: true });
 
-  const BLOBS_LIGHT = [
-    { x: 0.16, y: 0.16, r: 0.46, sx: 0.00024, sy: 0.00020, px: 0.2, py: 1.0, c: [24, 174, 186, 0.44] },
-    { x: 0.84, y: 0.18, r: 0.46, sx: 0.00021, sy: 0.00025, px: 2.0, py: 0.4, c: [48, 118, 232, 0.40] },
-    { x: 0.54, y: 0.54, r: 0.48, sx: 0.00018, sy: 0.00022, px: 3.6, py: 2.4, c: [236, 138, 64, 0.36] },
-    { x: 0.22, y: 0.82, r: 0.42, sx: 0.00023, sy: 0.00017, px: 1.4, py: 4.1, c: [32, 186, 148, 0.32] }
+  const WASH_LIGHT = [
+    { x: 0.16, y: 0.12, r: 0.56, c: [152, 194, 240, 0.36] },
+    { x: 0.86, y: 0.18, r: 0.52, c: [236, 214, 192, 0.34] },
+    { x: 0.48, y: 0.62, r: 0.58, c: [178, 204, 238, 0.26] },
+    { x: 0.84, y: 0.82, r: 0.48, c: [204, 214, 236, 0.24] }
   ];
-  const BLOBS_DARK = [
-    { x: 0.16, y: 0.16, r: 0.48, sx: 0.00023, sy: 0.00019, px: 0.2, py: 1.0, c: [18, 186, 194, 0.38] },
-    { x: 0.84, y: 0.18, r: 0.46, sx: 0.00020, sy: 0.00024, px: 2.0, py: 0.4, c: [38, 114, 236, 0.40] },
-    { x: 0.54, y: 0.54, r: 0.50, sx: 0.00017, sy: 0.00021, px: 3.6, py: 2.4, c: [230, 132, 52, 0.28] },
-    { x: 0.22, y: 0.82, r: 0.42, sx: 0.00022, sy: 0.00017, px: 1.4, py: 4.1, c: [28, 184, 140, 0.24] }
+  const WASH_DARK = [
+    { x: 0.16, y: 0.14, r: 0.56, c: [52, 122, 214, 0.22] },
+    { x: 0.86, y: 0.20, r: 0.50, c: [44, 132, 152, 0.16] },
+    { x: 0.50, y: 0.72, r: 0.58, c: [84, 108, 158, 0.14] },
+    { x: 0.82, y: 0.84, r: 0.48, c: [132, 92, 62, 0.12] }
   ];
 
-  function resizeBg() {
-    if (!bgCanvas) return;
-    bgCanvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
-    bgCanvas.height = Math.max(320, Math.floor(window.innerHeight * 0.5));
-  }
-  resizeBg();
-  window.addEventListener('resize', resizeBg);
-
-  function drawBg(now) {
+  function drawBg() {
     if (!bgCtx || !bgCanvas) return;
     const w = bgCanvas.width, h = bgCanvas.height, dark = getTheme() === 'dark';
-    ptr.x += (ptr.tx - ptr.x) * 0.045;
-    ptr.y += (ptr.ty - ptr.y) * 0.045;
     const base = bgCtx.createLinearGradient(0, 0, w, h);
-    if (dark) { base.addColorStop(0, '#050c15'); base.addColorStop(0.5, '#081626'); base.addColorStop(1, '#06101c'); }
-    else { base.addColorStop(0, '#e3edf7'); base.addColorStop(0.52, '#dce7f3'); base.addColorStop(1, '#efe8df'); }
+    if (dark) { base.addColorStop(0, '#090b10'); base.addColorStop(0.55, '#0e1118'); base.addColorStop(1, '#090a0e'); }
+    else { base.addColorStop(0, '#edf2f9'); base.addColorStop(0.55, '#f4f5f8'); base.addColorStop(1, '#f6f2ec'); }
     bgCtx.fillStyle = base; bgCtx.fillRect(0, 0, w, h);
 
     const scrollRatio = Math.min(window.scrollY / Math.max(document.body.scrollHeight - window.innerHeight, 1), 1);
-    const blobs = dark ? BLOBS_DARK : BLOBS_LIGHT, maxDim = Math.max(w, h);
-    blobs.forEach((b, idx) => {
-      const t = reduceMotion ? 0 : now;
-      const cx = (b.x + Math.sin(t * b.sx + b.px) * 0.10 + (ptr.x - 0.5) * (idx % 2 === 0 ? 0.06 : -0.05)) * w;
-      const cy = (b.y + Math.cos(t * b.sy + b.py) * 0.09 + (ptr.y - 0.5) * 0.05 - scrollRatio * 0.12 * (idx % 2 === 0 ? 1 : -0.6)) * h;
-      const rad = b.r * maxDim;
-      const g = bgCtx.createRadialGradient(cx, cy, rad * 0.03, cx, cy, rad);
+    const washes = dark ? WASH_DARK : WASH_LIGHT, maxDim = Math.max(w, h);
+    washes.forEach((b, idx) => {
+      const shiftY = reduceMotion ? 0 : -scrollRatio * 0.10 * (idx % 2 === 0 ? 1 : -0.6);
+      const cx = b.x * w, cy = (b.y + shiftY) * h, rad = b.r * maxDim;
+      const g = bgCtx.createRadialGradient(cx, cy, rad * 0.04, cx, cy, rad);
       const [r, gr, bl, a] = b.c;
       g.addColorStop(0, `rgba(${r},${gr},${bl},${a})`);
-      g.addColorStop(0.5, `rgba(${r},${gr},${bl},${a * 0.42})`);
+      g.addColorStop(0.55, `rgba(${r},${gr},${bl},${a * 0.38})`);
       g.addColorStop(1, `rgba(${r},${gr},${bl},0)`);
       bgCtx.fillStyle = g; bgCtx.beginPath(); bgCtx.arc(cx, cy, rad, 0, Math.PI * 2); bgCtx.fill();
     });
   }
-  themeListeners.push(() => drawBg(performance.now()));
-  (function loop() { function f(now) { drawBg(now); if (!reduceMotion) requestAnimationFrame(f); } requestAnimationFrame(f); })();
+  function resizeBg() {
+    if (!bgCanvas) return;
+    bgCanvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
+    bgCanvas.height = Math.max(320, Math.floor(window.innerHeight * 0.5));
+    drawBg();
+  }
+  let bgTick = false;
+  window.addEventListener('scroll', () => {
+    if (reduceMotion || bgTick) return;
+    bgTick = true;
+    requestAnimationFrame(() => { bgTick = false; drawBg(); });
+  }, { passive: true });
+  window.addEventListener('resize', resizeBg);
+  themeListeners.push(drawBg);
+  resizeBg();
 
   document.querySelectorAll('.glass-interactive').forEach((el) => {
     el.addEventListener('pointermove', (e) => {
@@ -992,17 +1009,17 @@
   const ITER_META = {
     1: {
       pct: '55.6%', width: 55.6, bins: 15, holes: 12,
-      label: 'Iteration 1 — Initial constrained-random sweep across nominal PVT points',
+      label: 'Iteration 1: Initial constrained-random sweep across nominal PVT points',
       log: '<strong>15 / 27 PVT bins hit (55.6%).</strong> Unconstrained random runs cluster around TT/Nom corners and leave <strong>12 extreme voltage/temperature holes</strong> open. Agent parses the covergroup report and synthesizes directed corner-boundary sequences for Iteration 2.'
     },
     2: {
       pct: '81.5%', width: 81.5, bins: 22, holes: 5,
-      label: 'Iteration 2 — Agent-directed sequences close 7 mid-extreme PVT bins',
-      log: '<strong>22 / 27 PVT bins hit (+7 newly closed → 81.5%).</strong> Agent targeted FF-High, TT-Low/125°C, and SS-Nom corners through the C++ <code>stdin</code>/<code>stdout</code> harness. Only <strong>5 extreme-corner holes</strong> remain (mostly SS + temperature extremes).'
+      label: 'Iteration 2: Agent-directed sequences close 7 mid-extreme PVT bins',
+      log: '<strong>22 / 27 PVT bins hit (+7 newly closed to 81.5%).</strong> Agent targeted FF-High, TT-Low/125°C, and SS-Nom corners through the C++ <code>stdin</code>/<code>stdout</code> harness. Only <strong>5 extreme-corner holes</strong> remain (mostly SS + temperature extremes).'
     },
     3: {
       pct: '100%', width: 100, bins: 27, holes: 0,
-      label: 'Iteration 3 — Full 27-bin PVT cross-coverage closure achieved (0 holes)',
+      label: 'Iteration 3: Full 27-bin PVT cross-coverage closure achieved (0 holes)',
       log: '<strong>27 / 27 PVT bins hit (100% closure in 3 iterations).</strong> Directed sequences swept the remaining 5 worst-case SS/FF temperature-voltage corners while all <strong>4 mixed-signal assertions</strong> (UVLO, shutdown gating, Vout tolerance, pgood) passed cleanly.'
     }
   };
@@ -1091,7 +1108,7 @@
     const covered = iterHit <= currentIter;
     binInspectorEl.innerHTML =
       `<span>Corner <strong>${proc} · ${volt} V · ${temp}C</strong></span>` +
-      `<span>${covered ? `Closed in <strong>Iter ${iterHit}</strong> · Vout within ±2% tol` : `<strong>Uncovered hole</strong> — queued for Iter ${iterHit} directed seq`}</span>`;
+      `<span>${covered ? `Closed in <strong>Iter ${iterHit}</strong> · Vout within ±2% tol` : `<strong>Uncovered hole:</strong> queued for Iter ${iterHit} directed seq`}</span>`;
   }
 
   function drawAmsWaveform() {
@@ -1110,17 +1127,17 @@
     const labelW = 68, padR = 12, plotW = w - labelW - padR;
     const n = TRACE_POINTS.length, stepW = plotW / n;
 
-    const cGrid   = dark ? 'rgba(200,224,248,0.08)' : 'rgba(15,36,66,0.08)';
-    const cLabel  = dark ? '#99b0c9' : '#4a5d75';
-    const cSignal = dark ? '#3ad5cc' : '#0b8286';
-    const cCobalt = dark ? '#6aa4ff' : '#2457d6';
-    const cFail   = dark ? '#ff7a7a' : '#cf3f3f';
-    const cPass   = dark ? '#4ade9c' : '#0f8b63';
+    const cGrid   = dark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)';
+    const cLabel  = dark ? '#a4a4ae' : '#4a4a52';
+    const cSignal = dark ? '#3fd0c9' : '#0a7c7e';
+    const cCobalt = dark ? '#409cff' : '#0066cc';
+    const cFail   = dark ? '#ff6961' : '#c9342c';
+    const cPass   = dark ? '#34d37c' : '#157a4c';
 
     // Hover column highlight
     if (hoverIdx !== null && hoverIdx >= 0 && hoverIdx < n) {
       const hx = labelW + hoverIdx * stepW;
-      ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(11,130,134,0.08)';
+      ctx.fillStyle = dark ? 'rgba(255,255,255,0.07)' : 'rgba(0,102,204,0.07)';
       ctx.fillRect(hx, 0, stepW, h);
     }
 
@@ -1131,7 +1148,7 @@
       { y0: 178, h: 44, name: 'pgood' }
     ];
 
-    ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
+    ctx.font = '500 11px "SF Mono", "IBM Plex Mono", ui-monospace, monospace';
     lanes.forEach((ln, idx) => {
       if (idx > 0) {
         ctx.strokeStyle = cGrid; ctx.lineWidth = 1;
@@ -1147,13 +1164,13 @@
       const x0 = labelW + i * stepW, x1 = x0 + stepW, ym = l0.y0 + l0.h / 2;
       const faultyBit = isTriage && pt.en && ((pt.trim & 4) !== 0);
       ctx.strokeStyle = faultyBit ? cFail : cCobalt;
-      ctx.fillStyle = faultyBit ? (dark ? 'rgba(255,122,122,0.16)' : 'rgba(207,63,63,0.12)') : (dark ? 'rgba(106,164,255,0.14)' : 'rgba(36,87,214,0.10)');
+      ctx.fillStyle = faultyBit ? (dark ? 'rgba(255,105,97,0.16)' : 'rgba(201,52,44,0.12)') : (dark ? 'rgba(64,156,255,0.14)' : 'rgba(0,102,204,0.10)');
       ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(x0 + 4, l0.y0 + 7); ctx.lineTo(x1 - 4, l0.y0 + 7); ctx.lineTo(x1, ym);
       ctx.lineTo(x1 - 4, l0.y0 + l0.h - 7); ctx.lineTo(x0 + 4, l0.y0 + l0.h - 7); ctx.lineTo(x0, ym);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = dark ? '#eef5fc' : '#0f1b2e'; ctx.textAlign = 'center';
+      ctx.fillStyle = dark ? '#f5f5f7' : '#1d1d1f'; ctx.textAlign = 'center';
       ctx.fillText(pt.en ? pt.trim.toString(2).padStart(4, '0') : 'OFF', x0 + stepW / 2, ym + 0.5);
     });
 
@@ -1162,7 +1179,7 @@
     const vToY = (v) => l1.y0 + l1.h - 10 - (v / 1.5) * (l1.h - 20);
 
     // Subtle tolerance corridor around nominal 1.08-1.38V
-    ctx.fillStyle = dark ? 'rgba(58,213,204,0.06)' : 'rgba(11,130,134,0.06)';
+    ctx.fillStyle = dark ? 'rgba(63,208,201,0.06)' : 'rgba(10,124,126,0.06)';
     ctx.fillRect(labelW, vToY(1.42), plotW, vToY(1.05) - vToY(1.42));
 
     // Expected Vout trace
@@ -1210,7 +1227,7 @@
       else ctx.moveTo(x0, y);
       ctx.lineTo(x1, y); ctx.stroke();
       if (val) {
-        ctx.fillStyle = dark ? 'rgba(74,222,156,0.16)' : 'rgba(15,139,99,0.12)';
+        ctx.fillStyle = dark ? 'rgba(52,211,124,0.16)' : 'rgba(21,122,76,0.12)';
         ctx.fillRect(x0, yHi, stepW, yLo - yHi);
       }
       prevY = y;
@@ -1264,7 +1281,7 @@
     } else {
       wavePanelTitle.textContent = 'Fault Injection Overlay: trim[2] Stuck-at-0';
       waveModeNote.textContent = 'dashed = expected · red = measured fault';
-      agentLogBody.innerHTML = '<strong>Fault isolation complete:</strong> Agent diffed all 6 failing transactions against passing sweeps. Every failure occurs strictly when <code>trim[2] == 1</code> with a constant <strong>-80 mV (-4 LSB)</strong> drop — isolating <code>trim[2]</code> stuck-at-0.';
+      agentLogBody.innerHTML = '<strong>Fault isolation complete:</strong> Agent diffed all 6 failing transactions against passing sweeps. Every failure occurs strictly when <code>trim[2] == 1</code> with a constant <strong>-80 mV (-4 LSB)</strong> drop, isolating <code>trim[2]</code> stuck-at-0.';
     }
     drawAmsWaveform();
   }
@@ -1272,7 +1289,7 @@
   function stopPlay() {
     playing = false;
     clearInterval(playTimer);
-    playLoopBtn.textContent = 'PLAY \u25B6';
+    playLoopBtn.textContent = 'Play';
   }
 
   modeBtns.forEach((btn) => {
@@ -1296,7 +1313,7 @@
     currentMode = 'coverage';
     currentIter = 1;
     playing = true;
-    playLoopBtn.textContent = 'PAUSE \u23F8';
+    playLoopBtn.textContent = 'Pause';
     renderWorkbench();
     playTimer = setInterval(() => {
       if (currentIter < 3) {

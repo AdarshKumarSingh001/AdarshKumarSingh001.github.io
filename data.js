@@ -21,8 +21,8 @@ const PROJECTS = [
     phaseLabel: "Verilog",
     tier: "Beginner",
     title: "4-bit ALU",
-    blurb: "Combinational ALU — ADD / SUB / AND / OR / XOR with carry & zero flags and a golden-model Verilog testbench.",
-    decision: "Used a W+1 bit intermediate wire to capture carry-out without truncating the result first — avoids the classic silent-carry bug in chained arithmetic.",
+    blurb: "Combinational ALU supporting ADD, SUB, AND, OR, and XOR with carry and zero flags plus a golden-model Verilog testbench.",
+    decision: "Used a W+1 bit intermediate wire to capture carry-out without truncating the result first, avoiding the classic silent-carry bug in chained arithmetic.",
     concepts: ["Parameterized module width", "always @(*) + case", "Golden reference model TB", "VCD waveform dump"],
     rtlCode: `module alu #(parameter W = 4) (
     input  wire [W-1:0] a, b,
@@ -106,7 +106,7 @@ end`,
     tier: "Medium",
     title: "Traffic Light FSM",
     blurb: "Three-state Moore FSM with configurable timeouts, pedestrian override, and one-hot lamp safety verification.",
-    decision: "Set a single `timeout` value inside the combinational block instead of hardcoding counters per branch — adding a state only needs one case line, and the override needed zero restructuring.",
+    decision: "Set a single `timeout` value inside the combinational block instead of hardcoding counters per branch. Adding a state only needs one case line, and the override needed zero restructuring.",
     concepts: ["Two-block FSM style", "Sequential counter", "One-hot safety invariant", "Clocked self-checking TB"],
     rtlCode: `localparam RED=2'd0, GREEN=2'd1, YELLOW=2'd2;
 localparam RED_T=10, GREEN_T=8, YELLOW_T=3;
@@ -179,7 +179,7 @@ end`,
     tier: "Hard",
     title: "UART Transmitter",
     blurb: "8N1 UART TX with baud-rate generator, shift register, and bit-sampling loopback verification testbench.",
-    decision: "Gated every state transition behind a single `baud_tick` pulse instead of counting raw clock cycles inside the FSM — cleanly separates timing from logic, the same pattern used in SPI and I2C.",
+    decision: "Gated every state transition behind a single `baud_tick` pulse instead of counting raw clock cycles inside the FSM. That separates timing from control logic, the same pattern used in SPI and I2C.",
     concepts: ["Timing-sensitive FSM", "Baud-tick pipeline", "Loopback bit-sampling TB", "8N1 framing checks"],
     rtlCode: `// Baud rate generator
 always @(posedge clk or negedge rst_n) begin
@@ -260,7 +260,7 @@ end`,
     tier: "Hard",
     title: "Asynchronous FIFO (CDC)",
     blurb: "Dual-clock parameterized async FIFO with Gray-coded pointers, 2-FF CDC synchronizers, and reference-model TB.",
-    decision: "Converted pointers to Gray code before crossing clock domains through two-flop synchronizers so only a single bit ever toggles per edge — eliminating multi-bit CDC skew on full and empty detection.",
+    decision: "Converted pointers to Gray code before crossing clock domains through two-flop synchronizers so only one bit ever toggles per edge, avoiding multi-bit CDC skew on full and empty detection.",
     concepts: ["Gray-coded pointers", "2-FF CDC synchronizers", "Full / empty / overflow flags", "Dual-clock reference TB"],
     rtlCode: `// Gray-code next pointer + Cummings full/empty detection
 wire [ADDR_W:0] wbin_next  = wbin + (winc & ~wfull);
@@ -339,8 +339,8 @@ end`,
     phaseLabel: "SystemVerilog",
     tier: "Beginner",
     title: "Parameterized FIFO (SV)",
-    blurb: "Classic FIFO rebuilt with logic, packed struct, and interface/modport — verified with an SV reference queue & assertions.",
-    decision: "Used $clog2(DEPTH) to auto-size pointer width for any depth, and always_ff instead of always — the tool now warns if a non-sequential assignment ever leaks into that block.",
+    blurb: "Classic FIFO rebuilt with logic, packed struct, and interface/modport, verified with an SV reference queue and assertions.",
+    decision: "Used $clog2(DEPTH) to auto-size pointer width for any depth, and always_ff instead of always so the tool warns if a non-sequential assignment ever leaks into that block.",
     concepts: ["logic replacing wire/reg", "typedef struct packed", "interface + modport", "SV ref_q + assertions"],
     rtlCode: `typedef struct packed {
     logic [7:0] data;
@@ -430,7 +430,7 @@ end`,
     tier: "Medium",
     title: "Protocol Checker (SVA)",
     blurb: "Valid/ready handshake DUT + bound concurrent SVA assertions & cover properties watching from outside the RTL.",
-    decision: "Used `bind` to attach the checker instead of instantiating it inside the DUT — the checker travels with the verification environment and is reusable across any project using the same protocol, with zero edits to the RTL.",
+    decision: "Used `bind` to attach the checker instead of instantiating it inside the DUT. The checker travels with the verification environment and stays reusable across projects with zero edits to the RTL.",
     concepts: ["Concurrent SVA properties", "|-> implication + ##[n:m]", "cover property", "External bind statement"],
     rtlCode: `// Clean Valid/Ready Handshake DUT (zero verification code inside RTL)
 module handshake_dut (
@@ -501,8 +501,8 @@ bind handshake_dut handshake_checker u_chk (
     phaseLabel: "SystemVerilog",
     tier: "Hard",
     title: "Constrained-Random TB + Coverage",
-    blurb: "Full SV verification environment for UART TX — weighted randomized transactions, queue scoreboard, and cross coverage.",
-    decision: "Used a queue ($) in the scoreboard instead of a single expected-value register — it absorbs multiple in-flight transactions and stays correct regardless of pipeline depth or latency, where a single register silently passes or fails depending on timing.",
+    blurb: "Full SV verification environment for UART TX with weighted randomized transactions, queue scoreboard, and cross coverage.",
+    decision: "Used a queue ($) in the scoreboard instead of a single expected-value register. It absorbs multiple in-flight transactions regardless of pipeline latency, whereas a single register breaks on timing shifts.",
     concepts: ["rand class + dist constraints", "covergroup / cross bins", "Queue-based scoreboard", "100% coverage loop"],
     rtlCode: `// UART TX DUT under constrained-random verification (uart_tx_rtl.v)
 module uart_tx #(parameter CLK_FREQ = 50_000_000, parameter BAUD = 115_200) (
@@ -563,9 +563,9 @@ end`,
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Beginner",
-    title: "UVM TB — 4-bit ALU",
+    title: "UVM TB: 4-bit ALU",
     blurb: "Complete runnable UVM 1.2 environment: alu_if, sequence, driver, monitor, independent-model scoreboard, and tb_top.",
-    decision: "Wrote the reference model independently from the RTL rather than deriving it from the DUT source — a copied reference model just replicates the design's own bugs.",
+    decision: "Wrote the reference model independently from the RTL rather than deriving it from the DUT source, since a copied reference model only repeats the design's own bugs.",
     concepts: ["uvm_sequence_item + factory", "get_next_item / item_done", "analysis_port broadcast", "Independent reference SB"],
     rtlCode: `// 4-bit Parameterized ALU DUT connected via alu_if in uvm_alu_tb_top
 module alu #(parameter W = 4) (
@@ -636,9 +636,9 @@ endmodule`,
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Medium",
-    title: "UVM Env — Synchronous FIFO",
+    title: "UVM Env: Synchronous FIFO",
     blurb: "Dual-import UVM 1.2 environment with constrained-random push/pop sequences and a shared queue-based scoreboard.",
-    decision: "Split the scoreboard into two analysis imports — push and pop — sharing one reference queue. Push transactions enqueue; pop transactions dequeue and compare, with zero timing logic needed.",
+    decision: "Split the scoreboard into two analysis imports (push and pop) sharing one reference queue. Push transactions enqueue; pop transactions dequeue and compare with zero timing logic needed.",
     concepts: ["uvm_analysis_imp_decl", "Queue-based reference model", "uvm_config_db virtual if", "Full runnable tb_top"],
     rtlCode: `// Synchronous FIFO DUT connected through virtual fifo_if (fifo_sv_rtl.sv)
 module fifo #(parameter int DEPTH = 8) (fifo_if.dut bus);
@@ -692,9 +692,9 @@ endclass`,
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Hard",
-    title: "UVM TB — UART (Coverage-Closed)",
-    blurb: "Virtual sequencer, TX/RX agents, and a run_phase that doesn't stop until coverage says so.",
-    decision: "run_phase loops `while (coverage < 99.0)` instead of a fixed transaction count — 'done' is defined by coverage, not by time or a number picked in advance.",
+    title: "UVM TB: UART (Coverage-Closed)",
+    blurb: "Virtual sequencer, TX/RX agents, and a run_phase that runs until coverage hits the target.",
+    decision: "run_phase loops `while (coverage < 99.0)` instead of a fixed transaction count, so completion is defined by coverage closure rather than an arbitrary cycle limit.",
     concepts: ["Virtual sequencer", "Coverage-driven closure", "report_phase signoff", "Objection synchronization"],
     rtlCode: `// UART TX 8N1 DUT driven by uvm_uart_tb.sv through uart_if
 module uart_tx #(parameter CLK_FREQ = 50_000_000, parameter BAUD = 115_200) (
@@ -739,7 +739,7 @@ endfunction`,
 ];
 
 const PHASE_META = {
-  verilog: { label: "Verilog",       color: "var(--phase-verilog)", hexLight: "#c86d1a", hexDark: "#f2a65a" },
-  sv:      { label: "SystemVerilog", color: "var(--phase-sv)",      hexLight: "#0c8588", hexDark: "#3ad5cc" },
-  uvm:     { label: "UVM",           color: "var(--phase-uvm)",     hexLight: "#2457d6", hexDark: "#6aa4ff" }
+  verilog: { label: "Verilog",       color: "var(--phase-verilog)", hexLight: "#b85d14", hexDark: "#f2a65a" },
+  sv:      { label: "SystemVerilog", color: "var(--phase-sv)",      hexLight: "#0a7c7e", hexDark: "#3fd0c9" },
+  uvm:     { label: "UVM",           color: "var(--phase-uvm)",     hexLight: "#0066cc", hexDark: "#5ca8ff" }
 };

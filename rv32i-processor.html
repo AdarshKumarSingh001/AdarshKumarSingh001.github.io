@@ -3,105 +3,111 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RV32I Single-Cycle Processor — Adarsh Kumar Singh</title>
-<meta name="description" content="Interactive single-cycle RV32I RISC-V processor in Verilog — step through fetch, decode, execute, memory, and writeback across 8 instructions.">
+<title>RV32I Single-Cycle Processor | Adarsh Kumar Singh</title>
+<meta name="description" content="Interactive single-cycle RV32I RISC-V processor in Verilog. Step through fetch, decode, execute, memory, and writeback across 8 instructions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%23b36324'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath stroke='%23b36324' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230066cc'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath stroke='%230066cc' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 <style>
   :root,
   [data-theme="light"] {
-    --bg-base:           #eaf0f6;
-    --text:              #0e1726;
-    --text-secondary:    #36465c;
-    --text-muted:        #5e7189;
-    --text-faint:        #798ba3;
+    --bg-base:           #f5f5f7;
+    --text:              #1d1d1f;
+    --text-secondary:    #424247;
+    --text-muted:        #5c5c63;
+    --text-faint:        #66666e;
 
-    --copper:            #c0641a;
-    --copper-soft:       rgba(192, 100, 26, 0.14);
-    --signal:            #0b8286;
-    --signal-soft:       rgba(11, 130, 134, 0.14);
-    --cobalt:            #2457d6;
-    --pass:              #0f8b63;
-    --led-off:           #cbd6e2;
+    --copper:            #b85d14;
+    --copper-soft:       rgba(184, 93, 20, 0.12);
+    --signal:            #0a7c7e;
+    --signal-soft:       rgba(10, 124, 126, 0.12);
+    --cobalt:            #0066cc;
+    --pass:              #157a4c;
+    --led-off:           #cfd4dc;
 
-    --glass-bg:          linear-gradient(148deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.26) 50%, rgba(255, 255, 255, 0.44) 100%);
-    --glass-bg-elevated: linear-gradient(148deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 50%, rgba(255, 255, 255, 0.52) 100%);
-    --glass-border:      rgba(255, 255, 255, 0.84);
-    --glass-border-soft: rgba(15, 33, 58, 0.09);
+    --glass-bg:          linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.44) 52%, rgba(246, 249, 255, 0.58) 100%);
+    --glass-bg-elevated: linear-gradient(155deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.50) 52%, rgba(246, 249, 255, 0.64) 100%);
+    --glass-border:      rgba(255, 255, 255, 0.86);
+    --glass-border-soft: rgba(15, 23, 42, 0.08);
     --glass-highlight:   rgba(255, 255, 255, 0.98);
-    --glass-inner-shade: rgba(18, 42, 74, 0.08);
-    --glass-shadow:      0 18px 44px -16px rgba(15, 38, 70, 0.16), 0 4px 14px -4px rgba(15, 38, 70, 0.08);
-    --glass-shadow-hover:0 26px 56px -18px rgba(15, 38, 70, 0.22), 0 8px 22px -6px rgba(15, 38, 70, 0.10);
-    --specular-color:    rgba(255, 255, 255, 0.72);
+    --glass-inner-shade: rgba(15, 23, 42, 0.06);
+    --glass-shadow:      0 0 0 0.5px rgba(15, 23, 42, 0.08), 0 20px 48px -22px rgba(15, 23, 42, 0.16), 0 3px 10px -2px rgba(15, 23, 42, 0.05);
+    --glass-shadow-hover:0 0 0 0.5px rgba(15, 23, 42, 0.11), 0 26px 56px -22px rgba(15, 23, 42, 0.21), 0 5px 14px -3px rgba(15, 23, 42, 0.07);
+    --specular-color:    rgba(255, 255, 255, 0.58);
 
-    --well-bg:           rgba(244, 248, 253, 0.58);
-    --well-border:       rgba(15, 36, 66, 0.11);
-    --pill-bg:           rgba(255, 255, 255, 0.56);
-    --pill-border:       rgba(15, 36, 66, 0.11);
-    --dp-box-fill:       rgba(255, 255, 255, 0.72);
-    --dp-wire-idle:      rgba(45, 68, 96, 0.26);
+    --well-bg:           rgba(232, 236, 243, 0.56);
+    --well-border:       rgba(15, 23, 42, 0.08);
+    --pill-bg:           rgba(255, 255, 255, 0.72);
+    --pill-border:       rgba(15, 23, 42, 0.10);
+    --surface-bg:        rgba(255, 255, 255, 0.78);
+    --surface-border:    rgba(15, 23, 42, 0.08);
+    --surface-shadow:    inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.11);
+    --dp-box-fill:       rgba(255, 255, 255, 0.86);
+    --dp-wire-idle:      rgba(66, 66, 71, 0.28);
 
-    --code-bg:           rgba(11, 21, 34, 0.90);
-    --code-head-bg:      rgba(255, 255, 255, 0.05);
-    --code-border:       rgba(255, 255, 255, 0.10);
-    --code-text:         #dde7f3;
+    --code-bg:           #14161b;
+    --code-head-bg:      rgba(255, 255, 255, 0.04);
+    --code-border:       rgba(255, 255, 255, 0.09);
+    --code-text:         #e4ebf4;
 
-    --cta-bg:            linear-gradient(155deg, #16263b 0%, #0a1320 100%);
-    --cta-text:          #f7fafd;
-    --cta-shadow:        0 10px 24px -10px rgba(11, 20, 34, 0.45), inset 0 1px 0.5px rgba(255, 255, 255, 0.26);
+    --cta-bg:            #1d1d1f;
+    --cta-text:          #ffffff;
+    --cta-shadow:        0 6px 18px -8px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 
-    --display:           'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
-    --serif:             'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-    --mono:              'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace;
+    --display:           -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Figtree', 'Helvetica Neue', sans-serif;
+    --text-font:         -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Figtree', 'Helvetica Neue', sans-serif;
+    --mono:              'SF Mono', ui-monospace, 'IBM Plex Mono', Menlo, monospace;
 
-    --radius-xl:         26px;
-    --radius-lg:         20px;
+    --radius-xl:         28px;
+    --radius-lg:         22px;
     --radius-md:         14px;
     --spring:            cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   [data-theme="dark"] {
-    --bg-base:           #050d16;
-    --text:              #eef4fa;
-    --text-secondary:    #b7c8db;
-    --text-muted:        #849bb5;
-    --text-faint:        #627a96;
+    --bg-base:           #090a0d;
+    --text:              #f5f5f7;
+    --text-secondary:    #b8b8c0;
+    --text-muted:        #9696a0;
+    --text-faint:        #8a8a94;
 
-    --copper:            #f0a458;
-    --copper-soft:       rgba(240, 164, 88, 0.16);
-    --signal:            #3ad5cc;
-    --signal-soft:       rgba(58, 213, 204, 0.15);
-    --cobalt:            #6aa4ff;
-    --pass:              #4ade9c;
-    --led-off:           #243548;
+    --copper:            #f2a65a;
+    --copper-soft:       rgba(242, 166, 90, 0.15);
+    --signal:            #3fd0c9;
+    --signal-soft:       rgba(63, 208, 201, 0.14);
+    --cobalt:            #409cff;
+    --pass:              #34d37c;
+    --led-off:           #2c2c34;
 
-    --glass-bg:          linear-gradient(148deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.036) 52%, rgba(255, 255, 255, 0.072) 100%);
-    --glass-bg-elevated: linear-gradient(148deg, rgba(255, 255, 255, 0.145) 0%, rgba(255, 255, 255, 0.050) 50%, rgba(255, 255, 255, 0.090) 100%);
-    --glass-border:      rgba(255, 255, 255, 0.18);
-    --glass-border-soft: rgba(255, 255, 255, 0.10);
-    --glass-highlight:   rgba(255, 255, 255, 0.38);
-    --glass-inner-shade: rgba(0, 0, 0, 0.45);
-    --glass-shadow:      0 22px 48px -16px rgba(0, 0, 0, 0.60), 0 4px 16px -4px rgba(0, 0, 0, 0.35);
-    --glass-shadow-hover:0 30px 62px -16px rgba(0, 0, 0, 0.72), 0 10px 24px -6px rgba(0, 0, 0, 0.45);
-    --specular-color:    rgba(255, 255, 255, 0.15);
+    --glass-bg:          linear-gradient(155deg, rgba(54, 56, 66, 0.56) 0%, rgba(28, 30, 38, 0.42) 54%, rgba(40, 42, 52, 0.50) 100%);
+    --glass-bg-elevated: linear-gradient(155deg, rgba(60, 62, 72, 0.62) 0%, rgba(32, 34, 42, 0.48) 54%, rgba(44, 46, 56, 0.56) 100%);
+    --glass-border:      rgba(255, 255, 255, 0.16);
+    --glass-border-soft: rgba(255, 255, 255, 0.08);
+    --glass-highlight:   rgba(255, 255, 255, 0.28);
+    --glass-inner-shade: rgba(0, 0, 0, 0.46);
+    --glass-shadow:      0 0 0 0.5px rgba(255, 255, 255, 0.09), 0 24px 52px -20px rgba(0, 0, 0, 0.70), 0 4px 14px -4px rgba(0, 0, 0, 0.38);
+    --glass-shadow-hover:0 0 0 0.5px rgba(255, 255, 255, 0.14), 0 28px 60px -20px rgba(0, 0, 0, 0.78), 0 6px 18px -4px rgba(0, 0, 0, 0.46);
+    --specular-color:    rgba(255, 255, 255, 0.12);
 
-    --well-bg:           rgba(4, 11, 20, 0.50);
-    --well-border:       rgba(255, 255, 255, 0.10);
-    --pill-bg:           rgba(255, 255, 255, 0.08);
-    --pill-border:       rgba(255, 255, 255, 0.15);
-    --dp-box-fill:       rgba(11, 22, 36, 0.78);
-    --dp-wire-idle:      rgba(148, 178, 210, 0.25);
+    --well-bg:           rgba(12, 13, 18, 0.56);
+    --well-border:       rgba(255, 255, 255, 0.09);
+    --pill-bg:           rgba(255, 255, 255, 0.075);
+    --pill-border:       rgba(255, 255, 255, 0.13);
+    --surface-bg:        rgba(24, 25, 30, 0.78);
+    --surface-border:    rgba(255, 255, 255, 0.10);
+    --surface-shadow:    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -18px rgba(0, 0, 0, 0.56);
+    --dp-box-fill:       rgba(24, 24, 30, 0.84);
+    --dp-wire-idle:      rgba(168, 172, 184, 0.28);
 
-    --code-bg:           rgba(5, 11, 18, 0.76);
-    --code-head-bg:      rgba(255, 255, 255, 0.04);
-    --code-border:       rgba(255, 255, 255, 0.10);
-    --code-text:         #dbe6f4;
+    --code-bg:           #0f1116;
+    --code-head-bg:      rgba(255, 255, 255, 0.035);
+    --code-border:       rgba(255, 255, 255, 0.09);
+    --code-text:         #dde6f2;
 
-    --cta-bg:            linear-gradient(155deg, #f2f7fc 0%, #d4e4f4 100%);
-    --cta-text:          #07111d;
-    --cta-shadow:        0 12px 28px -10px rgba(58, 213, 204, 0.24), inset 0 1px 0.5px rgba(255, 255, 255, 0.92);
+    --cta-bg:            #f5f5f7;
+    --cta-text:          #111114;
+    --cta-shadow:        0 8px 22px -10px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -110,92 +116,100 @@
     margin: 0;
     background: var(--bg-base);
     color: var(--text);
-    font-family: var(--display);
+    font-family: var(--text-font);
     font-size: 16px;
-    line-height: 1.65;
+    line-height: 1.62;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    transition: background-color 0.4s ease, color 0.3s ease;
+    transition: background-color 0.35s ease, color 0.3s ease;
   }
 
   #liquid-bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  .ambient-grain {
-    position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.032;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 200px 200px;
-  }
-  [data-theme="dark"] .ambient-grain { opacity: 0.045; }
 
-  a { color: var(--signal); }
+  a { color: var(--cobalt); }
   button { font-family: inherit; }
+  button:not(:disabled), a[href] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
   ::selection { background: var(--signal-soft); color: var(--text); }
-  :focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; }
 
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; position: relative; z-index: 2; }
 
-  .serif-inline {
-    font-family: var(--serif);
-    font-style: italic;
-    font-weight: 400;
-    font-size: 1.12em;
-    letter-spacing: -0.005em;
-  }
-
-  /* LIQUID GLASS PRIMITIVES */
+  /* APPLE LIQUID GLASS & QUIET FROSTED SURFACE PRIMITIVES */
   .glass {
     position: relative;
     background: var(--glass-bg);
-    backdrop-filter: blur(26px) saturate(185%);
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
+    backdrop-filter: blur(44px) saturate(210%) brightness(1.03);
+    -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.03);
     border: 1px solid var(--glass-border);
     box-shadow:
-      inset 0 1.5px 1px var(--glass-highlight),
-      inset 1px 0 1px rgba(255, 255, 255, 0.34),
-      inset 0 -1.5px 2px var(--glass-inner-shade),
+      inset 0 1.5px 0 var(--glass-highlight),
+      inset 0 -1px 1px var(--glass-inner-shade),
       var(--glass-shadow);
-    transition: transform 0.35s var(--spring), box-shadow 0.35s var(--spring), border-color 0.25s ease;
+    transition: transform 0.34s var(--spring), box-shadow 0.34s var(--spring), border-color 0.25s ease;
   }
-  .glass-elevated {
-    background: var(--glass-bg-elevated);
-    backdrop-filter: blur(32px) saturate(200%);
-    -webkit-backdrop-filter: blur(32px) saturate(200%);
+  [data-theme="dark"] .glass {
+    backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+    -webkit-backdrop-filter: blur(44px) saturate(210%) brightness(1.08);
+  }
+  .glass-elevated { background: var(--glass-bg-elevated); }
+  .surface-card {
+    position: relative;
+    background: var(--surface-bg);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--surface-shadow);
+    transition: transform 0.3s var(--spring), box-shadow 0.3s var(--spring), border-color 0.22s ease;
   }
   .glass-interactive { overflow: hidden; }
   .glass-interactive::after {
     content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 20%), var(--specular-color), transparent 62%);
+    background: radial-gradient(440px circle at var(--mx, 50%) var(--my, 15%), var(--specular-color), transparent 62%);
     transition: opacity 0.35s ease; z-index: 1;
   }
   .glass-interactive:hover::after { opacity: 1; }
   .glass-interactive > * { position: relative; z-index: 2; }
 
-  /* FLOATING LIQUID GLASS NAV */
+  @supports (corner-shape: squircle) {
+    :root, [data-theme="light"], [data-theme="dark"] {
+      --radius-xl: 34px;
+      --radius-lg: 27px;
+      --radius-md: 18px;
+    }
+    .diagram-card, .sim-local-card, .module-card, .table-wrap, .code-card,
+    .decision-panel, .verify-panel, .terminal, .limit-item, .svg-stage,
+    .lv-col, .bitstrip, .sim-cmd-bar, .sim-file-btn, .instr-btn, .step-dot, .step-btn, .pulse-btn {
+      corner-shape: squircle;
+    }
+  }
+
+  /* FLOATING APPLE LIQUID GLASS NAV CAPSULE */
   header.nav-shell {
     position: sticky; top: 16px; z-index: 80; padding: 0 20px; pointer-events: none;
   }
   .nav-dock {
     pointer-events: auto;
-    max-width: 960px; margin: 0 auto; height: 58px; padding: 6px 10px 6px 14px;
+    max-width: 920px; margin: 0 auto; height: 54px; padding: 5px 8px 5px 12px;
     border-radius: 999px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .brand {
-    display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
-    font-family: var(--mono); font-size: 13.5px; font-weight: 700; color: var(--text);
+    display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    font-family: var(--display); font-size: 14.5px; font-weight: 600; color: var(--text);
   }
   .brand-back {
-    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-    font-family: var(--mono); font-size: 12px; font-weight: 600;
-    text-decoration: none; color: var(--copper);
-    background: var(--pill-bg); border: 1px solid var(--glass-border);
-    box-shadow: inset 0 1px 0.5px var(--glass-highlight);
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    text-decoration: none; color: var(--cobalt);
+    background: var(--pill-bg); border: 0.5px solid var(--pill-border);
     transition: transform 0.22s var(--spring), color 0.18s ease;
   }
   .brand-back:hover { transform: translateX(-2px); color: var(--text); }
 
   .nav-links {
-    display: flex; align-items: center; gap: 4px; padding: 4px;
-    border-radius: 999px; background: var(--well-bg); border: 1px solid var(--well-border);
+    display: flex; align-items: center; gap: 2px; padding: 3px;
+    border-radius: 999px; background: var(--well-bg); border: 0.5px solid var(--well-border);
   }
   .nav-links a {
     padding: 6px 13px; border-radius: 999px; font-size: 13px; font-weight: 500;
@@ -206,12 +220,11 @@
 
   .theme-toggle {
     display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 999px;
-    border: 1px solid var(--glass-border); background: var(--pill-bg); color: var(--text-secondary);
-    font-size: 12.5px; font-weight: 600; cursor: pointer;
-    box-shadow: inset 0 1px 0.5px var(--glass-highlight);
-    transition: transform 0.22s var(--spring), color 0.18s ease;
+    border: 0.5px solid var(--pill-border); background: var(--pill-bg); color: var(--text-secondary);
+    font-size: 13px; font-weight: 500;
+    transition: color 0.18s ease;
   }
-  .theme-toggle:hover { color: var(--text); transform: translateY(-1px); }
+  .theme-toggle:hover { color: var(--text); }
   [data-theme="light"] .icon-moon { display: none; }
   [data-theme="dark"] .icon-sun { display: none; }
 
@@ -219,21 +232,19 @@
   @media (max-width: 480px) { .theme-label { display: none; } header.nav-shell { padding: 0 12px; top: 10px; } }
 
   /* HERO */
-  .hero { padding: 64px 0 36px; }
+  .hero { padding: 56px 0 36px; }
   .eyebrow {
-    font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--copper);
-    letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 16px;
-    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 600; color: var(--copper);
+    letter-spacing: -0.005em; margin: 0 0 10px;
   }
-  .eyebrow::before { content: ''; width: 20px; height: 1.5px; background: currentColor; opacity: 0.55; border-radius: 2px; }
   h1 {
-    font-family: var(--display); font-weight: 700; font-size: clamp(2.15rem, 4.8vw, 3.45rem);
-    line-height: 1.07; margin: 0 0 18px; letter-spacing: -0.032em; max-width: 18ch;
+    font-family: var(--display); font-weight: 700; font-size: clamp(2.1rem, 4.4vw, 3.25rem);
+    line-height: 1.08; margin: 0 0 16px; letter-spacing: -0.032em; max-width: 19ch;
   }
-  .lede { color: var(--text-secondary); font-size: 17px; max-width: 62ch; margin: 0 0 26px; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .lede { color: var(--text-secondary); font-size: 17px; max-width: 62ch; margin: 0 0 24px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .meta-pill {
-    padding: 7px 14px; border-radius: 999px; font-family: var(--mono); font-size: 12px;
+    padding: 7px 13px; border-radius: 10px; font-family: var(--mono); font-size: 12px;
     color: var(--text-muted);
   }
   .meta-pill b { color: var(--text); font-weight: 600; margin-right: 4px; }
@@ -252,7 +263,7 @@
   .instr-btn {
     font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-secondary);
     background: var(--pill-bg); border: 1px solid var(--pill-border);
-    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    padding: 7px 13px; border-radius: 10px; cursor: pointer;
     transition: all 0.22s var(--spring);
   }
   .instr-btn:hover { color: var(--text); transform: translateY(-1px); }
@@ -285,27 +296,27 @@
   .step-dots { display: flex; gap: 7px; flex-wrap: wrap; }
   .step-dot {
     font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--text-muted);
-    background: var(--pill-bg); border: 1px solid var(--pill-border); border-radius: 999px;
-    padding: 6px 13px; cursor: pointer; transition: all 0.22s var(--spring);
+    background: var(--pill-bg); border: 1px solid var(--pill-border); border-radius: 10px;
+    padding: 6px 12px; cursor: pointer; transition: all 0.22s var(--spring);
   }
   .step-dot:hover { color: var(--text); }
-  .step-dot.active { background: var(--signal); border-color: transparent; color: #ffffff; box-shadow: 0 6px 16px -6px rgba(11, 130, 134, 0.55); }
+  .step-dot.active { background: var(--signal); border-color: transparent; color: #ffffff; box-shadow: 0 6px 16px -6px rgba(10, 124, 126, 0.45); }
   [data-theme="dark"] .step-dot.active { color: #051218; }
   .step-dot.done { color: var(--text); border-color: var(--signal); }
 
   .step-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .step-btn {
-    font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--text-secondary);
-    background: var(--pill-bg); border: 1px solid var(--pill-border); border-radius: 999px;
-    padding: 8px 14px; cursor: pointer; transition: all 0.2s var(--spring);
+    font-family: var(--text-font); font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+    background: var(--pill-bg); border: 1px solid var(--pill-border); border-radius: 10px;
+    padding: 7px 13px; cursor: pointer; transition: all 0.2s var(--spring);
   }
   .step-btn:hover:not(:disabled) { color: var(--text); transform: translateY(-1px); }
   .step-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .pulse-btn {
-    font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: 0.05em;
-    background: var(--copper); color: #ffffff; border: none; padding: 9px 18px;
-    border-radius: 999px; cursor: pointer;
-    box-shadow: 0 8px 20px -8px rgba(192, 100, 26, 0.55);
+    font-family: var(--text-font); font-size: 12.5px; font-weight: 600; letter-spacing: -0.005em;
+    background: var(--copper); color: #ffffff; border: none; padding: 8px 16px;
+    border-radius: 10px; cursor: pointer;
+    box-shadow: 0 8px 20px -8px rgba(184, 93, 20, 0.48);
     transition: transform 0.2s var(--spring), box-shadow 0.2s ease;
   }
   [data-theme="dark"] .pulse-btn { color: #160e06; }
@@ -358,7 +369,7 @@
     background: var(--well-bg); border: 1px solid var(--well-border); border-radius: var(--radius-md);
     padding: 13px 15px; min-height: 98px;
   }
-  .lv-title { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 9px; }
+  .lv-title { font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 9px; }
   .lv-rows { display: flex; flex-direction: column; gap: 5px; }
   .lv-row { display: flex; justify-content: space-between; gap: 8px; font-family: var(--mono); font-size: 12.5px; }
   .lv-row .lv-key { color: var(--text-muted); }
@@ -371,8 +382,8 @@
   /* SECTIONS */
   section.content-sec { padding: 62px 0; scroll-margin-top: 90px; }
   .section-head { margin-bottom: 30px; }
-  .section-num { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; }
-  h2 { font-family: var(--display); font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 8px 0 0; font-weight: 700; letter-spacing: -0.028em; }
+  .section-num { font-family: var(--text-font); font-size: 13.5px; font-weight: 600; color: var(--cobalt); letter-spacing: -0.005em; }
+  h2 { font-family: var(--display); font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 6px 0 0; font-weight: 600; letter-spacing: -0.028em; }
   .section-sub { color: var(--text-secondary); max-width: 62ch; margin-top: 10px; font-size: 15.5px; }
   code {
     font-family: var(--mono); font-size: 0.88em;
@@ -383,9 +394,9 @@
   /* 9-MODULE GRID */
   .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
   .module-card { border-radius: var(--radius-lg); padding: 22px 22px 20px; }
-  .module-card:hover { transform: translateY(-3px); box-shadow: inset 0 1.5px 1px var(--glass-highlight), var(--glass-shadow-hover); }
-  .module-card .fname { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--copper); }
-  .module-card h3 { font-family: var(--display); font-size: 17px; margin: 8px 0 8px; font-weight: 700; }
+  .module-card:hover { transform: translateY(-2px); border-color: var(--pill-border); }
+  .module-card .fname { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--copper); }
+  .module-card h3 { font-family: var(--display); font-size: 17px; margin: 8px 0 8px; font-weight: 600; }
   .module-card p { color: var(--text-secondary); font-size: 14px; margin: 0; line-height: 1.6; }
 
   /* ISA TABLE */
@@ -393,7 +404,7 @@
   table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 13px; min-width: 600px; }
   thead th {
     text-align: left; padding: 15px 18px; background: var(--well-bg);
-    color: var(--text-muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.09em;
+    color: var(--text-muted); text-transform: uppercase; font-size: 10.5px; letter-spacing: 0.06em;
     border-bottom: 1px solid var(--glass-border-soft);
   }
   tbody td { padding: 13px 18px; border-bottom: 1px solid var(--glass-border-soft); color: var(--text-secondary); }
@@ -408,8 +419,8 @@
   @media (max-width: 860px) { .code-grid { grid-template-columns: 1fr; } }
   .code-card {
     background: var(--code-bg); color: var(--code-text);
-    border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
-    overflow: hidden; box-shadow: var(--glass-shadow);
+    border: 1px solid var(--code-border); border-radius: var(--radius-xl);
+    overflow: hidden; box-shadow: var(--surface-shadow);
     display: flex; flex-direction: column;
   }
   .code-card .code-title {
@@ -423,7 +434,7 @@
   .code-card .cm { color: #72859c; font-style: italic; }
 
   .decision-panel { border-radius: var(--radius-xl); padding: 28px; display: flex; flex-direction: column; justify-content: center; }
-  .decision-panel h3 { font-size: 18px; margin: 0 0 10px; }
+  .decision-panel h3 { font-size: 18px; font-weight: 600; margin: 0 0 10px; }
   .decision-panel p { color: var(--text-secondary); font-size: 14.5px; margin: 0; }
 
   /* VERIFICATION */
@@ -442,34 +453,34 @@
   .verify-steps b { color: var(--text); }
 
   .terminal {
-    background: var(--code-bg); border: 1px solid var(--glass-border); border-radius: var(--radius-xl);
+    background: var(--code-bg); border: 1px solid var(--code-border); border-radius: var(--radius-xl);
     padding: 24px 26px; font-family: var(--mono); font-size: 13px; line-height: 1.85; color: #d8e7f4;
-    box-shadow: var(--glass-shadow);
+    box-shadow: var(--surface-shadow);
     display: flex; flex-direction: column; justify-content: center;
   }
-  .terminal .pass { color: #4ade9c; font-weight: 700; margin-top: 4px; }
+  .terminal .pass { color: #34d37c; font-weight: 700; margin-top: 4px; }
   .terminal .dim { color: #72859c; }
 
   /* LIMITATIONS */
   .limit-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .limit-item { border-radius: var(--radius-lg); padding: 20px 22px; }
-  .limit-item .tag { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--copper); text-transform: uppercase; letter-spacing: 0.08em; }
+  .limit-item .tag { font-family: var(--text-font); font-size: 12.5px; font-weight: 600; color: var(--copper); }
   .limit-item p { margin: 8px 0 0; color: var(--text-secondary); font-size: 14px; }
 
   /* FOOTER */
   footer { padding: 40px 0 60px; }
   .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
   .tag-chip {
-    font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary);
-    background: var(--pill-bg); border: 1px solid var(--glass-border); padding: 5px 12px; border-radius: 999px;
+    font-family: var(--text-font); font-size: 12.5px; font-weight: 500; color: var(--text-secondary);
+    background: var(--pill-bg); border: 1px solid var(--surface-border); padding: 5px 12px; border-radius: 9px;
   }
   .footer-row {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center;
     padding-top: 20px; border-top: 1px solid var(--glass-border-soft);
-    color: var(--text-muted); font-size: 12.5px; font-family: var(--mono);
+    color: var(--text-muted); font-size: 13px;
   }
   .footer-row a { color: var(--text); font-weight: 600; text-decoration: none; }
-  .footer-row a:hover { color: var(--signal); }
+  .footer-row a:hover { color: var(--cobalt); }
 
   /* DOWNLOAD & SIMULATE LOCALLY DOCK */
   .sim-local-card {
@@ -489,11 +500,9 @@
   }
   .sim-local-info { min-width: 0; }
   .sim-local-eyebrow {
-    font-family: var(--mono);
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
+    font-family: var(--text-font);
+    font-size: 12.5px;
+    font-weight: 600;
     color: var(--pass);
     margin-bottom: 3px;
   }
@@ -512,24 +521,24 @@
     align-items: center;
     gap: 7px;
     padding: 9px 15px;
-    border-radius: 999px;
+    border-radius: 12px;
     text-decoration: none;
-    font-family: var(--mono);
-    font-size: 12px;
+    font-family: var(--text-font);
+    font-size: 13px;
     font-weight: 600;
     color: var(--text);
     background: var(--pill-bg);
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--pill-border);
     box-shadow: inset 0 1px 0.5px var(--glass-highlight);
     transition: transform 0.22s var(--spring), border-color 0.18s ease;
   }
   .sim-file-btn:hover { transform: translateY(-1px); border-color: var(--copper); }
   .sim-file-btn.tb-btn {
     color: var(--pass);
-    border-color: rgba(15, 139, 99, 0.34);
+    border-color: rgba(21, 122, 76, 0.32);
   }
   [data-theme="dark"] .sim-file-btn.tb-btn {
-    border-color: rgba(74, 222, 156, 0.34);
+    border-color: rgba(52, 211, 124, 0.34);
   }
   .sim-cmd-bar {
     display: flex;
@@ -586,7 +595,6 @@
 </head>
 <body>
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
-  <div class="ambient-grain" aria-hidden="true"></div>
 
   <header class="nav-shell">
     <div class="nav-dock glass">
@@ -614,24 +622,24 @@
             <path d="M16.5 12.1A6.8 6.8 0 0 1 7.9 3.5a6.9 6.9 0 1 0 8.6 8.6Z"/>
           </svg>
         </span>
-        <span class="theme-label" id="theme-label">Quartz</span>
+        <span class="theme-label" id="theme-label">Light</span>
       </button>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero" id="top">
-      <p class="eyebrow">Capstone RTL Project — Verilog</p>
-      <h1>One clock edge.<br>The <span class="serif-inline">whole datapath</span> fires at once.</h1>
+      <p class="eyebrow">Capstone RTL Project · Verilog</p>
+      <h1>One clock edge.<br>The whole datapath fires at once.</h1>
       <p class="lede">
-        A single-cycle RV32I processor built from scratch in Verilog — program counter, instruction and data memory,
-        register file, ALU, and a two-level control unit that decodes R-type, load, store, and branch instructions in one shot per clock.
+        A single-cycle RV32I processor built from scratch in Verilog: program counter, instruction and data memory,
+        register file, ALU, and a two-level control unit that decodes R-type, load, store, and branch instructions in one clock cycle.
       </p>
       <div class="hero-meta">
-        <span class="meta-pill glass"><b>ISA</b> RV32I subset</span>
-        <span class="meta-pill glass"><b>Style</b> Single-cycle, non-pipelined</span>
-        <span class="meta-pill glass"><b>Language</b> Verilog-2001</span>
-        <span class="meta-pill glass"><b>Modules</b> 9</span>
+        <span class="meta-pill surface-card"><b>ISA</b> RV32I subset</span>
+        <span class="meta-pill surface-card"><b>Style</b> Single-cycle, non-pipelined</span>
+        <span class="meta-pill surface-card"><b>Language</b> Verilog-2001</span>
+        <span class="meta-pill surface-card"><b>Modules</b> 9</span>
       </div>
 
       <div class="diagram-card glass glass-elevated">
@@ -653,10 +661,10 @@
         <div class="step-toolbar">
           <div class="step-dots" id="stepDots" role="group" aria-label="Datapath stage"></div>
           <div class="step-controls">
-            <button type="button" class="step-btn" id="prevBtn" aria-label="Previous stage">&larr; Prev</button>
-            <button type="button" class="pulse-btn" id="playBtn">PLAY &#9654;</button>
-            <button type="button" class="step-btn" id="nextBtn" aria-label="Next stage">Next &rarr;</button>
-            <button type="button" class="step-btn" id="resetBtn" aria-label="Reset to fetch">&#8635;</button>
+            <button type="button" class="step-btn" id="prevBtn" aria-label="Previous stage">Prev</button>
+            <button type="button" class="pulse-btn" id="playBtn">Play</button>
+            <button type="button" class="step-btn" id="nextBtn" aria-label="Next stage">Next</button>
+            <button type="button" class="step-btn" id="resetBtn" aria-label="Reset to fetch">Reset</button>
           </div>
         </div>
 
@@ -747,7 +755,7 @@
         </div>
 
         <p class="diagram-caption" id="dpCaption">
-          Pick an instruction above, then step through fetch &rarr; decode &rarr; register read &rarr; execute &rarr; writeback.
+          Pick an instruction above, then step through fetch, decode, register read, execute, and writeback.
         </p>
 
         <div class="live-values" id="liveValues">
@@ -762,11 +770,11 @@
         <div class="sim-local-top">
           <div class="sim-local-info">
             <div class="sim-local-eyebrow">Download &amp; Simulate Locally · Icarus Verilog + GTKWave</div>
-            <p>Verified with <code>iverilog -Wall</code> (0 warnings) &mdash; checks ADD (<code>x3=8</code>), SW/LW (<code>x5=8</code>), SUB (<code>x6=0</code>), and BEQ (<code>PC=24</code>), dumping <code>rv32i.vcd</code>.</p>
+            <p>Verified with <code>iverilog -Wall</code> (0 warnings): checks ADD (<code>x3=8</code>), SW/LW (<code>x5=8</code>), SUB (<code>x6=0</code>), and BEQ (<code>PC=24</code>), dumping <code>rv32i.vcd</code>.</p>
           </div>
           <div class="sim-local-btns">
-            <a class="sim-file-btn" href="sim/rv32i_single_cycle.v" download="rv32i_single_cycle.v">&darr; Download RV32I RTL</a>
-            <a class="sim-file-btn tb-btn" href="sim/rv32i_tb.v" download="rv32i_tb.v">&darr; Download Verification TB</a>
+            <a class="sim-file-btn" href="sim/rv32i_single_cycle.v" download="rv32i_single_cycle.v">Download RV32I RTL</a>
+            <a class="sim-file-btn tb-btn" href="sim/rv32i_tb.v" download="rv32i_tb.v">Download Verification TB</a>
           </div>
         </div>
         <div class="sim-cmd-bar">
@@ -778,30 +786,30 @@
 
     <section id="architecture" class="content-sec">
       <div class="section-head">
-        <div class="section-num">01 — Architecture</div>
-        <h2>Nine modules, <span class="serif-inline">one clock domain</span></h2>
-        <p class="section-sub">Everything below is combinational except the PC register and register file writes — the entire instruction executes between one rising edge and the next.</p>
+        <div class="section-num">Architecture</div>
+        <h2>Nine modules, one clock domain</h2>
+        <p class="section-sub">Everything below is combinational except the PC register and register file writes, so the entire instruction completes between one rising edge and the next.</p>
       </div>
       <div class="module-grid">
-        <div class="module-card glass glass-interactive"><div class="fname">P_C.v</div><h3>Program Counter</h3><p>32-bit register, synchronously reset. Captures <code>PC_next</code>, which is either PC+4 or the branch target, on every rising edge.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">pc_adder.v</div><h3>PC Adders</h3><p>One generic adder module instantiated twice — once for PC+4 (sequential fetch), once for PC+immediate (branch target).</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">Instruction_mem.v</div><h3>Instruction Memory</h3><p>1024 × 32-bit word memory, addressed by <code>PC_out[11:2]</code>. Outputs zero while reset is held low.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">control_unit_top.v</div><h3>Control Unit</h3><p>Wraps two decoders: <code>Main_Decoder</code> for the top-level control signals, <code>alu_decoder</code> for the 3-bit ALU control code.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">register_file.v</div><h3>Register File</h3><p>32 × 32-bit array with two combinational read ports and one clocked write port, gated by <code>RegWrite</code>.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">sign_extend.v</div><h3>Immediate Generator</h3><p>Produces I-type, S-type, and B-type sign-extended immediates from the raw instruction, selected by <code>ImmSrc</code>.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">ALU.v</div><h3>Arithmetic Logic Unit</h3><p>ADD, SUB, AND, OR, SLT, plus Zero / CarryOut / Overflow / Negative flags computed alongside the result.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">data_mem.v</div><h3>Data Memory</h3><p>1024 × 32-bit memory for loads and stores, written synchronously and read combinationally through the ALU result address.</p></div>
-        <div class="module-card glass glass-interactive"><div class="fname">Single_Cycle_Top.v</div><h3>Top-Level Integration</h3><p>Wires fetch, decode, execute, memory, and writeback into one flat single-cycle datapath.</p></div>
+        <div class="module-card surface-card"><div class="fname">P_C.v</div><h3>Program Counter</h3><p>32-bit register, synchronously reset. Captures <code>PC_next</code>, which is either PC+4 or the branch target, on every rising edge.</p></div>
+        <div class="module-card surface-card"><div class="fname">pc_adder.v</div><h3>PC Adders</h3><p>One generic adder module instantiated twice: once for PC+4 (sequential fetch), once for PC+immediate (branch target).</p></div>
+        <div class="module-card surface-card"><div class="fname">Instruction_mem.v</div><h3>Instruction Memory</h3><p>1024 × 32-bit word memory, addressed by <code>PC_out[11:2]</code>. Outputs zero while reset is held low.</p></div>
+        <div class="module-card surface-card"><div class="fname">control_unit_top.v</div><h3>Control Unit</h3><p>Wraps two decoders: <code>Main_Decoder</code> for the top-level control signals, <code>alu_decoder</code> for the 3-bit ALU control code.</p></div>
+        <div class="module-card surface-card"><div class="fname">register_file.v</div><h3>Register File</h3><p>32 × 32-bit array with two combinational read ports and one clocked write port, gated by <code>RegWrite</code>.</p></div>
+        <div class="module-card surface-card"><div class="fname">sign_extend.v</div><h3>Immediate Generator</h3><p>Produces I-type, S-type, and B-type sign-extended immediates from the raw instruction, selected by <code>ImmSrc</code>.</p></div>
+        <div class="module-card surface-card"><div class="fname">ALU.v</div><h3>Arithmetic Logic Unit</h3><p>ADD, SUB, AND, OR, SLT, plus Zero / CarryOut / Overflow / Negative flags computed alongside the result.</p></div>
+        <div class="module-card surface-card"><div class="fname">data_mem.v</div><h3>Data Memory</h3><p>1024 × 32-bit memory for loads and stores, written synchronously and read combinationally through the ALU result address.</p></div>
+        <div class="module-card surface-card"><div class="fname">Single_Cycle_Top.v</div><h3>Top-Level Integration</h3><p>Wires fetch, decode, execute, memory, and writeback into one flat single-cycle datapath.</p></div>
       </div>
     </section>
 
     <section id="isa" class="content-sec">
       <div class="section-head">
-        <div class="section-num">02 — Instruction Set</div>
-        <h2>What the core <span class="serif-inline">actually executes</span></h2>
-        <p class="section-sub">Derived directly from <code>Main_Decoder.v</code> and <code>alu_decoder.v</code> — the exact opcode, ALUOp, and ALUControl mapping implemented in RTL.</p>
+        <div class="section-num">Instruction set</div>
+        <h2>What the core executes</h2>
+        <p class="section-sub">Derived directly from <code>Main_Decoder.v</code> and <code>alu_decoder.v</code>, showing the exact opcode, ALUOp, and ALUControl mapping implemented in RTL.</p>
       </div>
-      <div class="table-wrap glass glass-elevated">
+      <div class="table-wrap surface-card">
         <table>
           <thead>
             <tr><th>Instruction</th><th>Opcode</th><th>funct3</th><th>ALUOp</th><th>ALUControl</th><th>Behavior</th></tr>
@@ -812,9 +820,9 @@
             <tr><td class="instr">AND</td><td>0110011</td><td>111</td><td>10</td><td class="control-val">010</td><td>rd = rs1 &amp; rs2</td></tr>
             <tr><td class="instr">OR</td><td>0110011</td><td>110</td><td>10</td><td class="control-val">011</td><td>rd = rs1 | rs2</td></tr>
             <tr><td class="instr">SLT</td><td>0110011</td><td>010</td><td>10</td><td class="control-val">101</td><td>rd = (rs1 &lt; rs2) ? 1 : 0</td></tr>
-            <tr><td class="instr">LW</td><td>0000011</td><td>—</td><td>00</td><td class="control-val">000</td><td>rd = MEM[rs1 + imm]</td></tr>
-            <tr><td class="instr">SW</td><td>0100011</td><td>—</td><td>00</td><td class="control-val">000</td><td>MEM[rs1 + imm] = rs2</td></tr>
-            <tr><td class="instr">BEQ</td><td>1100011</td><td>—</td><td>01</td><td class="control-val">001</td><td>if (rs1 == rs2) PC += imm</td></tr>
+            <tr><td class="instr">LW</td><td>0000011</td><td>-</td><td>00</td><td class="control-val">000</td><td>rd = MEM[rs1 + imm]</td></tr>
+            <tr><td class="instr">SW</td><td>0100011</td><td>-</td><td>00</td><td class="control-val">000</td><td>MEM[rs1 + imm] = rs2</td></tr>
+            <tr><td class="instr">BEQ</td><td>1100011</td><td>-</td><td>01</td><td class="control-val">001</td><td>if (rs1 == rs2) PC += imm</td></tr>
           </tbody>
         </table>
       </div>
@@ -822,9 +830,9 @@
 
     <section id="code" class="content-sec">
       <div class="section-head">
-        <div class="section-num">03 — Design Decisions</div>
-        <h2>Two lines <span class="serif-inline">worth explaining</span></h2>
-        <p class="section-sub">Straight from the RTL — the parts that took the most thought, even in a single-cycle design this small.</p>
+        <div class="section-num">Design decisions</div>
+        <h2>Two lines worth explaining</h2>
+        <p class="section-sub">Straight from the RTL: the parts that took the most thought, even in a small single-cycle design.</p>
       </div>
       <div class="code-grid">
         <div class="code-card">
@@ -832,36 +840,36 @@
           <pre>assign concatenation = {<span class="kw">op5</span>,<span class="kw">funct7</span>};
 
 assign ALUControl =
-  (ALUOp == <span class="num">2'b00</span>) ? <span class="num">3'b000</span> :               <span class="cm">// lw / sw → ADD</span>
-  (ALUOp == <span class="num">2'b01</span>) ? <span class="num">3'b001</span> :               <span class="cm">// beq → SUB</span>
+  (ALUOp == <span class="num">2'b00</span>) ? <span class="num">3'b000</span> :               <span class="cm">// lw / sw -> ADD</span>
+  (ALUOp == <span class="num">2'b01</span>) ? <span class="num">3'b001</span> :               <span class="cm">// beq -> SUB</span>
   (ALUOp == <span class="num">2'b10</span> &amp; funct3==<span class="num">3'b010</span>) ? <span class="num">3'b101</span> :  <span class="cm">// SLT</span>
   (ALUOp == <span class="num">2'b10</span> &amp; funct3==<span class="num">3'b110</span>) ? <span class="num">3'b011</span> :  <span class="cm">// OR</span>
   (ALUOp == <span class="num">2'b10</span> &amp; funct3==<span class="num">3'b111</span>) ? <span class="num">3'b010</span> :  <span class="cm">// AND</span>
   (ALUOp==<span class="num">2'b10</span> &amp; funct3==<span class="num">0</span> &amp; concatenation==<span class="num">2'b11</span>) ? <span class="num">3'b001</span> : <span class="cm">// SUB</span>
   <span class="num">3'b000</span>;                                     <span class="cm">// default: ADD</span></pre>
         </div>
-        <div class="decision-panel glass glass-elevated">
+        <div class="decision-panel surface-card">
           <h3>Why op5 and funct7 are concatenated</h3>
-          <p>ADD and SUB share <code>funct3 = 000</code> — the only bit that tells them apart is <code>funct7[5]</code>, and only for R-type instructions. Concatenating <code>op5</code> (opcode bit 5, which is 1 only for the R-type opcode <code>0110011</code>) with <code>funct7</code> means SUB is only selected when both bits agree. This keeps the decoder correct if it's ever extended to I-type immediate ALU ops, where <code>op5 = 0</code> and a SUB-immediate doesn't exist in RV32I.</p>
+          <p>ADD and SUB share <code>funct3 = 000</code>. The only bit that tells them apart is <code>funct7[5]</code>, and only for R-type instructions. Concatenating <code>op5</code> (opcode bit 5, which is 1 only for the R-type opcode <code>0110011</code>) with <code>funct7</code> means SUB is selected only when both bits agree. This keeps the decoder correct if it is extended to I-type immediate ALU ops, where <code>op5 = 0</code> and a SUB-immediate does not exist in RV32I.</p>
           <h3 style="margin-top:24px;">Why PCSrc is just an AND gate</h3>
-          <p><code>assign PCSrc = Branch &amp; Zero;</code> — the entire branch decision collapses to one line, because the ALU is already computing <code>rs1 − rs2</code> for branches (ALUOp = 01) and the Zero flag already exists for free from the ALU's result check. No separate comparator was built; the ALU is reused as the branch condition unit.</p>
+          <p><code>assign PCSrc = Branch &amp; Zero;</code> collapses the entire branch decision to one line, because the ALU is already computing <code>rs1 − rs2</code> for branches (ALUOp = 01) and the Zero flag already comes directly from the ALU result check. No separate comparator was needed; the ALU serves as the branch condition unit.</p>
         </div>
       </div>
     </section>
 
     <section id="verify" class="content-sec">
       <div class="section-head">
-        <div class="section-num">04 — Verification</div>
-        <h2>Self-checking <span class="serif-inline">testbench</span></h2>
-        <p class="section-sub"><code>tb_Single_Cycle_Top.v</code> preloads a single ADD instruction and confirms the result reaches the register file through the real datapath — not a shortcut.</p>
+        <div class="section-num">Verification</div>
+        <h2>Self-checking testbench</h2>
+        <p class="section-sub"><code>tb_Single_Cycle_Top.v</code> preloads an ADD instruction and confirms the result reaches the register file through the full datapath.</p>
       </div>
       <div class="verify-grid">
-        <div class="verify-panel glass glass-elevated">
+        <div class="verify-panel surface-card">
           <ol class="verify-steps">
-            <li><b>Preload instruction memory.</b> <code>mem[0] = 32'h002081B3</code> — <code>add x3, x1, x2</code>.</li>
+            <li><b>Preload instruction memory.</b> <code>mem[0] = 32'h002081B3</code> (<code>add x3, x1, x2</code>).</li>
             <li><b>Seed operand registers directly.</b> <code>x1 = 5</code>, <code>x2 = 3</code>, since x0 isn't yet hardwired to zero and registers reset to X.</li>
             <li><b>Pulse reset, then clock twice.</b> Edge 1 clears the PC to 0. Edge 2 fetches and executes the ADD, writing x3.</li>
-            <li><b>Compare against the expected result.</b> The testbench checks <code>registers[3] == 8</code> and prints PASS or FAIL — no manual waveform reading required.</li>
+            <li><b>Compare against the expected result.</b> The testbench checks <code>registers[3] == 8</code> and prints PASS or FAIL automatically, without manual waveform reading.</li>
           </ol>
         </div>
         <div class="terminal">
@@ -877,15 +885,15 @@ assign ALUControl =
 
     <section class="content-sec">
       <div class="section-head">
-        <div class="section-num">05 — Known Limitations</div>
-        <h2>What this is, <span class="serif-inline">and isn't, yet</span></h2>
-        <p class="section-sub">Documented deliberately — a single-cycle core is a teaching and verification baseline, not a finished chip.</p>
+        <div class="section-num">Known limitations</div>
+        <h2>Current scope and next steps</h2>
+        <p class="section-sub">Documented up front: a single-cycle core is an architecture and verification baseline rather than a tape-out-ready pipeline.</p>
       </div>
       <div class="limit-list">
-        <div class="limit-item glass glass-interactive"><div class="tag">Register x0</div><p>Not yet hardwired to zero — the testbench seeds operand registers directly rather than relying on x0 semantics.</p></div>
-        <div class="limit-item glass glass-interactive"><div class="tag">Branches</div><p>Only BEQ is decoded (<code>PCSrc = Branch &amp; Zero</code>); BNE and the other RV32I branch conditions aren't implemented.</p></div>
-        <div class="limit-item glass glass-interactive"><div class="tag">Timing</div><p>Single-cycle by construction — no pipelining, no hazard detection, clock period bounded by the slowest instruction's critical path.</p></div>
-        <div class="limit-item glass glass-interactive"><div class="tag">Verification depth</div><p>One directed test today. Constrained-random stimulus, a scoreboard, and functional coverage are the natural next layer.</p></div>
+        <div class="limit-item surface-card"><div class="tag">Register x0</div><p>Not yet hardwired to zero; the testbench seeds operand registers directly rather than relying on x0 semantics.</p></div>
+        <div class="limit-item surface-card"><div class="tag">Branches</div><p>Only BEQ is decoded (<code>PCSrc = Branch &amp; Zero</code>); BNE and the other RV32I branch conditions are not implemented yet.</p></div>
+        <div class="limit-item surface-card"><div class="tag">Timing</div><p>Single-cycle by construction with no pipelining or hazard detection; clock period is bounded by the slowest instruction path.</p></div>
+        <div class="limit-item surface-card"><div class="tag">Verification depth</div><p>Directed tests today. Constrained-random stimulus, a scoreboard, and functional coverage are the natural next layer.</p></div>
       </div>
     </section>
 
@@ -900,7 +908,7 @@ assign ALUControl =
       </div>
       <div class="footer-row">
         <span>Next up: a SystemVerilog + UVM verification environment for this same core.</span>
-        <span style="display:flex;gap:18px;flex-wrap:wrap;"><a href="ams-uvm-agent.html">AMS UVM AI Agent &rarr;</a><a href="index.html">&larr; Back to portfolio</a></span>
+        <span style="display:flex;gap:18px;flex-wrap:wrap;"><a href="ams-uvm-agent.html">AMS UVM AI Agent</a><a href="index.html">&larr; Back to portfolio</a></span>
       </div>
     </footer>
   </main>
@@ -916,7 +924,7 @@ assign ALUControl =
   function getTheme() { return rootEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
   function applyTheme(theme) {
     rootEl.setAttribute('data-theme', theme);
-    if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Obsidian' : 'Quartz';
+    if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
     try { localStorage.setItem('aks-glass-theme', theme); } catch (_) {}
     themeListeners.forEach((fn) => { try { fn(theme); } catch (_) {} });
   }
@@ -927,63 +935,59 @@ assign ALUControl =
   })();
   themeToggle?.addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark'));
 
-  // Living optical silicon backdrop (shared palette with main portfolio)
+  // Calm Apple Studio atmospheric refraction (no endless 60fps loop)
   const bgCanvas = document.getElementById('liquid-bg');
   const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
-  let ptr = { x: 0.5, y: 0.3, tx: 0.5, ty: 0.3 };
-  window.addEventListener('pointermove', (e) => {
-    ptr.tx = e.clientX / Math.max(window.innerWidth, 1);
-    ptr.ty = e.clientY / Math.max(window.innerHeight, 1);
-  }, { passive: true });
 
-  const BLOBS_LIGHT = [
-    { x: 0.16, y: 0.18, r: 0.46, sx: 0.00024, sy: 0.00020, px: 0.4, py: 1.1, c: [24, 174, 186, 0.42] },
-    { x: 0.84, y: 0.16, r: 0.46, sx: 0.00021, sy: 0.00025, px: 2.2, py: 0.5, c: [236, 138, 64, 0.46] },
-    { x: 0.52, y: 0.54, r: 0.48, sx: 0.00018, sy: 0.00022, px: 3.8, py: 2.6, c: [48, 118, 232, 0.32] },
-    { x: 0.24, y: 0.84, r: 0.42, sx: 0.00023, sy: 0.00017, px: 1.5, py: 4.2, c: [242, 178, 108, 0.38] }
+  const WASH_LIGHT = [
+    { x: 0.16, y: 0.12, r: 0.56, c: [152, 194, 240, 0.36] },
+    { x: 0.86, y: 0.18, r: 0.52, c: [236, 214, 192, 0.34] },
+    { x: 0.48, y: 0.62, r: 0.58, c: [178, 204, 238, 0.26] },
+    { x: 0.84, y: 0.82, r: 0.48, c: [204, 214, 236, 0.24] }
   ];
-  const BLOBS_DARK = [
-    { x: 0.16, y: 0.18, r: 0.48, sx: 0.00023, sy: 0.00019, px: 0.4, py: 1.1, c: [18, 186, 194, 0.36] },
-    { x: 0.84, y: 0.18, r: 0.46, sx: 0.00020, sy: 0.00024, px: 2.2, py: 0.5, c: [230, 132, 52, 0.34] },
-    { x: 0.52, y: 0.54, r: 0.50, sx: 0.00017, sy: 0.00021, px: 3.8, py: 2.6, c: [38, 114, 236, 0.34] },
-    { x: 0.24, y: 0.84, r: 0.42, sx: 0.00022, sy: 0.00017, px: 1.5, py: 4.2, c: [28, 184, 140, 0.22] }
+  const WASH_DARK = [
+    { x: 0.16, y: 0.14, r: 0.56, c: [52, 122, 214, 0.22] },
+    { x: 0.86, y: 0.20, r: 0.50, c: [44, 132, 152, 0.16] },
+    { x: 0.50, y: 0.72, r: 0.58, c: [84, 108, 158, 0.14] },
+    { x: 0.82, y: 0.84, r: 0.48, c: [132, 92, 62, 0.12] }
   ];
 
-  function resizeBg() {
-    if (!bgCanvas) return;
-    bgCanvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
-    bgCanvas.height = Math.max(320, Math.floor(window.innerHeight * 0.5));
-  }
-  resizeBg();
-  window.addEventListener('resize', resizeBg);
-
-  function drawBg(now) {
+  function drawBg() {
     if (!bgCtx || !bgCanvas) return;
     const w = bgCanvas.width, h = bgCanvas.height, dark = getTheme() === 'dark';
-    ptr.x += (ptr.tx - ptr.x) * 0.045;
-    ptr.y += (ptr.ty - ptr.y) * 0.045;
     const base = bgCtx.createLinearGradient(0, 0, w, h);
-    if (dark) { base.addColorStop(0, '#050c15'); base.addColorStop(0.5, '#081626'); base.addColorStop(1, '#06101c'); }
-    else { base.addColorStop(0, '#e3edf7'); base.addColorStop(0.52, '#dce7f3'); base.addColorStop(1, '#efe8df'); }
+    if (dark) { base.addColorStop(0, '#090b10'); base.addColorStop(0.55, '#0e1118'); base.addColorStop(1, '#090a0e'); }
+    else { base.addColorStop(0, '#edf2f9'); base.addColorStop(0.55, '#f4f5f8'); base.addColorStop(1, '#f6f2ec'); }
     bgCtx.fillStyle = base; bgCtx.fillRect(0, 0, w, h);
 
     const scrollRatio = Math.min(window.scrollY / Math.max(document.body.scrollHeight - window.innerHeight, 1), 1);
-    const blobs = dark ? BLOBS_DARK : BLOBS_LIGHT, maxDim = Math.max(w, h);
-    blobs.forEach((b, idx) => {
-      const t = reduceMotion ? 0 : now;
-      const cx = (b.x + Math.sin(t * b.sx + b.px) * 0.10 + (ptr.x - 0.5) * (idx % 2 === 0 ? 0.06 : -0.05)) * w;
-      const cy = (b.y + Math.cos(t * b.sy + b.py) * 0.09 + (ptr.y - 0.5) * 0.05 - scrollRatio * 0.12 * (idx % 2 === 0 ? 1 : -0.6)) * h;
-      const rad = b.r * maxDim;
-      const g = bgCtx.createRadialGradient(cx, cy, rad * 0.03, cx, cy, rad);
+    const washes = dark ? WASH_DARK : WASH_LIGHT, maxDim = Math.max(w, h);
+    washes.forEach((b, idx) => {
+      const shiftY = reduceMotion ? 0 : -scrollRatio * 0.10 * (idx % 2 === 0 ? 1 : -0.6);
+      const cx = b.x * w, cy = (b.y + shiftY) * h, rad = b.r * maxDim;
+      const g = bgCtx.createRadialGradient(cx, cy, rad * 0.04, cx, cy, rad);
       const [r, gr, bl, a] = b.c;
       g.addColorStop(0, `rgba(${r},${gr},${bl},${a})`);
-      g.addColorStop(0.5, `rgba(${r},${gr},${bl},${a * 0.42})`);
+      g.addColorStop(0.55, `rgba(${r},${gr},${bl},${a * 0.38})`);
       g.addColorStop(1, `rgba(${r},${gr},${bl},0)`);
       bgCtx.fillStyle = g; bgCtx.beginPath(); bgCtx.arc(cx, cy, rad, 0, Math.PI * 2); bgCtx.fill();
     });
   }
-  themeListeners.push(() => drawBg(performance.now()));
-  (function loop() { function f(now) { drawBg(now); if (!reduceMotion) requestAnimationFrame(f); } requestAnimationFrame(f); })();
+  function resizeBg() {
+    if (!bgCanvas) return;
+    bgCanvas.width = Math.max(320, Math.floor(window.innerWidth * 0.5));
+    bgCanvas.height = Math.max(320, Math.floor(window.innerHeight * 0.5));
+    drawBg();
+  }
+  let bgTick = false;
+  window.addEventListener('scroll', () => {
+    if (reduceMotion || bgTick) return;
+    bgTick = true;
+    requestAnimationFrame(() => { bgTick = false; drawBg(); });
+  }, { passive: true });
+  window.addEventListener('resize', resizeBg);
+  themeListeners.push(drawBg);
+  resizeBg();
 
   // Pointer specular reflection on interactive glass cards
   document.querySelectorAll('.glass-interactive').forEach((el) => {
@@ -1037,31 +1041,31 @@ assign ALUControl =
     branch: {regwrite:0, alusrc:0, memwrite:0, resultsrc:0, pcsrc:'cond'}
   };
 
-  const FETCH_CAP = 'PC addresses instruction memory while a dedicated adder computes PC+4 in parallel — the sequential-fetch fallback is ready before this instruction is even decoded.';
+  const FETCH_CAP = 'PC addresses instruction memory while a dedicated adder computes PC+4 in parallel, so the sequential-fetch fallback is ready before this instruction is decoded.';
   const DECODE_CAP = {
     rtype:  'The instruction splits three ways: opcode/funct3/funct7 feed the control unit, rs1 and rs2 fields address the register file\'s two read ports.',
     load:   'Same split, plus the 12-bit I-type immediate (bits [31:20]) peels off into the sign extender to become the address offset.',
-    store:  'Same split, plus the S-type immediate — assembled from two separate instruction fields — is sign-extended for the address offset.',
+    store:  'Same split, plus the S-type immediate (assembled from two separate instruction fields) is sign-extended for the address offset.',
     branch: 'Same split; rs1 and rs2 are read for comparison, and the opcode alone already tells the control unit this is a branch.'
   };
   const EXEC_CAP = {
-    add: 'ALUControl = 000 (ADD). The ALU adds rs1 + rs2 directly — no immediate involved.',
+    add: 'ALUControl = 000 (ADD). The ALU adds rs1 + rs2 directly with no immediate involved.',
     sub: 'ALUControl = 001 (SUB), selected because funct7[5] = 1 on this R-type opcode. The ALU computes rs1 − rs2.',
     and: 'ALUControl = 010, selected by funct3 = 111 under ALUOp = 10. The ALU computes rs1 & rs2 bitwise.',
     or:  'ALUControl = 011, selected by funct3 = 110 under ALUOp = 10. The ALU computes rs1 | rs2 bitwise.',
     slt: 'ALUControl = 101, selected by funct3 = 010 under ALUOp = 10. The ALU subtracts rs1 − rs2 internally and reports 1 only if the result is negative.',
     lw:  'ALUSrc = 1 selects the sign-extended immediate as ALU input B. The ALU adds rs1 + imm to form the load address.',
-    sw:  'ALUSrc = 1 again — loads and stores share the exact same address datapath. The ALU adds rs1 + imm.',
-    beq: 'ALUControl = 001 (SUB), even though nothing here is arithmetic — subtracting rs1 − rs2 is the cheapest way to test equality: the result is zero iff they match.'
+    sw:  'ALUSrc = 1 again: loads and stores share the exact same address datapath. The ALU adds rs1 + imm.',
+    beq: 'ALUControl = 001 (SUB), even though this is a branch comparison. Subtracting rs1 − rs2 tests equality cleanly: the result is zero iff they match.'
   };
   const MEM_CAP = {
-    add: 'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
-    sub: 'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
-    and: 'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
-    or:  'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
-    slt: 'No memory access. R-type instructions never touch DMEM — the ALU result skips straight through to writeback.',
+    add: 'No memory access. R-type instructions skip DMEM and send the ALU result straight to writeback.',
+    sub: 'No memory access. R-type instructions skip DMEM and send the ALU result straight to writeback.',
+    and: 'No memory access. R-type instructions skip DMEM and send the ALU result straight to writeback.',
+    or:  'No memory access. R-type instructions skip DMEM and send the ALU result straight to writeback.',
+    slt: 'No memory access. R-type instructions skip DMEM and send the ALU result straight to writeback.',
     lw:  'MemWrite = 0, so DMEM performs a read at the ALU-computed address and drives its output onto the WB mux.',
-    sw:  'MemWrite = 1 gates DMEM\'s write port. rs2\'s value is written at the ALU-computed address — nothing is read back.',
+    sw:  'MemWrite = 1 gates DMEM\'s write port. rs2\'s value is written at the ALU-computed address, and nothing is read back.',
     beq: 'A second adder computes PC + immediate in parallel with the ALU\'s comparison. PCSrc = Branch & Zero decides which PC value survives to the next fetch.'
   };
   const WB_CAP = {
@@ -1071,7 +1075,7 @@ assign ALUControl =
     or:  'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
     slt: 'ResultSrc = 0 selects the ALU result at the WB mux. RegWrite = 1 commits it into rd on this clock edge.',
     lw:  'ResultSrc = 1 selects DMEM\'s output instead of the ALU result. RegWrite = 1 commits it into rd.',
-    sw:  'RegWrite stays 0 — store instructions have no destination register, so nothing reaches the write port.',
+    sw:  'RegWrite stays 0 because store instructions have no destination register, so nothing reaches the write port.',
     beq: 'RegWrite stays 0. The only architectural effect of this instruction was decided in the Memory stage: which value loads into PC next.'
   };
 
@@ -1104,9 +1108,9 @@ assign ALUControl =
     const l = LEDS[kind];
     const map = {regwrite:'led-regwrite', alusrc:'led-alusrc', memwrite:'led-memwrite', resultsrc:'led-resultsrc', pcsrc:'led-pcsrc'};
     const dark = getTheme() === 'dark';
-    const offColor = dark ? '#243548' : '#cbd6e2';
-    const copperColor = dark ? '#f0a458' : '#c0641a';
-    const signalColor = dark ? '#3ad5cc' : '#0b8286';
+    const offColor = dark ? '#2c2c34' : '#cfd4dc';
+    const copperColor = dark ? '#f2a65a' : '#b85d14';
+    const signalColor = dark ? '#3fd0c9' : '#0a7c7e';
     Object.keys(map).forEach(k => {
       const el = document.getElementById(map[k]);
       if (!el) return;
@@ -1197,7 +1201,7 @@ assign ALUControl =
   function renderCaption() {
     const data = INSTR[current];
     const capByStage = [FETCH_CAP, DECODE_CAP[data.type], EXEC_CAP[current], MEM_CAP[current], WB_CAP[current]];
-    dpCaption.innerHTML = `<b>${STAGE_NAMES[stage]}</b> — ${capByStage[stage]}`;
+    dpCaption.innerHTML = `<b>${STAGE_NAMES[stage]}:</b> ${capByStage[stage]}`;
   }
 
   function render(animate) {
@@ -1253,7 +1257,7 @@ assign ALUControl =
   function stopPlay() {
     playing = false;
     clearTimeout(playTimer);
-    playBtn.textContent = 'PLAY \u25B6';
+    playBtn.textContent = 'Play';
   }
 
   function stepForward() {
@@ -1272,7 +1276,7 @@ assign ALUControl =
     if (playing) { stopPlay(); return; }
     if (stage === STAGE_NAMES.length - 1) stage = 0;
     playing = true;
-    playBtn.textContent = 'PAUSE \u23F8';
+    playBtn.textContent = 'Pause';
     render(true);
     const tick = () => {
       if (!playing) return;

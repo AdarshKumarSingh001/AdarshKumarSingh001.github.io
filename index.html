@@ -3,31 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adarsh Kumar Singh — VLSI Design &amp; Verification Portfolio</title>
-  <meta name="description" content="M.Tech ECE portfolio — Verilog, SystemVerilog, and UVM hardware verification projects with a live interactive RTL waveform explorer and RV32I processor.">
+  <title>Adarsh Kumar Singh | VLSI Design &amp; Verification Portfolio</title>
+  <meta name="description" content="M.Tech ECE portfolio at IIIT Allahabad featuring Verilog, SystemVerilog, and UVM verification projects, a live RTL waveform explorer, an AMS UVM AI agent, and an RV32I processor.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230c8588'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath stroke='%230c8588' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230066cc'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath stroke='%230066cc' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 </head>
 <body>
-  <!-- Living optical silicon caustics canvas behind the refractive glass -->
+  <!-- Subtle atmospheric studio refraction behind the Liquid Glass surfaces -->
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
-  <div class="ambient-grain" aria-hidden="true"></div>
 
-  <!-- Floating Liquid Glass Navigation Dock -->
+  <!-- Floating Apple Liquid Glass Navigation Capsule -->
   <nav class="nav-shell" aria-label="Primary navigation">
-    <div class="nav-dock glass glass-pill">
+    <div class="nav-dock liquid-glass glass-capsule">
       <a href="#top" class="nav-logo" aria-label="Adarsh Kumar Singh home">
         <span class="chip-mark" aria-hidden="true">
-          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+          <svg viewBox="0 0 20 20" width="15" height="15" fill="none">
             <rect x="4.5" y="4.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
             <rect x="7.5" y="7.5" width="5" height="5" rx="1" fill="currentColor"/>
             <path d="M8 1.5v3M12 1.5v3M8 15.5v3M12 15.5v3M1.5 8h3M1.5 12h3M15.5 8h3M15.5 12h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="logo-text">AKS<span class="logo-ext">.rtl</span></span>
+        <span class="logo-text">Adarsh</span>
       </a>
 
       <ul class="nav-links" id="nav-links">
@@ -36,11 +35,11 @@
         <li><a href="#skills" data-section="skills">Skills</a></li>
         <li><a href="#explorer" data-section="explorer">Waveforms</a></li>
         <li><a href="#projects" data-section="projects">Projects</a></li>
-        <li><a href="#capstone" data-section="capstone">Capstone</a></li>
+        <li><a href="#capstone" data-section="capstone">Systems</a></li>
       </ul>
 
       <div class="nav-controls">
-        <button type="button" class="theme-toggle glass-btn" id="theme-toggle" aria-label="Switch optical glass theme" title="Switch between Daylight Quartz and Obsidian Wafer">
+        <button type="button" class="theme-toggle glass-btn" id="theme-toggle" aria-label="Switch appearance between Light and Dark" title="Toggle Light / Dark appearance">
           <span class="theme-icon icon-sun" aria-hidden="true">
             <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
               <circle cx="10" cy="10" r="3.4"/>
@@ -52,7 +51,7 @@
               <path d="M16.5 12.1A6.8 6.8 0 0 1 7.9 3.5a6.9 6.9 0 1 0 8.6 8.6Z"/>
             </svg>
           </span>
-          <span class="theme-label" id="theme-label">Quartz</span>
+          <span class="theme-label" id="theme-label">Light</span>
         </button>
 
         <a href="#contact" class="nav-cta">Contact</a>
@@ -65,15 +64,15 @@
       </div>
     </div>
 
-    <!-- Mobile Glass Drawer -->
-    <div class="mobile-drawer glass" id="mobile-drawer" aria-hidden="true">
+    <!-- Mobile Liquid Glass Menu Sheet -->
+    <div class="mobile-drawer liquid-glass" id="mobile-drawer" aria-hidden="true">
       <a href="#about">About</a>
       <a href="#skills">Skills</a>
       <a href="#explorer">Waveform Explorer</a>
       <a href="#projects">Projects</a>
-      <a href="#capstone">Capstone</a>
-      <a href="#architecture">UVM Reference</a>
-      <a href="#contact" class="mobile-drawer-cta">Contact →</a>
+      <a href="#capstone">Flagship Systems</a>
+      <a href="#architecture">UVM Architecture</a>
+      <a href="#contact" class="mobile-drawer-cta">Contact</a>
     </div>
   </nav>
 
@@ -84,76 +83,67 @@
     <header class="hero" id="top">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="hero-profile glass glass-subtle">
+          <div class="hero-profile surface-card">
             <div class="hero-avatar-frame">
-              <img src="assets/portrait-blazer.jpg" alt="Adarsh Kumar Singh in navy blazer" width="96" height="114" loading="eager">
+              <img src="assets/portrait-blazer.jpg" alt="Adarsh Kumar Singh in a navy blazer" width="84" height="100" fetchpriority="high" decoding="async">
             </div>
             <div class="hero-profile-meta">
               <strong class="hero-name">Adarsh Kumar Singh</strong>
-              <span class="hero-org">M.Tech ECE · IIIT Allahabad</span>
-              <span class="hero-avail">Open to VLSI &amp; Verification Roles</span>
+              <span class="hero-org">M.Tech ECE, IIIT Allahabad</span>
+              <span class="hero-avail">Open to VLSI Design &amp; Verification roles</span>
             </div>
           </div>
 
           <h1>
-            Designing and verifying digital hardware,
-            <span class="serif-accent">from gate to testbench to signoff.</span>
+            Designing and verifying digital hardware, from gate to signoff.
           </h1>
 
           <p class="lead">
-            I write RTL, then try to break it with a testbench of my own before anyone else has to —
-            <strong>Verilog</strong> first, <strong>SystemVerilog</strong> for the harder testbenches,
-            and <strong>UVM</strong> once it needs to scale.
+            I write synthesizable RTL and build self-checking testbenches to catch edge cases early:
+            <strong>Verilog</strong> for core hardware, <strong>SystemVerilog</strong> for interfaces and assertions,
+            and <strong>UVM</strong> when a verification environment needs to scale.
           </p>
 
           <div class="hero-actions">
-            <a href="#explorer" class="btn btn-liquid-primary">
-              <span>Explore the waveforms</span>
-              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/>
-              </svg>
-            </a>
-            <a href="#projects" class="btn btn-liquid-glass">
-              <span>Jump to 10 projects</span>
-              <span class="arrow-down" aria-hidden="true">↓</span>
-            </a>
+            <a href="#explorer" class="btn btn-primary">Open Waveform Explorer</a>
+            <a href="#projects" class="btn btn-secondary">Browse 10 projects</a>
           </div>
 
           <div class="hero-metrics">
-            <div class="metric-chip glass glass-subtle">
+            <div class="metric-chip surface-subtle">
               <span class="metric-val">10</span>
-              <span class="metric-lbl">RTL &amp; TB Builds</span>
+              <span class="metric-lbl">RTL &amp; TB builds</span>
             </div>
-            <div class="metric-chip glass glass-subtle">
+            <div class="metric-chip surface-subtle">
               <span class="metric-val">37</span>
-              <span class="metric-lbl">Concepts Verified</span>
+              <span class="metric-lbl">Verified concepts</span>
             </div>
-            <div class="metric-chip glass glass-subtle">
+            <div class="metric-chip surface-subtle">
               <span class="metric-val">2</span>
-              <span class="metric-lbl">Flagships (AMS + RV32I)</span>
+              <span class="metric-lbl">Systems (AMS &amp; RV32I)</span>
             </div>
           </div>
         </div>
 
-        <!-- Sculpted Liquid Glass Live Oscilloscope -->
-        <div class="hero-scope glass glass-elevated glass-interactive" id="hero-scope-card">
+        <!-- Apple Liquid Glass Live Logic Analyzer -->
+        <div class="hero-scope liquid-glass glass-interactive" id="hero-scope-card">
           <div class="scope-topbar">
             <div class="scope-status">
               <span class="rec-indicator" id="scope-rec-dot" aria-hidden="true"></span>
-              <span class="scope-title">LIVE LOGIC ANALYZER</span>
+              <span class="scope-title">Live Logic Analyzer</span>
             </div>
             <div class="scope-controls">
-              <span class="scope-channels">CH1 valid · CH2 ready · CH3 data</span>
-              <button type="button" class="scope-btn" id="scope-pause" aria-label="Pause or resume oscilloscope" title="Pause / Resume sweep">
+              <span class="scope-channels">valid · ready · data</span>
+              <button type="button" class="scope-btn" id="scope-pause" aria-label="Pause or resume oscilloscope" title="Pause or resume sweep">
                 <span id="scope-pause-label">Pause</span>
               </button>
             </div>
           </div>
 
           <div class="scope-viewport">
-            <canvas id="hero-canvas" width="520" height="236" aria-label="Interactive animated digital handshake oscilloscope"></canvas>
+            <canvas id="hero-canvas" width="520" height="224" aria-label="Interactive animated digital handshake oscilloscope"></canvas>
             <div class="scope-probe-bar" id="hero-probe-bar">
-              <span class="probe-hint">Hover waveform to probe cycle &amp; bus handshake</span>
+              <span class="probe-hint">Hover waveform to inspect cycle and handshake</span>
               <span class="probe-readout" id="hero-probe-readout"></span>
             </div>
           </div>
@@ -174,78 +164,78 @@
     <section id="about" class="section">
       <div class="container">
         <div class="about-layout reveal">
-          <div class="about-story glass glass-panel glass-interactive">
-            <div class="eyebrow">About</div>
-            <h2>I think in modules, <span class="serif-inline">not scripts.</span></h2>
+          <div class="about-story surface-card">
+            <p class="kicker">About</p>
+            <h2>How I approach digital hardware</h2>
 
             <p>
               I'm <strong>Adarsh Kumar Singh</strong>, an M.Tech ECE student and Placement Coordinator (ECE)
-              at IIIT Allahabad, focused on VLSI design and functional verification. My background spans
-              signal processing and applied ML, which is what pulled me toward hardware — I wanted to know
-              what's actually switching underneath every model I trained.
+              at IIIT Allahabad, focused on VLSI design and functional verification. My earlier work in
+              signal processing and applied ML is what pulled me toward silicon: I wanted to understand what
+              actually switches underneath every model I trained.
             </p>
             <p>
-              Every project on this page follows the same rule I hold myself to:
-              <strong>simulating correctly is not the same as being correct.</strong>
-              A design isn't done until a self-checking testbench — and, at the UVM level,
-              a coverage model — says so.
+              Every project on this page follows one standard:
+              <strong>simulating without errors is not the same as being verified.</strong>
+              A block is finished only when a self-checking testbench (and, at the UVM level,
+              a functional coverage model) proves it holds across corner cases.
             </p>
             <p>
-              I write RTL that a synthesis tool won't quietly reinterpret, and testbenches
-              that catch the bug before an FPGA or a tape-out does.
+              I aim for clean RTL that synthesis tools interpret predictably, paired with testbenches
+              that expose bugs long before an FPGA build or tape-out.
             </p>
 
             <aside class="honesty-note">
-              <span class="note-tag">Field Note</span>
+              <span class="note-tag">Field note</span>
               <p>
-                Small honesty: the FIFO scoreboard below took three rewrites before I trusted it —
-                the queue-based version in the explorer is the one that survived.
+                The FIFO scoreboard below took three rewrites before I trusted it.
+                The queue-based version in the explorer is the one that held up.
               </p>
             </aside>
 
             <figure class="about-photo-card">
-              <img src="assets/candid-drive.jpg" alt="Adarsh Kumar Singh on a golden-hour drive" loading="lazy">
+              <img src="assets/candid-drive.jpg" alt="Adarsh Kumar Singh on a golden-hour drive" width="1179" height="1544" loading="lazy" decoding="async">
               <figcaption>
-                <span>Off the oscilloscope</span>
-                <small>IIIT Allahabad · Placement Coordinator &amp; weekend drives</small>
+                <span>Off the bench</span>
+                <small>IIIT Allahabad, placement coordination &amp; weekend drives</small>
               </figcaption>
             </figure>
           </div>
 
           <div class="arc-column">
-            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-verilog)">
+            <div class="arc-step surface-card" style="--step-color:var(--phase-verilog)">
               <div class="arc-step-head">
                 <span class="arc-num">01</span>
                 <h3>Verilog</h3>
-                <span class="arc-badge">RTL Foundation</span>
+                <span class="arc-badge">RTL foundation</span>
               </div>
               <p>
-                RTL fundamentals — modules, combinational vs. sequential logic, FSMs,
-                and the simulation-vs-synthesis gap that catches every beginner once.
+                Core digital hardware: parameterized modules, combinational vs. sequential blocks,
+                FSMs, clock-domain crossing, and avoiding the simulation-versus-synthesis traps.
               </p>
             </div>
 
-            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-sv)">
+            <div class="arc-step surface-card" style="--step-color:var(--phase-sv)">
               <div class="arc-step-head">
                 <span class="arc-num">02</span>
                 <h3>SystemVerilog</h3>
-                <span class="arc-badge">Verification Upgrade</span>
+                <span class="arc-badge">Verification layer</span>
               </div>
               <p>
-                The verification upgrade — <code>logic</code>, interfaces, classes,
-                constrained randomization, assertions, and functional coverage.
+                Typed verification structures: <code>logic</code>, interfaces, OOP transactions,
+                constrained randomization, SVA protocol assertions, and functional coverage.
               </p>
             </div>
 
-            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-uvm)">
+            <div class="arc-step surface-card" style="--step-color:var(--phase-uvm)">
               <div class="arc-step-head">
                 <span class="arc-num">03</span>
                 <h3>UVM</h3>
-                <span class="arc-badge">Team-Scale Closure</span>
+                <span class="arc-badge">Scalable closure</span>
               </div>
               <p>
-                Structured, reusable verification — drivers, monitors, scoreboards,
-                sequences, and coverage-driven test closure at team scale.
+                Reusable team-scale testbenches built from drivers, monitors, reference-model
+                scoreboards, sequences, and coverage-driven test closure.
               </p>
             </div>
           </div>
@@ -254,33 +244,33 @@
     </section>
 
     <!-- ============================================================
-         SKILLS (IC Pinout Datasheet in Liquid Glass)
+         SKILLS
          ============================================================ -->
     <section id="skills" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Skills · Pinout</div>
-            <h2>What I actually <span class="serif-inline">reach for</span></h2>
+            <p class="kicker">Skills</p>
+            <h2>Tools and hardware stack</h2>
           </div>
-          <p>Not a keyword wall — this is the toolset every project below draws from.</p>
+          <p>The languages, verification constructs, and tooling used directly in the projects below.</p>
         </div>
 
-        <div class="pinout glass glass-elevated reveal">
+        <div class="pinout surface-card reveal">
           <div class="pinout-row" style="--pin-color:var(--phase-verilog)">
-            <span class="pin-num">P1</span>
+            <span class="pin-num">01</span>
             <span class="pin-label">RTL Design</span>
             <div class="pin-chips">
               <span>Verilog</span>
               <span>Parameterized modules</span>
               <span>FSM design</span>
-              <span>Timing-safe coding style</span>
+              <span>CDC &amp; Gray-code FIFOs</span>
               <span>Synthesis-aware RTL</span>
             </div>
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-sv)">
-            <span class="pin-num">P2</span>
+            <span class="pin-num">02</span>
             <span class="pin-label">SystemVerilog</span>
             <div class="pin-chips">
               <span>logic / struct / interface</span>
@@ -292,7 +282,7 @@
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-uvm)">
-            <span class="pin-num">P3</span>
+            <span class="pin-num">03</span>
             <span class="pin-label">Verification (UVM)</span>
             <div class="pin-chips">
               <span>Driver / monitor / scoreboard</span>
@@ -303,15 +293,15 @@
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-pass)">
-            <span class="pin-num">P4</span>
+            <span class="pin-num">04</span>
             <span class="pin-label">Tooling &amp; Foundations</span>
             <div class="pin-chips">
+              <span>Icarus Verilog &amp; Verilator</span>
+              <span>GTKWave VCD debug</span>
               <span>Python</span>
               <span>SQL</span>
               <span>Signal processing</span>
-              <span>Git</span>
-              <span>Linux</span>
-              <span>Waveform-level debug</span>
+              <span>Git &amp; Linux</span>
             </div>
           </div>
         </div>
@@ -319,28 +309,28 @@
     </section>
 
     <!-- ============================================================
-         SIGNATURE: INTERACTIVE WAVEFORM EXPLORER
+         INTERACTIVE WAVEFORM EXPLORER (Apple Liquid Glass Workbench)
          ============================================================ -->
     <section id="explorer" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Signature Instrument</div>
-            <h2>Waveform <span class="serif-inline">Explorer</span></h2>
+            <p class="kicker">Interactive workbench</p>
+            <h2>Waveform Explorer</h2>
           </div>
           <p>
-            Pick a project and toggle between <strong>RTL Design</strong> and <strong>Verification TB</strong> —
-            both the timing/scoreboard visualization and the code switch live. Download both files to simulate and inspect VCD waveforms locally.
+            Pick any project and toggle between <strong>RTL Design</strong> and <strong>Verification TB</strong>.
+            Both the waveform visualization and source view switch live, and both standalone files can be downloaded to simulate locally.
           </p>
         </div>
 
-        <div class="explorer glass glass-elevated reveal">
+        <div class="explorer liquid-glass reveal">
           <div class="explorer-tabs-wrap">
             <div class="explorer-tabs" id="explorer-tabs" role="tablist" aria-label="Hardware projects"></div>
           </div>
 
           <div class="explorer-body">
-            <!-- Left Glass Lens: Live Interactive Timing & Verification Diagram -->
+            <!-- Left Lens: Live Interactive Timing & Verification Diagram -->
             <div class="explorer-wave">
               <div class="explorer-wave-head">
                 <div>
@@ -352,7 +342,7 @@
                     <button type="button" role="tab" class="view-mode-btn active" data-view="rtl" aria-selected="true">RTL Design</button>
                     <button type="button" role="tab" class="view-mode-btn" data-view="tb" aria-selected="false">Verification TB</button>
                   </div>
-                  <button type="button" class="retrigger-btn" id="exp-retrigger" title="Re-trigger oscilloscope sweep">
+                  <button type="button" class="retrigger-btn" id="exp-retrigger" title="Re-run waveform sweep">
                     <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="M14.5 9a5.5 5.5 0 1 1-1.3-3.5M14.5 3.5v2.8h-2.8"/>
                     </svg>
@@ -368,7 +358,9 @@
                   <span id="wave-mode-label">RTL Hardware Timing Diagram</span>
                   <span class="wave-vcd-hint">Interactive cycle probe</span>
                 </div>
-                <canvas id="wave-canvas" width="600" height="224" aria-label="Interactive timing diagram for selected project"></canvas>
+                <div class="wave-canvas-scroll" id="wave-canvas-scroll">
+                  <canvas id="wave-canvas" width="600" height="224" aria-label="Interactive timing diagram for selected project"></canvas>
+                </div>
                 <div class="wave-cursor-bar" id="wave-cursor-bar">
                   <span class="cursor-prompt">Move pointer across timing diagram to inspect cycle values</span>
                 </div>
@@ -391,16 +383,13 @@
               </div>
             </div>
 
-            <!-- Right Smoked-Crystal Code Pane + Download & Simulate Dock -->
+            <!-- Right Smoked-Glass Code Pane + Download & Simulate Dock -->
             <div class="explorer-code">
               <div class="explorer-code-head">
-                <span class="window-dots" aria-hidden="true">
-                  <i class="w-dot"></i><i class="w-dot"></i><i class="w-dot"></i>
-                </span>
                 <span class="code-filename" id="exp-filename">alu_rtl.v</span>
                 <div class="code-actions">
                   <button type="button" class="copy-code-btn" id="copy-code-btn">Copy</button>
-                  <a id="exp-source-link" href="sim/alu_rtl.v" target="_blank" rel="noopener">Raw →</a>
+                  <a id="exp-source-link" href="sim/alu_rtl.v" target="_blank" rel="noopener">Raw file</a>
                 </div>
               </div>
               <div class="code-scroll">
@@ -408,8 +397,8 @@
               </div>
               <div class="sim-dock">
                 <div class="sim-downloads">
-                  <a id="dl-rtl-btn" class="sim-dl-btn" href="sim/alu_rtl.v" download>↓ Download RTL</a>
-                  <a id="dl-tb-btn" class="sim-dl-btn sim-dl-tb" href="sim/alu_tb.v" download>↓ Download TB</a>
+                  <a id="dl-rtl-btn" class="sim-dl-btn" href="sim/alu_rtl.v" download>Download RTL</a>
+                  <a id="dl-tb-btn" class="sim-dl-btn sim-dl-tb" href="sim/alu_tb.v" download>Download TB</a>
                 </div>
                 <div class="sim-cmd-row">
                   <code id="exp-sim-cmd">iverilog -Wall -o alu.out alu_rtl.v alu_tb.v &amp;&amp; vvp alu.out &amp;&amp; gtkwave alu.vcd</code>
@@ -423,17 +412,17 @@
     </section>
 
     <!-- ============================================================
-         PROJECTS (10 Builds + Interactive Phase Filter + Sparklines)
+         PROJECTS (10 Builds + Segmented Phase Filter + Sparklines)
          ============================================================ -->
     <section id="projects" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Projects</div>
-            <h2>Ten builds, <span class="serif-inline">three phases</span></h2>
+            <p class="kicker">Projects</p>
+            <h2>Ten builds across three phases</h2>
           </div>
 
-          <div class="phase-filter glass glass-pill" id="phase-filter" role="group" aria-label="Filter projects by phase">
+          <div class="phase-filter glass-capsule" id="phase-filter" role="group" aria-label="Filter projects by phase">
             <button type="button" class="filter-btn active" data-filter="all">All <span>10</span></button>
             <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>4</span></button>
             <button type="button" class="filter-btn" data-filter="sv">SystemVerilog <span>3</span></button>
@@ -446,31 +435,29 @@
     </section>
 
     <!-- ============================================================
-         CAPSTONE & FLAGSHIP SYSTEMS (Interactive Dedicated Pages)
+         FLAGSHIP SYSTEMS (Interactive Dedicated Pages)
          ============================================================ -->
     <section id="capstone" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Flagship Systems</div>
-            <h2>Where RTL, UVM &amp; verification <span class="serif-inline">come together</span></h2>
+            <p class="kicker">Flagship systems</p>
+            <h2>Full-scale verification and processor builds</h2>
           </div>
           <p>
-            Two full-scale systems with dedicated interactive workbenches — step through closed-loop
-            AMS coverage closure or trace the single-cycle RV32I datapath below.
+            Two larger hardware systems with dedicated interactive workbenches where you can step through
+            closed-loop AMS coverage closure or trace the single-cycle RV32I datapath.
           </p>
         </div>
 
         <div class="capstone-stack">
           <!-- Flagship 1: Autonomous AMS UVM Verification AI Agent -->
-          <div class="capstone-card capstone-ams glass glass-elevated glass-interactive reveal">
-            <div class="capstone-caustic ams-caustic" aria-hidden="true"></div>
-
+          <div class="capstone-card capstone-ams liquid-glass glass-interactive reveal">
             <div class="capstone-top">
               <span class="capstone-tag ams-tag">SV-RNM · Verilator 5.038 · UVM · Nov 2026</span>
               <a class="capstone-open" href="ams-uvm-agent.html" target="_blank" rel="noopener">
-                <span>Open interactive AMS workbench</span>
-                <span aria-hidden="true">→</span>
+                <span>Open AMS workbench</span>
+                <span aria-hidden="true">↗</span>
               </a>
             </div>
 
@@ -478,10 +465,10 @@
               <div class="capstone-info">
                 <h3>Autonomous AMS UVM Verification AI Agent</h3>
                 <p>
-                  Closed-loop AI verification agent co-simulated with a <code>-Wall</code>-clean Verilator 5.038
+                  Closed-loop verification agent co-simulated with a <code>-Wall</code>-clean Verilator 5.038
                   SystemVerilog Real-Number Model of a 4-bit trimmable LDO via a custom C++ stdin/stdout harness
-                  and VCD tracing — closing 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations and
-                  automatically isolating an injected <code>trim[2]</code> stuck-at-0 fault.
+                  and VCD tracing. Closes 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations and
+                  isolates an injected <code>trim[2]</code> stuck-at-0 fault automatically.
                 </p>
 
                 <div class="capstone-meta">
@@ -512,21 +499,19 @@
                 </div>
 
                 <div class="rv-detail ams-detail" id="ams-mini-detail">
-                  <code>Iter 1 baseline</code> — <span>Random sweep hits 15/27 PVT corners; agent targets 12 uncovered holes next.</span>
+                  <code>Iter 1 baseline:</code> <span>Random sweep hits 15/27 PVT corners; agent targets 12 uncovered holes next.</span>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Flagship 2: RV32I Single-Cycle Processor -->
-          <div class="capstone-card glass glass-elevated glass-interactive reveal">
-            <div class="capstone-caustic" aria-hidden="true"></div>
-
+          <div class="capstone-card liquid-glass glass-interactive reveal">
             <div class="capstone-top">
               <span class="capstone-tag">Verilog · RV32I · Single-Cycle Core · Aug–Oct 2026</span>
               <a class="capstone-open" href="rv32i-processor.html" target="_blank" rel="noopener">
-                <span>Open the full interactive build</span>
-                <span aria-hidden="true">→</span>
+                <span>Open RV32I workbench</span>
+                <span aria-hidden="true">↗</span>
               </a>
             </div>
 
@@ -534,16 +519,16 @@
               <div class="capstone-info">
                 <h3>RV32I Single-Cycle Processor</h3>
                 <p>
-                  Program counter, instruction &amp; data memory, register file, ALU, and a two-level
-                  control unit — decoding R-type, load, store, and branch instructions in one clock
-                  edge. Click any instruction class to trace which datapath stages light up.
+                  Program counter, instruction and data memory, register file, ALU, and a two-level
+                  control unit decoding R-type, load, store, and branch instructions in one clock
+                  cycle. Select an instruction class to trace which datapath blocks activate.
                 </p>
 
                 <div class="capstone-meta">
                   <span>9 modules, 1 clock domain</span>
                   <span>Interactive datapath viewer</span>
                   <span>Self-checking testbench</span>
-                  <span>Opcode → ALUControl table</span>
+                  <span>Opcode to ALUControl table</span>
                 </div>
               </div>
 
@@ -571,7 +556,7 @@
                 </div>
 
                 <div class="rv-detail" id="rv-detail">
-                  <code>add rd, rs1, rs2</code> — <span>RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU</span>
+                  <code>add rd, rs1, rs2:</code> <span>RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU</span>
                 </div>
               </div>
             </div>
@@ -587,13 +572,13 @@
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Reference Topology</div>
-            <h2>How a UVM environment <span class="serif-inline">fits together</span></h2>
+            <p class="kicker">UVM architecture</p>
+            <h2>How a UVM testbench connects</h2>
           </div>
-          <p>Select any block in the glass schematic to inspect its interface, responsibility, and live signal path.</p>
+          <p>Select any block in the schematic to inspect its interface, responsibility, and connected signal paths.</p>
         </div>
 
-        <div class="arch-shell glass glass-elevated reveal">
+        <div class="arch-shell surface-card reveal">
           <div class="arch-diagram-scroll">
             <svg class="arch-svg" id="arch-svg" viewBox="0 0 960 370" role="img" aria-label="Interactive UVM testbench architecture diagram">
               <defs>
@@ -681,7 +666,7 @@
               <p id="arch-node-desc">Top-level test class that configures the environment via uvm_config_db, starts stimulus sequences, and controls test lifetime with objections.</p>
             </div>
             <button type="button" class="arch-jump-btn" id="arch-jump-btn" data-project="uvm-uart">
-              Inspect in Waveform Explorer →
+              Open in Waveform Explorer
             </button>
           </div>
         </div>
@@ -693,48 +678,47 @@
          ============================================================ -->
     <section id="contact" class="section section-contact">
       <div class="container">
-        <div class="contact-panel glass glass-elevated glass-interactive reveal">
+        <div class="contact-panel liquid-glass glass-interactive reveal">
           <div class="contact-portrait-wrap">
-            <img src="assets/sunset-silhouette.jpg" alt="Adarsh Kumar Singh golden hour silhouette portrait" loading="lazy">
+            <img src="assets/sunset-silhouette.jpg" alt="Adarsh Kumar Singh golden hour silhouette portrait" width="1254" height="1254" decoding="async">
           </div>
 
           <div class="contact-copy">
-            <div class="eyebrow">Contact</div>
-            <h2>Let's talk <span class="serif-inline">silicon.</span></h2>
+            <p class="kicker">Contact</p>
+            <h2>Get in touch</h2>
             <p>
-              Open to VLSI design and verification internships, and full-time RTL/UVM roles.
-              RTL and verification testbenches for every project above are downloadable — happy to walk through any of them.
+              Open to VLSI design and verification internships as well as full-time RTL and UVM roles.
+              Both the RTL and verification testbenches for every project above are downloadable, and I am happy to walk through any of them.
             </p>
           </div>
 
           <div class="contact-links">
             <div class="contact-email-row">
-              <a href="mailto:adarshkumar.ak84@gmail.com" class="contact-pill glass glass-subtle">
+              <a href="mailto:adarshkumar.ak84@gmail.com" class="contact-pill surface-subtle">
                 <span class="contact-pill-main">
                   <strong>Email</strong>
                   <span>adarshkumar.ak84@gmail.com</span>
                 </span>
-                <span class="arrow" aria-hidden="true">→</span>
               </a>
-              <button type="button" class="copy-email-btn glass glass-subtle" id="copy-email-btn" aria-label="Copy email address" title="Copy email">
+              <button type="button" class="copy-email-btn surface-subtle" id="copy-email-btn" aria-label="Copy email address" title="Copy email">
                 <span id="copy-email-text">Copy</span>
               </button>
             </div>
 
-            <a href="https://github.com/AdarshKumarSingh001" target="_blank" rel="noopener" class="contact-pill glass glass-subtle">
+            <a href="https://github.com/AdarshKumarSingh001" target="_blank" rel="noopener" class="contact-pill surface-subtle">
               <span class="contact-pill-main">
                 <strong>GitHub</strong>
                 <span>@AdarshKumarSingh001</span>
               </span>
-              <span class="arrow" aria-hidden="true">→</span>
+              <span class="arrow" aria-hidden="true">↗</span>
             </a>
 
-            <a href="https://www.linkedin.com/in/adarsh--kr--singh" target="_blank" rel="noopener" class="contact-pill glass glass-subtle">
+            <a href="https://www.linkedin.com/in/adarsh--kr--singh" target="_blank" rel="noopener" class="contact-pill surface-subtle">
               <span class="contact-pill-main">
                 <strong>LinkedIn</strong>
                 <span>adarsh--kr--singh</span>
               </span>
-              <span class="arrow" aria-hidden="true">→</span>
+              <span class="arrow" aria-hidden="true">↗</span>
             </a>
           </div>
         </div>

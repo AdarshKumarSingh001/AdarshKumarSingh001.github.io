@@ -30,7 +30,7 @@ function getTheme() {
 
 function applyTheme(theme) {
   rootEl.setAttribute('data-theme', theme);
-  if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Obsidian' : 'Quartz';
+  if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Dark' : 'Light';
   try { localStorage.setItem('aks-glass-theme', theme); } catch (_) {}
   themeListeners.forEach((fn) => {
     try { fn(theme); } catch (_) {}
@@ -48,31 +48,23 @@ themeToggle?.addEventListener('click', () => {
 });
 
 /* ============================================================
-   2. LIVING LIQUID CAUSTIC BACKDROP (Behind the Glass)
+   2. CALM APPLE STUDIO ATMOSPHERIC REFRACTION (Behind Glass)
    ============================================================ */
 const liquidCanvas = document.getElementById('liquid-bg');
 const liquidCtx = liquidCanvas ? liquidCanvas.getContext('2d') : null;
-let pointerNorm = { x: 0.5, y: 0.3, tx: 0.5, ty: 0.3 };
 
-window.addEventListener('pointermove', (e) => {
-  pointerNorm.tx = e.clientX / Math.max(window.innerWidth, 1);
-  pointerNorm.ty = e.clientY / Math.max(window.innerHeight, 1);
-}, { passive: true });
-
-const BLOBS_LIGHT = [
-  { x: 0.14, y: 0.16, r: 0.46, sx: 0.00026, sy: 0.00021, px: 0.0,  py: 1.2, c: [24, 174, 186, 0.46] },
-  { x: 0.85, y: 0.18, r: 0.44, sx: 0.00022, sy: 0.00026, px: 2.1,  py: 0.4, c: [236, 138, 64, 0.42] },
-  { x: 0.52, y: 0.48, r: 0.48, sx: 0.00019, sy: 0.00023, px: 4.0,  py: 2.8, c: [48, 118, 232, 0.36] },
-  { x: 0.20, y: 0.80, r: 0.44, sx: 0.00024, sy: 0.00018, px: 1.4,  py: 4.5, c: [32, 186, 148, 0.34] },
-  { x: 0.82, y: 0.82, r: 0.42, sx: 0.00020, sy: 0.00022, px: 3.3,  py: 1.9, c: [242, 178, 108, 0.38] }
+const STUDIO_WASH_LIGHT = [
+  { x: 0.16, y: 0.12, r: 0.56, c: [152, 194, 240, 0.36] },
+  { x: 0.86, y: 0.18, r: 0.52, c: [236, 214, 192, 0.34] },
+  { x: 0.48, y: 0.62, r: 0.58, c: [178, 204, 238, 0.26] },
+  { x: 0.84, y: 0.82, r: 0.48, c: [204, 214, 236, 0.24] }
 ];
 
-const BLOBS_DARK = [
-  { x: 0.16, y: 0.16, r: 0.48, sx: 0.00024, sy: 0.00019, px: 0.0,  py: 1.2, c: [18, 186, 194, 0.40] },
-  { x: 0.84, y: 0.20, r: 0.44, sx: 0.00021, sy: 0.00025, px: 2.1,  py: 0.4, c: [230, 132, 52, 0.30] },
-  { x: 0.52, y: 0.52, r: 0.50, sx: 0.00018, sy: 0.00022, px: 4.0,  py: 2.8, c: [38, 114, 236, 0.38] },
-  { x: 0.22, y: 0.84, r: 0.44, sx: 0.00023, sy: 0.00018, px: 1.4,  py: 4.5, c: [28, 184, 140, 0.26] },
-  { x: 0.82, y: 0.82, r: 0.40, sx: 0.00019, sy: 0.00021, px: 3.3,  py: 1.9, c: [110, 188, 240, 0.20] }
+const STUDIO_WASH_DARK = [
+  { x: 0.16, y: 0.14, r: 0.56, c: [52, 122, 214, 0.22] },
+  { x: 0.86, y: 0.20, r: 0.50, c: [44, 132, 152, 0.16] },
+  { x: 0.50, y: 0.72, r: 0.58, c: [84, 108, 158, 0.14] },
+  { x: 0.82, y: 0.84, r: 0.48, c: [132, 92, 62, 0.12] }
 ];
 
 function resizeLiquidCanvas() {
@@ -80,81 +72,63 @@ function resizeLiquidCanvas() {
   const scale = 0.5;
   liquidCanvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
   liquidCanvas.height = Math.max(320, Math.floor(window.innerHeight * scale));
+  drawLiquidBackdropFrame();
 }
-resizeLiquidCanvas();
-window.addEventListener('resize', resizeLiquidCanvas);
 
-function drawLiquidBackdropFrame(now) {
+function drawLiquidBackdropFrame() {
   if (!liquidCtx || !liquidCanvas) return;
   const w = liquidCanvas.width;
   const h = liquidCanvas.height;
   const isDark = getTheme() === 'dark';
 
-  pointerNorm.x += (pointerNorm.tx - pointerNorm.x) * 0.045;
-  pointerNorm.y += (pointerNorm.ty - pointerNorm.y) * 0.045;
-
   const baseGrad = liquidCtx.createLinearGradient(0, 0, w, h);
   if (isDark) {
-    baseGrad.addColorStop(0, '#050c15');
-    baseGrad.addColorStop(0.5, '#081626');
-    baseGrad.addColorStop(1, '#06101c');
+    baseGrad.addColorStop(0, '#090b10');
+    baseGrad.addColorStop(0.55, '#0e1118');
+    baseGrad.addColorStop(1, '#090a0e');
   } else {
-    baseGrad.addColorStop(0, '#e3edf7');
-    baseGrad.addColorStop(0.52, '#dce7f3');
-    baseGrad.addColorStop(1, '#efe8df');
+    baseGrad.addColorStop(0, '#edf2f9');
+    baseGrad.addColorStop(0.55, '#f4f5f8');
+    baseGrad.addColorStop(1, '#f6f2ec');
   }
   liquidCtx.fillStyle = baseGrad;
   liquidCtx.fillRect(0, 0, w, h);
 
   const scrollRatio = Math.min(window.scrollY / Math.max(document.body.scrollHeight - window.innerHeight, 1), 1);
-  const blobs = isDark ? BLOBS_DARK : BLOBS_LIGHT;
+  const washes = isDark ? STUDIO_WASH_DARK : STUDIO_WASH_LIGHT;
   const maxDim = Math.max(w, h);
 
-  blobs.forEach((b, idx) => {
-    const t = reduceMotion ? 0 : now;
-    const driftX = Math.sin(t * b.sx + b.px) * 0.10;
-    const driftY = Math.cos(t * b.sy + b.py) * 0.09;
-    const parallaxX = (pointerNorm.x - 0.5) * (idx % 2 === 0 ? 0.07 : -0.06);
-    const parallaxY = (pointerNorm.y - 0.5) * 0.05 - scrollRatio * 0.14 * (idx % 2 === 0 ? 1 : -0.7);
-
-    const cx = (b.x + driftX + parallaxX) * w;
-    const cy = (b.y + driftY + parallaxY) * h;
+  washes.forEach((b, idx) => {
+    const shiftY = reduceMotion ? 0 : -scrollRatio * 0.10 * (idx % 2 === 0 ? 1 : -0.6);
+    const cx = b.x * w;
+    const cy = (b.y + shiftY) * h;
     const rad = b.r * maxDim;
 
-    const g = liquidCtx.createRadialGradient(cx, cy, rad * 0.03, cx, cy, rad);
+    const g = liquidCtx.createRadialGradient(cx, cy, rad * 0.04, cx, cy, rad);
     const [r, gr, bl, a] = b.c;
     g.addColorStop(0, `rgba(${r},${gr},${bl},${a})`);
-    g.addColorStop(0.48, `rgba(${r},${gr},${bl},${a * 0.44})`);
+    g.addColorStop(0.55, `rgba(${r},${gr},${bl},${a * 0.38})`);
     g.addColorStop(1, `rgba(${r},${gr},${bl},0)`);
     liquidCtx.fillStyle = g;
     liquidCtx.beginPath();
     liquidCtx.arc(cx, cy, rad, 0, Math.PI * 2);
     liquidCtx.fill();
   });
-
-  // Subtle concentric silicon wafer optical interference arcs
-  liquidCtx.save();
-  liquidCtx.strokeStyle = isDark ? 'rgba(180, 224, 255, 0.045)' : 'rgba(20, 56, 98, 0.045)';
-  liquidCtx.lineWidth = 1;
-  const ringCx = w * 0.86 + (pointerNorm.x - 0.5) * 20;
-  const ringCy = h * 0.14 - scrollRatio * 44;
-  for (let i = 1; i <= 5; i++) {
-    liquidCtx.beginPath();
-    liquidCtx.arc(ringCx, ringCy, maxDim * (0.12 * i), 0, Math.PI * 2);
-    liquidCtx.stroke();
-  }
-  liquidCtx.restore();
 }
 
-onThemeChange(() => drawLiquidBackdropFrame(performance.now()));
+let bgScrollScheduled = false;
+window.addEventListener('scroll', () => {
+  if (reduceMotion || bgScrollScheduled) return;
+  bgScrollScheduled = true;
+  requestAnimationFrame(() => {
+    bgScrollScheduled = false;
+    drawLiquidBackdropFrame();
+  });
+}, { passive: true });
 
-(function loopBackdrop() {
-  function frame(now) {
-    drawLiquidBackdropFrame(now);
-    if (!reduceMotion) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-})();
+window.addEventListener('resize', resizeLiquidCanvas);
+onThemeChange(drawLiquidBackdropFrame);
+resizeLiquidCanvas();
 
 /* ============================================================
    3. POINTER SPECULAR REFLECTION ON GLASS CARDS
@@ -238,7 +212,7 @@ function parseWaveCycles(signals) {
     const values = [];
     let prev = '0';
     let dataIdx = 0;
-    let curBus = '—';
+    let curBus = '-';
     for (let i = 0; i < maxLen; i++) {
       const ch = sig.wave[i] ?? '.';
       if (sig.type === 'clk') {
@@ -270,25 +244,25 @@ function getWavePalette(phase) {
   const dark = getTheme() === 'dark';
   const phaseHex = phase && PHASE_META[phase]
     ? (dark ? PHASE_META[phase].hexDark : PHASE_META[phase].hexLight)
-    : (dark ? '#3ad5cc' : '#0c8588');
+    : (dark ? '#3fd0c9' : '#0a7c7e');
   const glowMap = {
-    verilog: dark ? 'rgba(242, 166, 90, 0.22)' : 'rgba(200, 109, 26, 0.16)',
-    sv:      dark ? 'rgba(58, 213, 204, 0.24)' : 'rgba(12, 133, 136, 0.16)',
-    uvm:     dark ? 'rgba(106, 164, 255, 0.24)' : 'rgba(36, 87, 214, 0.16)'
+    verilog: dark ? 'rgba(242, 166, 90, 0.20)' : 'rgba(184, 93, 20, 0.14)',
+    sv:      dark ? 'rgba(63, 208, 201, 0.20)' : 'rgba(10, 124, 126, 0.14)',
+    uvm:     dark ? 'rgba(92, 168, 255, 0.20)' : 'rgba(0, 102, 204, 0.14)'
   };
   return {
-    grid:      dark ? 'rgba(200, 224, 248, 0.08)' : 'rgba(15, 36, 66, 0.08)',
-    gridVert:  dark ? 'rgba(200, 224, 248, 0.045)' : 'rgba(15, 36, 66, 0.045)',
-    label:     dark ? '#99b0c9' : '#4a5d75',
+    grid:      dark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(15, 23, 42, 0.08)',
+    gridVert:  dark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(15, 23, 42, 0.045)',
+    label:     dark ? '#a4a4ae' : '#4a4a52',
     line:      phaseHex,
-    lineGlow:  (phase && glowMap[phase]) || (dark ? 'rgba(58, 213, 204, 0.24)' : 'rgba(12, 133, 136, 0.16)'),
-    busStroke: dark ? '#6aa4ff' : '#2457d6',
-    busFill:   dark ? 'rgba(106, 164, 255, 0.16)' : 'rgba(36, 87, 214, 0.11)',
-    busText:   dark ? '#eef5fc' : '#0f1b2e',
-    clk:       dark ? 'rgba(154, 178, 204, 0.55)' : 'rgba(74, 96, 122, 0.52)',
-    unknown:   dark ? '#5f748d' : '#8b9cb0',
-    cursorCol: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(12, 133, 136, 0.08)',
-    cursorLn:  dark ? 'rgba(58, 213, 204, 0.85)' : 'rgba(12, 133, 136, 0.75)'
+    lineGlow:  (phase && glowMap[phase]) || (dark ? 'rgba(63, 208, 201, 0.20)' : 'rgba(10, 124, 126, 0.14)'),
+    busStroke: dark ? '#5ca8ff' : '#0066cc',
+    busFill:   dark ? 'rgba(92, 168, 255, 0.16)' : 'rgba(0, 102, 204, 0.10)',
+    busText:   dark ? '#f5f5f7' : '#1d1d1f',
+    clk:       dark ? 'rgba(170, 174, 184, 0.52)' : 'rgba(92, 92, 99, 0.50)',
+    unknown:   dark ? '#6e6e78' : '#8e8e98',
+    cursorCol: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(0, 102, 204, 0.07)',
+    cursorLn:  dark ? 'rgba(92, 168, 255, 0.85)' : 'rgba(0, 102, 204, 0.72)'
   };
 }
 
@@ -343,7 +317,7 @@ function renderWave(canvas, signals, opts = {}) {
     ctx.stroke();
   }
 
-  ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
+  ctx.font = '500 11px "SF Mono", "IBM Plex Mono", ui-monospace, monospace';
 
   signals.forEach((sig, row) => {
     const yTop = row * rowH;
@@ -688,7 +662,7 @@ function updateExplorerCursorReadout() {
   }
   const parsed = parseWaveCycles(sigs);
   const pills = parsed.map((sig) => {
-    const v = sig.values[explorerHoverIdx] ?? '—';
+    const v = sig.values[explorerHoverIdx] ?? '-';
     return `<span class="cursor-pill"><strong>${sig.name}</strong>${v}</span>`;
   });
   elCursorBar.innerHTML = `<span class="cursor-pill"><strong>cycle</strong>#${explorerHoverIdx}</span>` + pills.join('');
@@ -699,13 +673,19 @@ function redrawExplorerWave() {
   const dark = getTheme() === 'dark';
   const sigs = getActiveSignals();
   const isTb = activeViewMode === 'tb';
+  const labelW = 94;
+  const maxCycles = Math.max(6, ...sigs.map((s) => s.wave.length));
+  const minW = labelW + maxCycles * 56 + 16;
+  const scrollWrap = waveCanvas.parentElement;
+  const hostW = scrollWrap ? scrollWrap.clientWidth : 0;
+  waveCanvas.style.width = hostW && hostW < minW ? `${minW}px` : '100%';
   const layout = renderWave(waveCanvas, sigs, {
-    labelW: 94,
+    labelW,
     phase: activeProject.phase,
-    lineColor: isTb ? (dark ? '#4ade9c' : '#0f8b63') : undefined,
-    lineGlow: isTb ? (dark ? 'rgba(74, 222, 156, 0.22)' : 'rgba(15, 139, 99, 0.16)') : undefined,
-    busColor: isTb ? (dark ? '#3ad5cc' : '#0c8588') : undefined,
-    busFill: isTb ? (dark ? 'rgba(58, 213, 204, 0.16)' : 'rgba(12, 133, 136, 0.11)') : undefined,
+    lineColor: isTb ? (dark ? '#34d37c' : '#157a4c') : undefined,
+    lineGlow: isTb ? (dark ? 'rgba(52, 211, 124, 0.20)' : 'rgba(21, 122, 76, 0.14)') : undefined,
+    busColor: isTb ? (dark ? '#3fd0c9' : '#0a7c7e') : undefined,
+    busFill: isTb ? (dark ? 'rgba(63, 208, 201, 0.15)' : 'rgba(10, 124, 126, 0.10)') : undefined,
     progress: sweepProgress,
     hoverIdx: explorerHoverIdx
   });
@@ -785,13 +765,13 @@ function renderExplorer(project, animate = true, viewMode = null) {
     const rtlName = project.rtlFile.split('/').pop();
     elDlRtl.href = project.rtlFile;
     elDlRtl.setAttribute('download', rtlName);
-    elDlRtl.textContent = `↓ RTL (${rtlName})`;
+    elDlRtl.textContent = `Download RTL (${rtlName})`;
   }
   if (elDlTb && project.tbFile) {
     const tbName = project.tbFile.split('/').pop();
     elDlTb.href = project.tbFile;
     elDlTb.setAttribute('download', tbName);
-    elDlTb.textContent = `↓ Verify TB (${tbName})`;
+    elDlTb.textContent = `Download TB (${tbName})`;
   }
   if (elSimCmd && project.simCmd) {
     elSimCmd.textContent = project.simCmd;
@@ -959,7 +939,7 @@ function renderProjects(filterPhase = 'all') {
   gridEl.innerHTML = list.map((p) => {
     const meta = PHASE_META[p.phase];
     const featured = p.id === FEATURED_ID && filterPhase === 'all';
-    return `<article class="project-card glass glass-interactive${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color}" tabindex="0" role="button">
+    return `<article class="project-card surface-card${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color}" tabindex="0" role="button">
       <div class="project-card-top">
         <span class="phase-tag">${meta.label}</span>
         <span class="tier-tag">${featured ? 'Flagship · ' : ''}${p.tier}</span>
@@ -975,7 +955,7 @@ function renderProjects(filterPhase = 'all') {
           <span>99.0%</span>
         </div>
       ` : ''}
-      <span class="view-link">Inspect RTL &amp; TB waveforms →</span>
+      <span class="view-link">Inspect RTL &amp; TB waveforms</span>
     </article>`;
   }).join('');
 
@@ -1036,7 +1016,7 @@ const RV_MODES = {
     stages: ['pc', 'imem', 'reg', 'alu'],
     wires: ['w1', 'w2', 'w3'],
     inst: 'beq rs1, rs2, label',
-    ctrl: 'Branch=1 · ZeroFlag→PCSrc · PC ← PC + imm'
+    ctrl: 'Branch=1 · ZeroFlag->PCSrc · PC <- PC + imm'
   }
 };
 
@@ -1053,7 +1033,7 @@ rvButtons.forEach((btn) => {
     rvStages.forEach((s) => s.classList.toggle('active', mode.stages.includes(s.dataset.stage)));
     rvWires.forEach((w) => w.classList.toggle('active', mode.wires.includes(w.dataset.wire)));
     if (rvDetail) {
-      rvDetail.innerHTML = `<code>${mode.inst}</code> — <span>${mode.ctrl}</span>`;
+      rvDetail.innerHTML = `<code>${mode.inst}:</code> <span>${mode.ctrl}</span>`;
     }
   });
 });
@@ -1086,7 +1066,7 @@ const AMS_MINI_MODES = {
   },
   triage: {
     title: 'Automated Fault Triage (4 Assertions)',
-    val: '6 failing txns → trim[2] SA0',
+    val: '6 failing txns -> trim[2] SA0',
     width: '100%',
     fault: true,
     tag: 'Root cause isolated',
@@ -1112,7 +1092,7 @@ amsPrevBtns.forEach((btn) => {
       amsMiniFill.classList.toggle('fault', m.fault);
     }
     if (amsMiniDetail) {
-      amsMiniDetail.innerHTML = `<code>${m.tag}</code> — <span>${m.desc}</span>`;
+      amsMiniDetail.innerHTML = `<code>${m.tag}:</code> <span>${m.desc}</span>`;
     }
   });
 });
@@ -1138,7 +1118,7 @@ const ARCH_INFO = {
   },
   uvm_sequence: {
     tag: 'uvm_sequence',
-    desc: 'Generates constrained-random transaction items (uvm_sequence_item) with weighted distributions — driving corner cases without hand-written directed tests.',
+    desc: 'Generates constrained-random transaction items (uvm_sequence_item) with weighted distributions to hit corner cases without hand-written directed tests.',
     project: 'uvm-uart'
   },
   sequencer: {
@@ -1158,12 +1138,12 @@ const ARCH_INFO = {
   },
   scoreboard: {
     tag: 'uvm_scoreboard',
-    desc: 'Runs an independent queue-based reference model subscribed to monitor analysis ports — flagging every mismatch automatically.',
+    desc: 'Runs an independent queue-based reference model subscribed to monitor analysis ports, flagging any mismatch automatically.',
     project: 'uvm-alu'
   },
   dut: {
     tag: 'DUT · RTL',
-    desc: 'The synthesizable Verilog/SystemVerilog hardware block under verification — connected exclusively through a virtual interface with zero TB hacks inside RTL.',
+    desc: 'The synthesizable Verilog/SystemVerilog hardware block under verification, connected exclusively through a virtual interface with zero testbench hacks inside RTL.',
     project: 'uart'
   }
 };
