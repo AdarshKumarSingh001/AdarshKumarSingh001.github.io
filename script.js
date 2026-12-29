@@ -951,6 +951,65 @@ rvButtons.forEach((btn) => {
   });
 });
 
+/* ---- AMS UVM AI Agent Mini Preview on Homepage ---- */
+const AMS_MINI_MODES = {
+  iter1: {
+    title: '27-Bin PVT Cross-Coverage',
+    val: '15 / 27 (55.6%)',
+    width: '55.6%',
+    fault: false,
+    tag: 'Iter 1 baseline',
+    desc: 'Random sweep hits 15/27 PVT corners; agent targets 12 uncovered holes next.'
+  },
+  iter2: {
+    title: '27-Bin PVT Cross-Coverage',
+    val: '22 / 27 (81.5%)',
+    width: '81.5%',
+    fault: false,
+    tag: 'Iter 2 directed',
+    desc: 'Agent drives C++ Verilator harness across FF/SS voltage-temp corners (+7 bins).'
+  },
+  iter3: {
+    title: '27-Bin PVT Cross-Coverage',
+    val: '27 / 27 (100%)',
+    width: '100%',
+    fault: false,
+    tag: 'Iter 3 closed',
+    desc: '100% PVT closure achieved in 3 iterations across all 4 mixed-signal assertions.'
+  },
+  triage: {
+    title: 'Automated Fault Triage (4 Assertions)',
+    val: '6 failing txns → trim[2] SA0',
+    width: '100%',
+    fault: true,
+    tag: 'Root cause isolated',
+    desc: 'Correlated 6 Vout_tol/pgood failures with trim[2]==1 (-80 mV) to pinpoint trim[2] stuck-at-0.'
+  }
+};
+
+const amsPrevBtns = document.querySelectorAll('.ams-prev-btn');
+const amsMiniTitle = document.getElementById('ams-mini-title');
+const amsMiniVal = document.getElementById('ams-mini-val');
+const amsMiniFill = document.getElementById('ams-mini-fill');
+const amsMiniDetail = document.getElementById('ams-mini-detail');
+
+amsPrevBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const m = AMS_MINI_MODES[btn.dataset.ams];
+    if (!m) return;
+    amsPrevBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    if (amsMiniTitle) amsMiniTitle.textContent = m.title;
+    if (amsMiniVal) amsMiniVal.textContent = m.val;
+    if (amsMiniFill) {
+      amsMiniFill.style.width = m.width;
+      amsMiniFill.classList.toggle('fault', m.fault);
+    }
+    if (amsMiniDetail) {
+      amsMiniDetail.innerHTML = `<code>${m.tag}</code> — <span>${m.desc}</span>`;
+    }
+  });
+});
+
 /* ============================================================
    11. INTERACTIVE UVM ARCHITECTURE INSPECTOR
    ============================================================ */

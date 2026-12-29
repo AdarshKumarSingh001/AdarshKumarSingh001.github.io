@@ -140,6 +140,47 @@ end`,
     ]
   },
   {
+    id: "async-fifo",
+    file: "async_fifo.v",
+    phase: "verilog",
+    phaseLabel: "Verilog",
+    tier: "Hard",
+    title: "Asynchronous FIFO (CDC)",
+    blurb: "Dual-clock parameterized async FIFO with Gray-coded pointers, 2-FF CDC synchronizers, and overflow/underflow flags.",
+    built: "A parameterized asynchronous FIFO in Verilog bridging independent write and read clock domains using Gray-coded pointers, two-flop synchronizers, full/empty/overflow/underflow logic, and a reference-model Verilog testbench.",
+    decision: "Converted pointers to Gray code before crossing clock domains through two-flop synchronizers so only a single bit ever toggles per edge — eliminating multi-bit CDC skew on full and empty detection.",
+    concepts: ["Gray-coded pointers", "2-FF CDC synchronizers", "Full / empty / overflow flags", "Reference memory TB"],
+    code: `// Gray-code next pointer + Cummings full/empty detection
+wire [ADDR_W:0] wbin_next  = wbin + (winc & ~wfull);
+wire [ADDR_W:0] wgray_next = (wbin_next >> 1) ^ wbin_next;
+wire wfull_val = (wgray_next ==
+    {~wq2_rptr[ADDR_W:ADDR_W-1], wq2_rptr[ADDR_W-2:0]});
+
+// Write clock domain
+always @(posedge wclk or negedge wrst_n) begin
+    if (!wrst_n) begin
+        wbin <= 0; wgray <= 0; wfull <= 0; overflow <= 0;
+    end else begin
+        if (winc && !wfull) mem[wbin[ADDR_W-1:0]] <= wdata;
+        overflow <= (winc && wfull);
+        wbin <= wbin_next; wgray <= wgray_next; wfull <= wfull_val;
+    end
+end
+
+// Two-flop synchronizer: rgray -> wclk domain
+always @(posedge wclk or negedge wrst_n) begin
+    if (!wrst_n) {wq2_rptr, wq1_rptr} <= 0;
+    else         {wq2_rptr, wq1_rptr} <= {wq1_rptr, rgray};
+end`,
+    signals: [
+      { name: "wclk",      type: "clk", wave: "pppppppppppp" },
+      { name: "wptr_gray", type: "bus", wave: "2.3.4.5.6...", data: ["000","001","011","010","110"] },
+      { name: "rq2_wptr",  type: "bus", wave: "x..2.3.4.5.6", data: ["000","001","011","010","110"] },
+      { name: "wfull",     type: "bit", wave: "0.......110." },
+      { name: "rempty",    type: "bit", wave: "1110........" }
+    ]
+  },
+  {
     id: "fifo-sv",
     file: "fifo_sv.sv",
     phase: "sv",

@@ -109,14 +109,14 @@
               </svg>
             </a>
             <a href="#projects" class="btn btn-liquid-glass">
-              <span>Jump to 9 projects</span>
+              <span>Jump to 10 projects</span>
               <span class="arrow-down" aria-hidden="true">↓</span>
             </a>
           </div>
 
           <div class="hero-metrics">
             <div class="metric-chip glass glass-subtle">
-              <span class="metric-val">09</span>
+              <span class="metric-val">10</span>
               <span class="metric-lbl">RTL &amp; TB Builds</span>
             </div>
             <div class="metric-chip glass glass-subtle">
@@ -124,8 +124,8 @@
               <span class="metric-lbl">Concepts Verified</span>
             </div>
             <div class="metric-chip glass glass-subtle">
-              <span class="metric-val">RV32I</span>
-              <span class="metric-lbl">Single-Cycle Core</span>
+              <span class="metric-val">2</span>
+              <span class="metric-lbl">Flagships (AMS + RV32I)</span>
             </div>
           </div>
         </div>
@@ -386,19 +386,19 @@
     </section>
 
     <!-- ============================================================
-         PROJECTS (9 Builds + Interactive Phase Filter + Sparklines)
+         PROJECTS (10 Builds + Interactive Phase Filter + Sparklines)
          ============================================================ -->
     <section id="projects" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <div class="eyebrow">Projects</div>
-            <h2>Nine builds, <span class="serif-inline">three phases</span></h2>
+            <h2>Ten builds, <span class="serif-inline">three phases</span></h2>
           </div>
 
           <div class="phase-filter glass glass-pill" id="phase-filter" role="group" aria-label="Filter projects by phase">
-            <button type="button" class="filter-btn active" data-filter="all">All <span>9</span></button>
-            <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>3</span></button>
+            <button type="button" class="filter-btn active" data-filter="all">All <span>10</span></button>
+            <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>4</span></button>
             <button type="button" class="filter-btn" data-filter="sv">SystemVerilog <span>3</span></button>
             <button type="button" class="filter-btn" data-filter="uvm">UVM <span>3</span></button>
           </div>
@@ -409,74 +409,133 @@
     </section>
 
     <!-- ============================================================
-         CAPSTONE: RV32I SINGLE-CYCLE PROCESSOR (Interactive Preview)
+         CAPSTONE & FLAGSHIP SYSTEMS (Interactive Dedicated Pages)
          ============================================================ -->
     <section id="capstone" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
-            <div class="eyebrow">Capstone Silicon</div>
-            <h2>Where the nine projects <span class="serif-inline">come together</span></h2>
+            <div class="eyebrow">Flagship Systems</div>
+            <h2>Where RTL, UVM &amp; verification <span class="serif-inline">come together</span></h2>
           </div>
           <p>
-            Every concept above rebuilt into one working core — step through an instruction type
-            below or open the full interactive datapath page.
+            Two full-scale systems with dedicated interactive workbenches — step through closed-loop
+            AMS coverage closure or trace the single-cycle RV32I datapath below.
           </p>
         </div>
 
-        <div class="capstone-card glass glass-elevated glass-interactive reveal">
-          <div class="capstone-caustic" aria-hidden="true"></div>
+        <div class="capstone-stack">
+          <!-- Flagship 1: Autonomous AMS UVM Verification AI Agent -->
+          <div class="capstone-card capstone-ams glass glass-elevated glass-interactive reveal">
+            <div class="capstone-caustic ams-caustic" aria-hidden="true"></div>
 
-          <div class="capstone-top">
-            <span class="capstone-tag">Verilog · RV32I · Single-Cycle Core</span>
-            <a class="capstone-open" href="rv32i-processor.html" target="_blank" rel="noopener">
-              <span>Open the full interactive build</span>
-              <span aria-hidden="true">→</span>
-            </a>
-          </div>
-
-          <div class="capstone-grid">
-            <div class="capstone-info">
-              <h3>RV32I Single-Cycle Processor</h3>
-              <p>
-                Program counter, instruction &amp; data memory, register file, ALU, and a two-level
-                control unit — decoding R-type, load, store, and branch instructions in one clock
-                edge. Click any instruction class to trace which datapath stages light up.
-              </p>
-
-              <div class="capstone-meta">
-                <span>9 modules, 1 clock domain</span>
-                <span>Interactive datapath viewer</span>
-                <span>Self-checking testbench</span>
-                <span>Opcode → ALUControl table</span>
-              </div>
+            <div class="capstone-top">
+              <span class="capstone-tag ams-tag">SV-RNM · Verilator 5.038 · UVM · Nov 2026</span>
+              <a class="capstone-open" href="ams-uvm-agent.html" target="_blank" rel="noopener">
+                <span>Open interactive AMS workbench</span>
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
 
-            <!-- Live Mini Datapath Stepper -->
-            <div class="rv-preview">
-              <div class="rv-inst-bar" role="group" aria-label="RV32I instruction class">
-                <button type="button" class="rv-inst-btn active" data-inst="rtype">R-Type</button>
-                <button type="button" class="rv-inst-btn" data-inst="load">Load (lw)</button>
-                <button type="button" class="rv-inst-btn" data-inst="store">Store (sw)</button>
-                <button type="button" class="rv-inst-btn" data-inst="branch">Branch (beq)</button>
+            <div class="capstone-grid">
+              <div class="capstone-info">
+                <h3>Autonomous AMS UVM Verification AI Agent</h3>
+                <p>
+                  Closed-loop AI verification agent co-simulated with a <code>-Wall</code>-clean Verilator 5.038
+                  SystemVerilog Real-Number Model of a 4-bit trimmable LDO via a custom C++ stdin/stdout harness
+                  and VCD tracing — closing 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations and
+                  automatically isolating an injected <code>trim[2]</code> stuck-at-0 fault.
+                </p>
+
+                <div class="capstone-meta">
+                  <span>4-bit Trimmable LDO (SV-RNM)</span>
+                  <span>27-bin PVT Cross-Coverage</span>
+                  <span>C++ stdin/stdout + VCD</span>
+                  <span>4 Mixed-Signal Assertions</span>
+                </div>
               </div>
 
-              <div class="rv-stages" id="rv-stages">
-                <div class="rv-stage active" data-stage="pc"><span>PC</span></div>
-                <div class="rv-wire active" data-wire="w1"></div>
-                <div class="rv-stage active" data-stage="imem"><span>IMEM</span></div>
-                <div class="rv-wire active" data-wire="w2"></div>
-                <div class="rv-stage active" data-stage="reg"><span>RegFile</span></div>
-                <div class="rv-wire active" data-wire="w3"></div>
-                <div class="rv-stage active" data-stage="alu"><span>ALU</span></div>
-                <div class="rv-wire" data-wire="w4"></div>
-                <div class="rv-stage" data-stage="dmem"><span>DMEM</span></div>
-                <div class="rv-wire active" data-wire="w5"></div>
-                <div class="rv-stage active" data-stage="wb"><span>WB</span></div>
+              <!-- Live Mini Closed-Loop PVT & Triage Preview -->
+              <div class="rv-preview ams-preview">
+                <div class="rv-inst-bar" role="group" aria-label="AMS closed-loop iteration preview">
+                  <button type="button" class="ams-prev-btn active" data-ams="iter1">Iter 1 · 55.6%</button>
+                  <button type="button" class="ams-prev-btn" data-ams="iter2">Iter 2 · 81.5%</button>
+                  <button type="button" class="ams-prev-btn" data-ams="iter3">Iter 3 · 100%</button>
+                  <button type="button" class="ams-prev-btn" data-ams="triage">Fault Triage</button>
+                </div>
+
+                <div class="ams-mini-meter">
+                  <div class="ams-mini-head">
+                    <span id="ams-mini-title">27-Bin PVT Cross-Coverage</span>
+                    <strong id="ams-mini-val">15 / 27 (55.6%)</strong>
+                  </div>
+                  <div class="ams-mini-track">
+                    <div class="ams-mini-fill" id="ams-mini-fill" style="width: 55.6%"></div>
+                  </div>
+                </div>
+
+                <div class="rv-detail ams-detail" id="ams-mini-detail">
+                  <code>Iter 1 baseline</code> — <span>Random sweep hits 15/27 PVT corners; agent targets 12 uncovered holes next.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Flagship 2: RV32I Single-Cycle Processor -->
+          <div class="capstone-card glass glass-elevated glass-interactive reveal">
+            <div class="capstone-caustic" aria-hidden="true"></div>
+
+            <div class="capstone-top">
+              <span class="capstone-tag">Verilog · RV32I · Single-Cycle Core · Aug–Oct 2026</span>
+              <a class="capstone-open" href="rv32i-processor.html" target="_blank" rel="noopener">
+                <span>Open the full interactive build</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="capstone-grid">
+              <div class="capstone-info">
+                <h3>RV32I Single-Cycle Processor</h3>
+                <p>
+                  Program counter, instruction &amp; data memory, register file, ALU, and a two-level
+                  control unit — decoding R-type, load, store, and branch instructions in one clock
+                  edge. Click any instruction class to trace which datapath stages light up.
+                </p>
+
+                <div class="capstone-meta">
+                  <span>9 modules, 1 clock domain</span>
+                  <span>Interactive datapath viewer</span>
+                  <span>Self-checking testbench</span>
+                  <span>Opcode → ALUControl table</span>
+                </div>
               </div>
 
-              <div class="rv-detail" id="rv-detail">
-                <code>add rd, rs1, rs2</code> — <span>RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU</span>
+              <!-- Live Mini Datapath Stepper -->
+              <div class="rv-preview">
+                <div class="rv-inst-bar" role="group" aria-label="RV32I instruction class">
+                  <button type="button" class="rv-inst-btn active" data-inst="rtype">R-Type</button>
+                  <button type="button" class="rv-inst-btn" data-inst="load">Load (lw)</button>
+                  <button type="button" class="rv-inst-btn" data-inst="store">Store (sw)</button>
+                  <button type="button" class="rv-inst-btn" data-inst="branch">Branch (beq)</button>
+                </div>
+
+                <div class="rv-stages" id="rv-stages">
+                  <div class="rv-stage active" data-stage="pc"><span>PC</span></div>
+                  <div class="rv-wire active" data-wire="w1"></div>
+                  <div class="rv-stage active" data-stage="imem"><span>IMEM</span></div>
+                  <div class="rv-wire active" data-wire="w2"></div>
+                  <div class="rv-stage active" data-stage="reg"><span>RegFile</span></div>
+                  <div class="rv-wire active" data-wire="w3"></div>
+                  <div class="rv-stage active" data-stage="alu"><span>ALU</span></div>
+                  <div class="rv-wire" data-wire="w4"></div>
+                  <div class="rv-stage" data-stage="dmem"><span>DMEM</span></div>
+                  <div class="rv-wire active" data-wire="w5"></div>
+                  <div class="rv-stage active" data-stage="wb"><span>WB</span></div>
+                </div>
+
+                <div class="rv-detail" id="rv-detail">
+                  <code>add rd, rs1, rs2</code> — <span>RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU</span>
+                </div>
               </div>
             </div>
           </div>
