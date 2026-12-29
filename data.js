@@ -5,12 +5,13 @@
      'x'      -> unknown/don't-care
      '.'      -> hold previous value
      '2'-'9'  -> bus takes next value from `data[]` (bus lane)
+     'p'      -> clock cycle (rising then falling edge)
    ============================================================ */
 
 const PROJECTS = [
   {
     id: "alu",
-    file: "verilog/alu.v",
+    file: "alu.v",
     phase: "verilog",
     phaseLabel: "Verilog",
     tier: "Beginner",
@@ -54,7 +55,7 @@ endmodule`,
   },
   {
     id: "traffic",
-    file: "verilog/traffic_light_fsm.v",
+    file: "traffic_light_fsm.v",
     phase: "verilog",
     phaseLabel: "Verilog",
     tier: "Medium",
@@ -95,7 +96,7 @@ end`,
   },
   {
     id: "uart",
-    file: "verilog/uart_tx.v",
+    file: "uart_tx.v",
     phase: "verilog",
     phaseLabel: "Verilog",
     tier: "Hard",
@@ -140,7 +141,7 @@ end`,
   },
   {
     id: "fifo-sv",
-    file: "verilog/fifo_sv.sv",
+    file: "fifo_sv.sv",
     phase: "sv",
     phaseLabel: "SystemVerilog",
     tier: "Beginner",
@@ -194,7 +195,7 @@ endmodule`,
   },
   {
     id: "sva-checker",
-    file: "verilog/protocol_checker_sva.sv",
+    file: "protocol_checker_sva.sv",
     phase: "sv",
     phaseLabel: "SystemVerilog",
     tier: "Medium",
@@ -233,7 +234,7 @@ bind dut_top handshake_checker u_chk (
   },
   {
     id: "sv-uart-cov",
-    file: "verilog/uart_cov_tb.sv",
+    file: "uart_cov_tb.sv",
     phase: "sv",
     phaseLabel: "SystemVerilog",
     tier: "Hard",
@@ -284,7 +285,7 @@ endclass`,
   },
   {
     id: "uvm-alu",
-    file: "verilog/uvm_alu_scoreboard.sv",
+    file: "uvm_alu_scoreboard.sv",
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Beginner",
@@ -317,7 +318,7 @@ endfunction`,
   },
   {
     id: "uvm-fifo",
-    file: "verilog/uvm_fifo_env.sv",
+    file: "uvm_fifo_env.sv",
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Medium",
@@ -346,14 +347,14 @@ endfunction`,
     endfunction
 endclass`,
     signals: [
-      { name: "push",   type: "bit", wave: "01.1.0.0.0" },
-      { name: "pop",    type: "bit", wave: "0..0.1.1.1" },
+      { name: "push",      type: "bit", wave: "01.1.0.0.0" },
+      { name: "pop",       type: "bit", wave: "0..0.1.1.1" },
       { name: "ref_q len", type: "bus", wave: "2.3.4.3.2.", data: ["0","1","2","1","0"] }
     ]
   },
   {
     id: "uvm-uart",
-    file: "verilog/uvm_uart_tb.sv",
+    file: "uvm_uart_tb.sv",
     phase: "uvm",
     phaseLabel: "UVM",
     tier: "Hard",
@@ -391,7 +392,7 @@ endfunction`,
 ];
 
 const PHASE_META = {
-  verilog: { label: "Verilog",        color: "var(--amber)" },
-  sv:      { label: "SystemVerilog",  color: "var(--cyan)"  },
-  uvm:     { label: "UVM",            color: "var(--violet)" }
+  verilog: { label: "Verilog",       color: "var(--phase-verilog)", hexLight: "#c86d1a", hexDark: "#f2a65a" },
+  sv:      { label: "SystemVerilog", color: "var(--phase-sv)",      hexLight: "#0c8588", hexDark: "#3ad5cc" },
+  uvm:     { label: "UVM",           color: "var(--phase-uvm)",     hexLight: "#2457d6", hexDark: "#6aa4ff" }
 };

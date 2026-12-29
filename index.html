@@ -1,355 +1,655 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Adarsh Kumar Singh — VLSI Design &amp; Verification Portfolio</title>
-<meta name="description" content="M.Tech ECE portfolio — Verilog, SystemVerilog and UVM projects with an interactive RTL waveform explorer.">
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-
-<!-- Favicon: simple inline SVG "chip" glyph -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='6' width='12' height='12' rx='1' fill='%234fd6d2'/%3E%3Cpath stroke='%234fd6d2' stroke-width='1.5' d='M9 2v4M12 2v4M15 2v4M9 18v4M12 18v4M15 18v4M2 9h4M2 12h4M2 15h4M18 9h4M18 12h4M18 15h4'/%3E%3C/svg%3E">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Adarsh Kumar Singh — VLSI Design &amp; Verification Portfolio</title>
+  <meta name="description" content="M.Tech ECE portfolio — Verilog, SystemVerilog, and UVM hardware verification projects with a live interactive RTL waveform explorer and RV32I processor.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230c8588'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.9'/%3E%3Cpath stroke='%230c8588' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 </head>
 <body>
+  <!-- Living optical silicon caustics canvas behind the refractive glass -->
+  <canvas id="liquid-bg" aria-hidden="true"></canvas>
+  <div class="ambient-grain" aria-hidden="true"></div>
 
-<a href="#main" class="visually-hidden-focusable" style="position:absolute;left:-9999px;top:0;background:#fff;color:#000;padding:8px;z-index:100;">Skip to content</a>
-
-<nav class="nav">
-  <div class="container">
-    <a href="#top" class="nav-logo"><span class="dot">&#9635;</span> AKS<span style="color:var(--text-faint)">.rtl</span></a>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="#about">About</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#explorer">Waveform Explorer</a></li>
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#capstone">Capstone</a></li>
-      <li><a href="#contact" class="nav-cta">Contact</a></li>
-    </ul>
-    <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">Menu</button>
-  </div>
-</nav>
-
-<main id="main">
-
-  <!-- ============ HERO ============ -->
-  <header class="hero" id="top">
-    <div class="container hero-grid">
-      <div>
-        <div class="hero-tag">// status: open to VLSI &amp; verification internships</div>
-        <h1>Designing and verifying digital hardware, from
-          <span class="accent-verilog">gate</span> to
-          <span class="accent-sv">testbench</span> to
-          <span class="accent-uvm">signoff</span>.</h1>
-        <p class="lead">
-          M.Tech ECE, IIIT Allahabad. I write RTL, then try to break it with a
-          testbench of my own before anyone else has to — Verilog first,
-          SystemVerilog for the harder testbenches, UVM once it needs to scale.
-        </p>
-        <div class="hero-actions">
-          <a href="#explorer" class="btn btn-primary">Explore the waveforms</a>
-          <a href="#projects" class="btn-link">or jump straight to the projects &darr;</a>
-        </div>
-      </div>
-
-      <div class="hero-scope">
-        <div class="hero-scope-head">
-          <span><span class="rec">&#9679;</span> LIVE SCOPE</span>
-          <span>CH1 valid &middot; CH2 ready &middot; CH3 data</span>
-        </div>
-        <canvas id="hero-canvas" width="520" height="220" aria-label="Ambient animated waveform demo"></canvas>
-        <div class="hero-readout">9 projects &middot; 3 phases (Verilog / SV / UVM) &middot; 37 concepts documented &middot; 1 full RV32I core built from them</div>
-      </div>
-    </div>
-  </header>
-
-  <!-- ============ ABOUT ============ -->
-  <section id="about">
-    <div class="container about-grid reveal">
-      <div>
-        <div class="eyebrow">About</div>
-        <h2 style="margin-bottom:20px; font-size: clamp(24px,3vw,32px);">I think in modules, not scripts.</h2>
-        <p>
-          I'm <strong>Adarsh Kumar Singh</strong>, an M.Tech ECE student and Placement Coordinator (ECE)
-          at IIIT Allahabad, focused on VLSI design and functional verification. My background spans
-          signal processing and applied ML, which is what pulled me toward hardware — I wanted to know
-          what's actually switching underneath every model I trained.
-        </p>
-        <p>
-          Every project on this page follows the same rule I hold myself to:
-          <strong>simulating correctly is not the same as being correct.</strong>
-          A design isn't done until a self-checking testbench — and, at the UVM level,
-          a coverage model — says so.
-        </p>
-        <p>
-          I write RTL that a synthesis tool won't quietly reinterpret, and testbenches
-          that catch the bug before an FPGA or a tape-out does.
-        </p>
-        <p style="font-size:14px; color:var(--text-faint);">
-          Small honesty: the FIFO scoreboard below took three rewrites before
-          I trusted it — the queue-based version in the explorer is the one
-          that survived.
-        </p>
-      </div>
-
-      <div class="arc">
-        <div class="arc-step" style="--dotcolor:var(--amber)">
-          <h4 style="color:var(--amber)">01 · Verilog</h4>
-          <p>RTL fundamentals — modules, combinational vs. sequential logic, FSMs,
-             and the simulation-vs-synthesis gap that catches every beginner once.</p>
-        </div>
-        <div class="arc-step" style="--dotcolor:var(--cyan)">
-          <h4 style="color:var(--cyan)">02 · SystemVerilog</h4>
-          <p>The verification upgrade — <code>logic</code>, interfaces, classes,
-             constrained randomization, assertions, and functional coverage.</p>
-        </div>
-        <div class="arc-step" style="--dotcolor:var(--violet)">
-          <h4 style="color:var(--violet)">03 · UVM</h4>
-          <p>Structured, reusable verification — drivers, monitors, scoreboards,
-             sequences, and coverage-driven test closure at team scale.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ SKILLS ============ -->
-  <section id="skills">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">Skills</div>
-          <h2>What I actually reach for</h2>
-        </div>
-        <p>Not a keyword wall — this is the toolset every project below draws from.</p>
-      </div>
-
-      <div class="pinout reveal">
-        <div class="pinout-row" style="--pin-color:var(--amber)">
-          <span class="pin-num">P1</span>
-          <span class="pin-label">RTL Design</span>
-          <span class="pin-items">Verilog &middot; parameterized modules &middot; FSM design &middot; timing-safe coding style &middot; synthesis-aware RTL</span>
-        </div>
-        <div class="pinout-row" style="--pin-color:var(--cyan)">
-          <span class="pin-num">P2</span>
-          <span class="pin-label">SystemVerilog</span>
-          <span class="pin-items">logic / struct / interface &middot; OOP classes &middot; constrained randomization &middot; SVA &middot; functional coverage</span>
-        </div>
-        <div class="pinout-row" style="--pin-color:var(--violet)">
-          <span class="pin-num">P3</span>
-          <span class="pin-label">Verification (UVM)</span>
-          <span class="pin-items">driver / monitor / scoreboard &middot; sequences &amp; sequencers &middot; config DB &amp; factory &middot; coverage-driven closure</span>
-        </div>
-        <div class="pinout-row" style="--pin-color:var(--green)">
-          <span class="pin-num">P4</span>
-          <span class="pin-label">Tooling &amp; Foundations</span>
-          <span class="pin-items">Python &middot; SQL &middot; signal processing &middot; Git &middot; Linux &middot; waveform-level debug</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ EXPLORER (signature element) ============ -->
-  <section id="explorer">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">Signature</div>
-          <h2>Waveform Explorer</h2>
-        </div>
-        <p>Pick a project. The timing diagram and the RTL/SV that produced it render together — this is a real,
-           custom-built waveform renderer, not a screenshot.</p>
-      </div>
-      <p class="dev-note">// built this instead of pasting Wavedrom PNGs — try switching tabs, the canvas actually redraws</p>
-
-      <div class="explorer reveal">
-        <div class="explorer-tabs" id="explorer-tabs"></div>
-
-        <div class="explorer-body">
-          <div class="explorer-wave">
-            <div class="explorer-wave-head">
-              <h3 id="exp-title">—</h3>
-              <span class="tier" id="exp-tier">—</span>
-            </div>
-            <p class="explorer-blurb" id="exp-blurb">—</p>
-            <canvas id="wave-canvas" width="600" height="210" aria-label="Timing diagram for selected project"></canvas>
-
-            <div class="explorer-meta">
-              <h4 id="exp-decision-head">Key decision</h4>
-              <p id="exp-decision">—</p>
-              <h4>Concepts exercised</h4>
-              <div class="concept-pills" id="exp-concepts"></div>
-            </div>
-          </div>
-
-          <div class="explorer-code">
-            <div class="explorer-code-head">
-              <span class="dots"><i style="background:#ff6b6b"></i><i style="background:#ffb454"></i><i style="background:#6ee7a8"></i></span>
-              <span id="exp-filename">rtl.sv</span>
-              <a id="exp-source-link" href="#" target="_blank" rel="noopener">View full source &rarr;</a>
-            </div>
-            <pre><code id="exp-code"></code></pre>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ PROJECTS ============ -->
-  <section id="projects">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">Projects</div>
-          <h2>Nine builds, three phases</h2>
-        </div>
-        <p>Beginner &rarr; medium &rarr; hard, repeated across Verilog, SystemVerilog, and UVM.
-           Click any card to open it in the explorer above.</p>
-      </div>
-      <div class="project-grid reveal" id="project-grid"></div>
-    </div>
-  </section>
-
-  <!-- ============ CAPSTONE ============ -->
-  <section id="capstone">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">Capstone</div>
-          <h2>Where the nine projects come together</h2>
-        </div>
-        <p>Every concept above rebuilt into one working core — with an interactive datapath you can
-           actually step through, instruction by instruction.</p>
-      </div>
-
-      <a class="capstone-card reveal" href="rv32i-processor.html" target="_blank" rel="noopener">
-        <div class="capstone-glow" aria-hidden="true"></div>
-        <div class="capstone-top">
-          <span class="capstone-tag">Verilog &middot; RV32I &middot; Single-Cycle</span>
-          <span class="capstone-open">Open the full build &rarr;</span>
-        </div>
-        <h3>RV32I Single-Cycle Processor</h3>
-        <p>Program counter, instruction &amp; data memory, register file, ALU, and a two-level control unit
-           — decoding R-type, load, store, and branch instructions in one clock edge. Click through R-type /
-           load / store / branch on the live page and watch which wires actually light up for each one.</p>
-        <div class="capstone-meta">
-          <span>9 modules, 1 clock domain</span>
-          <span>Interactive datapath viewer</span>
-          <span>Self-checking testbench</span>
-          <span>Opcode &rarr; ALUControl table</span>
-        </div>
+  <!-- Floating Liquid Glass Navigation Dock -->
+  <nav class="nav-shell" aria-label="Primary navigation">
+    <div class="nav-dock glass glass-pill">
+      <a href="#top" class="nav-logo" aria-label="Adarsh Kumar Singh home">
+        <span class="chip-mark" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none">
+            <rect x="4.5" y="4.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/>
+            <rect x="7.5" y="7.5" width="5" height="5" rx="1" fill="currentColor"/>
+            <path d="M8 1.5v3M12 1.5v3M8 15.5v3M12 15.5v3M1.5 8h3M1.5 12h3M15.5 8h3M15.5 12h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="logo-text">AKS<span class="logo-ext">.rtl</span></span>
       </a>
-    </div>
-  </section>
 
-  <!-- ============ UVM ARCHITECTURE ============ -->
-  <section id="architecture">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">Reference</div>
-          <h2>How a UVM environment fits together</h2>
-        </div>
-        <p>The structure every testbench in the UVM phase is built on.</p>
-      </div>
+      <ul class="nav-links" id="nav-links">
+        <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
+        <li><a href="#about" data-section="about">About</a></li>
+        <li><a href="#skills" data-section="skills">Skills</a></li>
+        <li><a href="#explorer" data-section="explorer">Waveforms</a></li>
+        <li><a href="#projects" data-section="projects">Projects</a></li>
+        <li><a href="#capstone" data-section="capstone">Capstone</a></li>
+      </ul>
 
-      <div class="arch-wrap reveal">
-        <svg viewBox="0 0 960 360" role="img" aria-labelledby="archTitle">
-          <title id="archTitle">UVM testbench hierarchy: test, environment, agent containing sequencer, driver, and monitor, scoreboard, and DUT</title>
+      <div class="nav-controls">
+        <button type="button" class="theme-toggle glass-btn" id="theme-toggle" aria-label="Switch optical glass theme" title="Switch between Daylight Quartz and Obsidian Wafer">
+          <span class="theme-icon icon-sun" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <circle cx="10" cy="10" r="3.4"/>
+              <path d="M10 2.2v1.6M10 16.2v1.6M2.2 10h1.6M16.2 10h1.6M4.5 4.5l1.1 1.1M14.4 14.4l1.1 1.1M15.5 4.5l-1.1 1.1M5.6 14.4l-1.1 1.1"/>
+            </svg>
+          </span>
+          <span class="theme-icon icon-moon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.5 12.1A6.8 6.8 0 0 1 7.9 3.5a6.9 6.9 0 1 0 8.6 8.6Z"/>
+            </svg>
+          </span>
+          <span class="theme-label" id="theme-label">Quartz</span>
+        </button>
 
-          <!-- connecting lines -->
-          <g stroke="#232a35" stroke-width="1.5" fill="none">
-            <line x1="480" y1="50"  x2="480" y2="94"/>
-            <line x1="480" y1="130" x2="480" y2="165"/>
-            <line x1="230" y1="205" x2="230" y2="240"/>
-            <line x1="480" y1="205" x2="480" y2="240"/>
-            <line x1="730" y1="205" x2="730" y2="240"/>
-            <line x1="230" y1="280" x2="230" y2="300"/>
-            <line x1="480" y1="280" x2="480" y2="300"/>
-            <line x1="730" y1="280" x2="730" y2="300"/>
-            <line x1="230" y1="300" x2="730" y2="300"/>
-            <line x1="790" y1="260" x2="800" y2="260"/>
-            <line x1="800" y1="260" x2="800" y2="282"/>
-            <line x1="800" y1="282" x2="810" y2="282"/>
-          </g>
-          <!-- sequence -> sequencer dashed -->
-          <line x1="120" y1="215" x2="170" y2="215" stroke="#ffb454" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <a href="#contact" class="nav-cta">Contact</a>
 
-          <!-- uvm_test -->
-          <rect x="410" y="14" width="140" height="36" rx="8" fill="#171c25" stroke="#b18cff"/>
-          <text x="480" y="37" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">uvm_test</text>
-
-          <!-- uvm_env -->
-          <rect x="400" y="94" width="160" height="36" rx="8" fill="#171c25" stroke="#4fd6d2"/>
-          <text x="480" y="117" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">uvm_env</text>
-
-          <!-- uvm_agent container -->
-          <rect x="150" y="165" width="660" height="40" rx="8" fill="#12161d" stroke="#4fd6d2" stroke-dasharray="3 3"/>
-          <text x="180" y="189" fill="#8b93a3" font-family="JetBrains Mono, monospace" font-size="12">uvm_agent</text>
-
-          <!-- sequence (outside, dashed feed) -->
-          <rect x="10" y="197" width="110" height="36" rx="8" fill="#171c25" stroke="#ffb454"/>
-          <text x="65" y="219" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="11">uvm_sequence</text>
-
-          <!-- sequencer / driver / monitor -->
-          <rect x="170" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#ffb454"/>
-          <text x="230" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">sequencer</text>
-
-          <rect x="420" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#ffb454"/>
-          <text x="480" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">driver</text>
-
-          <rect x="670" y="240" width="120" height="40" rx="8" fill="#1c222c" stroke="#4fd6d2"/>
-          <text x="730" y="264" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="12">monitor</text>
-
-          <!-- scoreboard -->
-          <rect x="810" y="264" width="130" height="36" rx="8" fill="#171c25" stroke="#6ee7a8"/>
-          <text x="875" y="286" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="11">scoreboard</text>
-
-          <!-- DUT -->
-          <rect x="330" y="300" width="300" height="42" rx="8" fill="#0d1016" stroke="#e7eaf0"/>
-          <text x="480" y="325" text-anchor="middle" fill="#e7eaf0" font-family="JetBrains Mono, monospace" font-size="13">DUT</text>
-
-          <!-- edge labels -->
-          <text x="480" y="150" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="10">build / connect</text>
-          <text x="230" y="232" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="9">get_next_item</text>
-          <text x="730" y="232" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="9">analysis_port</text>
-          <text x="480" y="358" text-anchor="middle" fill="#5b6473" font-family="JetBrains Mono, monospace" font-size="10">virtual interface</text>
-        </svg>
+        <button type="button" class="nav-toggle glass-btn" id="nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <path d="M3.5 6h13M3.5 10h13M3.5 14h13"/>
+          </svg>
+        </button>
       </div>
     </div>
-  </section>
 
-  <!-- ============ CONTACT ============ -->
-  <section id="contact">
-    <div class="container">
-      <div class="contact-panel reveal">
-        <div>
-          <div class="eyebrow">Contact</div>
-          <h2>Let's talk silicon.</h2>
-          <p>Open to VLSI design and verification internships, and full-time RTL/UVM roles.
-             Source for every project above is one click away — happy to walk through any of it.</p>
+    <!-- Mobile Glass Drawer -->
+    <div class="mobile-drawer glass" id="mobile-drawer" aria-hidden="true">
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#explorer">Waveform Explorer</a>
+      <a href="#projects">Projects</a>
+      <a href="#capstone">Capstone</a>
+      <a href="#architecture">UVM Reference</a>
+      <a href="#contact" class="mobile-drawer-cta">Contact →</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- ============================================================
+         HERO
+         ============================================================ -->
+    <header class="hero" id="top">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-context">
+            <span class="context-org">IIIT Allahabad · M.Tech ECE</span>
+            <span class="context-sep" aria-hidden="true">/</span>
+            <span class="context-role">Open to VLSI &amp; Verification Internships</span>
+          </div>
+
+          <h1>
+            Designing and verifying digital hardware,
+            <span class="serif-accent">from gate to testbench to signoff.</span>
+          </h1>
+
+          <p class="lead">
+            I write RTL, then try to break it with a testbench of my own before anyone else has to —
+            <strong>Verilog</strong> first, <strong>SystemVerilog</strong> for the harder testbenches,
+            and <strong>UVM</strong> once it needs to scale.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#explorer" class="btn btn-liquid-primary">
+              <span>Explore the waveforms</span>
+              <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 9h11M10 4.5 14.5 9 10 13.5"/>
+              </svg>
+            </a>
+            <a href="#projects" class="btn btn-liquid-glass">
+              <span>Jump to 9 projects</span>
+              <span class="arrow-down" aria-hidden="true">↓</span>
+            </a>
+          </div>
+
+          <div class="hero-metrics">
+            <div class="metric-chip glass glass-subtle">
+              <span class="metric-val">09</span>
+              <span class="metric-lbl">RTL &amp; TB Builds</span>
+            </div>
+            <div class="metric-chip glass glass-subtle">
+              <span class="metric-val">37</span>
+              <span class="metric-lbl">Concepts Verified</span>
+            </div>
+            <div class="metric-chip glass glass-subtle">
+              <span class="metric-val">RV32I</span>
+              <span class="metric-lbl">Single-Cycle Core</span>
+            </div>
+          </div>
         </div>
-        <div class="contact-links">
-          <a href="mailto:adarshkumar.ak84@gmail.com">Email <span class="arrow">&rarr;</span></a>
-          <a href="https://github.com/AdarshKumarSingh001" target="_blank" rel="noopener">GitHub <span class="arrow">&rarr;</span></a>
-          <a href="https://www.linkedin.com/in/adarsh--kr--singh" target="_blank" rel="noopener">LinkedIn <span class="arrow">&rarr;</span></a>
+
+        <!-- Sculpted Liquid Glass Live Oscilloscope -->
+        <div class="hero-scope glass glass-elevated glass-interactive" id="hero-scope-card">
+          <div class="scope-topbar">
+            <div class="scope-status">
+              <span class="rec-indicator" id="scope-rec-dot" aria-hidden="true"></span>
+              <span class="scope-title">LIVE LOGIC ANALYZER</span>
+            </div>
+            <div class="scope-controls">
+              <span class="scope-channels">CH1 valid · CH2 ready · CH3 data</span>
+              <button type="button" class="scope-btn" id="scope-pause" aria-label="Pause or resume oscilloscope" title="Pause / Resume sweep">
+                <span id="scope-pause-label">Pause</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="scope-viewport">
+            <canvas id="hero-canvas" width="520" height="236" aria-label="Interactive animated digital handshake oscilloscope"></canvas>
+            <div class="scope-probe-bar" id="hero-probe-bar">
+              <span class="probe-hint">Hover waveform to probe cycle &amp; bus handshake</span>
+              <span class="probe-readout" id="hero-probe-readout"></span>
+            </div>
+          </div>
+
+          <div class="scope-footer">
+            <span class="phase-legend"><i style="--dot:var(--phase-verilog)"></i>Verilog</span>
+            <span class="phase-legend"><i style="--dot:var(--phase-sv)"></i>SystemVerilog</span>
+            <span class="phase-legend"><i style="--dot:var(--phase-uvm)"></i>UVM</span>
+            <span class="scope-freq">100 MHz ref</span>
+          </div>
         </div>
       </div>
+    </header>
+
+    <!-- ============================================================
+         ABOUT
+         ============================================================ -->
+    <section id="about" class="section">
+      <div class="container">
+        <div class="about-layout reveal">
+          <div class="about-story glass glass-panel glass-interactive">
+            <div class="eyebrow">About</div>
+            <h2>I think in modules, <span class="serif-inline">not scripts.</span></h2>
+
+            <p>
+              I'm <strong>Adarsh Kumar Singh</strong>, an M.Tech ECE student and Placement Coordinator (ECE)
+              at IIIT Allahabad, focused on VLSI design and functional verification. My background spans
+              signal processing and applied ML, which is what pulled me toward hardware — I wanted to know
+              what's actually switching underneath every model I trained.
+            </p>
+            <p>
+              Every project on this page follows the same rule I hold myself to:
+              <strong>simulating correctly is not the same as being correct.</strong>
+              A design isn't done until a self-checking testbench — and, at the UVM level,
+              a coverage model — says so.
+            </p>
+            <p>
+              I write RTL that a synthesis tool won't quietly reinterpret, and testbenches
+              that catch the bug before an FPGA or a tape-out does.
+            </p>
+
+            <aside class="honesty-note">
+              <span class="note-tag">Field Note</span>
+              <p>
+                Small honesty: the FIFO scoreboard below took three rewrites before I trusted it —
+                the queue-based version in the explorer is the one that survived.
+              </p>
+            </aside>
+          </div>
+
+          <div class="arc-column">
+            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-verilog)">
+              <div class="arc-step-head">
+                <span class="arc-num">01</span>
+                <h3>Verilog</h3>
+                <span class="arc-badge">RTL Foundation</span>
+              </div>
+              <p>
+                RTL fundamentals — modules, combinational vs. sequential logic, FSMs,
+                and the simulation-vs-synthesis gap that catches every beginner once.
+              </p>
+            </div>
+
+            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-sv)">
+              <div class="arc-step-head">
+                <span class="arc-num">02</span>
+                <h3>SystemVerilog</h3>
+                <span class="arc-badge">Verification Upgrade</span>
+              </div>
+              <p>
+                The verification upgrade — <code>logic</code>, interfaces, classes,
+                constrained randomization, assertions, and functional coverage.
+              </p>
+            </div>
+
+            <div class="arc-step glass glass-panel glass-interactive" style="--step-color:var(--phase-uvm)">
+              <div class="arc-step-head">
+                <span class="arc-num">03</span>
+                <h3>UVM</h3>
+                <span class="arc-badge">Team-Scale Closure</span>
+              </div>
+              <p>
+                Structured, reusable verification — drivers, monitors, scoreboards,
+                sequences, and coverage-driven test closure at team scale.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SKILLS (IC Pinout Datasheet in Liquid Glass)
+         ============================================================ -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Skills · Pinout</div>
+            <h2>What I actually <span class="serif-inline">reach for</span></h2>
+          </div>
+          <p>Not a keyword wall — this is the toolset every project below draws from.</p>
+        </div>
+
+        <div class="pinout glass glass-elevated reveal">
+          <div class="pinout-row" style="--pin-color:var(--phase-verilog)">
+            <span class="pin-num">P1</span>
+            <span class="pin-label">RTL Design</span>
+            <div class="pin-chips">
+              <span>Verilog</span>
+              <span>Parameterized modules</span>
+              <span>FSM design</span>
+              <span>Timing-safe coding style</span>
+              <span>Synthesis-aware RTL</span>
+            </div>
+          </div>
+
+          <div class="pinout-row" style="--pin-color:var(--phase-sv)">
+            <span class="pin-num">P2</span>
+            <span class="pin-label">SystemVerilog</span>
+            <div class="pin-chips">
+              <span>logic / struct / interface</span>
+              <span>OOP classes</span>
+              <span>Constrained randomization</span>
+              <span>SVA assertions</span>
+              <span>Functional coverage</span>
+            </div>
+          </div>
+
+          <div class="pinout-row" style="--pin-color:var(--phase-uvm)">
+            <span class="pin-num">P3</span>
+            <span class="pin-label">Verification (UVM)</span>
+            <div class="pin-chips">
+              <span>Driver / monitor / scoreboard</span>
+              <span>Sequences &amp; sequencers</span>
+              <span>Config DB &amp; factory</span>
+              <span>Coverage-driven closure</span>
+            </div>
+          </div>
+
+          <div class="pinout-row" style="--pin-color:var(--phase-pass)">
+            <span class="pin-num">P4</span>
+            <span class="pin-label">Tooling &amp; Foundations</span>
+            <div class="pin-chips">
+              <span>Python</span>
+              <span>SQL</span>
+              <span>Signal processing</span>
+              <span>Git</span>
+              <span>Linux</span>
+              <span>Waveform-level debug</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         SIGNATURE: INTERACTIVE WAVEFORM EXPLORER
+         ============================================================ -->
+    <section id="explorer" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Signature Instrument</div>
+            <h2>Waveform <span class="serif-inline">Explorer</span></h2>
+          </div>
+          <p>
+            Pick a project and scrub the cursor across the timing diagram. The waveform and the
+            RTL/SV that produced it render live on canvas — custom-built, never pasted PNGs.
+          </p>
+        </div>
+
+        <div class="explorer glass glass-elevated reveal">
+          <div class="explorer-tabs-wrap">
+            <div class="explorer-tabs" id="explorer-tabs" role="tablist" aria-label="Hardware projects"></div>
+          </div>
+
+          <div class="explorer-body">
+            <!-- Left Glass Lens: Live Interactive Timing Diagram -->
+            <div class="explorer-wave">
+              <div class="explorer-wave-head">
+                <div>
+                  <span class="tier-pill" id="exp-tier">Verilog · Beginner</span>
+                  <h3 id="exp-title">4-bit ALU</h3>
+                </div>
+                <button type="button" class="retrigger-btn" id="exp-retrigger" title="Re-trigger oscilloscope sweep">
+                  <svg viewBox="0 0 18 18" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14.5 9a5.5 5.5 0 1 1-1.3-3.5M14.5 3.5v2.8h-2.8"/>
+                  </svg>
+                  <span>Retrigger</span>
+                </button>
+              </div>
+
+              <p class="explorer-blurb" id="exp-blurb"></p>
+
+              <div class="wave-stage">
+                <canvas id="wave-canvas" width="600" height="224" aria-label="Interactive timing diagram for selected project"></canvas>
+                <div class="wave-cursor-bar" id="wave-cursor-bar">
+                  <span class="cursor-prompt">Move pointer across timing diagram to inspect cycle values</span>
+                </div>
+              </div>
+
+              <div class="explorer-meta">
+                <div class="decision-box">
+                  <h4 id="exp-decision-head">Key engineering decision</h4>
+                  <p id="exp-decision"></p>
+                </div>
+
+                <div class="concepts-block">
+                  <h4>Concepts exercised</h4>
+                  <div class="concept-pills" id="exp-concepts"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Smoked-Crystal Code Pane -->
+            <div class="explorer-code">
+              <div class="explorer-code-head">
+                <span class="window-dots" aria-hidden="true">
+                  <i class="w-dot"></i><i class="w-dot"></i><i class="w-dot"></i>
+                </span>
+                <span class="code-filename" id="exp-filename">alu.v</span>
+                <div class="code-actions">
+                  <button type="button" class="copy-code-btn" id="copy-code-btn">Copy</button>
+                  <a id="exp-source-link" href="alu.v" target="_blank" rel="noopener">Full source →</a>
+                </div>
+              </div>
+              <div class="code-scroll">
+                <pre><code id="exp-code"></code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PROJECTS (9 Builds + Interactive Phase Filter + Sparklines)
+         ============================================================ -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Projects</div>
+            <h2>Nine builds, <span class="serif-inline">three phases</span></h2>
+          </div>
+
+          <div class="phase-filter glass glass-pill" id="phase-filter" role="group" aria-label="Filter projects by phase">
+            <button type="button" class="filter-btn active" data-filter="all">All <span>9</span></button>
+            <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>3</span></button>
+            <button type="button" class="filter-btn" data-filter="sv">SystemVerilog <span>3</span></button>
+            <button type="button" class="filter-btn" data-filter="uvm">UVM <span>3</span></button>
+          </div>
+        </div>
+
+        <div class="project-grid reveal" id="project-grid"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CAPSTONE: RV32I SINGLE-CYCLE PROCESSOR (Interactive Preview)
+         ============================================================ -->
+    <section id="capstone" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Capstone Silicon</div>
+            <h2>Where the nine projects <span class="serif-inline">come together</span></h2>
+          </div>
+          <p>
+            Every concept above rebuilt into one working core — step through an instruction type
+            below or open the full interactive datapath page.
+          </p>
+        </div>
+
+        <div class="capstone-card glass glass-elevated glass-interactive reveal">
+          <div class="capstone-caustic" aria-hidden="true"></div>
+
+          <div class="capstone-top">
+            <span class="capstone-tag">Verilog · RV32I · Single-Cycle Core</span>
+            <a class="capstone-open" href="rv32i-processor.html" target="_blank" rel="noopener">
+              <span>Open the full interactive build</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+
+          <div class="capstone-grid">
+            <div class="capstone-info">
+              <h3>RV32I Single-Cycle Processor</h3>
+              <p>
+                Program counter, instruction &amp; data memory, register file, ALU, and a two-level
+                control unit — decoding R-type, load, store, and branch instructions in one clock
+                edge. Click any instruction class to trace which datapath stages light up.
+              </p>
+
+              <div class="capstone-meta">
+                <span>9 modules, 1 clock domain</span>
+                <span>Interactive datapath viewer</span>
+                <span>Self-checking testbench</span>
+                <span>Opcode → ALUControl table</span>
+              </div>
+            </div>
+
+            <!-- Live Mini Datapath Stepper -->
+            <div class="rv-preview">
+              <div class="rv-inst-bar" role="group" aria-label="RV32I instruction class">
+                <button type="button" class="rv-inst-btn active" data-inst="rtype">R-Type</button>
+                <button type="button" class="rv-inst-btn" data-inst="load">Load (lw)</button>
+                <button type="button" class="rv-inst-btn" data-inst="store">Store (sw)</button>
+                <button type="button" class="rv-inst-btn" data-inst="branch">Branch (beq)</button>
+              </div>
+
+              <div class="rv-stages" id="rv-stages">
+                <div class="rv-stage active" data-stage="pc"><span>PC</span></div>
+                <div class="rv-wire active" data-wire="w1"></div>
+                <div class="rv-stage active" data-stage="imem"><span>IMEM</span></div>
+                <div class="rv-wire active" data-wire="w2"></div>
+                <div class="rv-stage active" data-stage="reg"><span>RegFile</span></div>
+                <div class="rv-wire active" data-wire="w3"></div>
+                <div class="rv-stage active" data-stage="alu"><span>ALU</span></div>
+                <div class="rv-wire" data-wire="w4"></div>
+                <div class="rv-stage" data-stage="dmem"><span>DMEM</span></div>
+                <div class="rv-wire active" data-wire="w5"></div>
+                <div class="rv-stage active" data-stage="wb"><span>WB</span></div>
+              </div>
+
+              <div class="rv-detail" id="rv-detail">
+                <code>add rd, rs1, rs2</code> — <span>RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ARCHITECTURE REFERENCE: INTERACTIVE UVM TOPOLOGY
+         ============================================================ -->
+    <section id="architecture" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">Reference Topology</div>
+            <h2>How a UVM environment <span class="serif-inline">fits together</span></h2>
+          </div>
+          <p>Select any block in the glass schematic to inspect its interface, responsibility, and live signal path.</p>
+        </div>
+
+        <div class="arch-shell glass glass-elevated reveal">
+          <div class="arch-diagram-scroll">
+            <svg class="arch-svg" id="arch-svg" viewBox="0 0 960 370" role="img" aria-label="Interactive UVM testbench architecture diagram">
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 1 2 L 8 5 L 1 8 z" fill="currentColor"/>
+                </marker>
+              </defs>
+
+              <!-- Signal Wires -->
+              <g class="arch-wires">
+                <path class="wire" data-from="uvm_test" data-to="uvm_env" d="M480 56 L480 96"/>
+                <path class="wire" data-from="uvm_env" data-to="uvm_agent" d="M480 136 L480 164"/>
+                <path class="wire wire-dashed" data-from="uvm_sequence" data-to="sequencer" d="M132 238 L178 238"/>
+                <path class="wire" data-from="sequencer" data-to="driver" d="M312 238 L412 238"/>
+                <path class="wire" data-from="driver" data-to="dut" d="M480 264 L480 304"/>
+                <path class="wire" data-from="dut" data-to="monitor" d="M624 326 L732 326 L732 264"/>
+                <path class="wire" data-from="monitor" data-to="scoreboard" d="M800 238 L830 238"/>
+              </g>
+
+              <!-- Agent container frame -->
+              <g class="arch-node arch-container" data-node="uvm_agent" tabindex="0" role="button" aria-label="uvm_agent container">
+                <rect x="160" y="164" width="656" height="114" rx="18" class="node-frame"/>
+                <text x="182" y="188" class="node-frame-label">uvm_agent</text>
+              </g>
+
+              <!-- uvm_test -->
+              <g class="arch-node active" data-node="uvm_test" tabindex="0" role="button" aria-label="uvm_test">
+                <rect x="404" y="14" width="152" height="42" rx="12" class="node-box node-uvm"/>
+                <text x="480" y="40" text-anchor="middle" class="node-text">uvm_test</text>
+              </g>
+
+              <!-- uvm_env -->
+              <g class="arch-node" data-node="uvm_env" tabindex="0" role="button" aria-label="uvm_env">
+                <rect x="394" y="96" width="172" height="40" rx="12" class="node-box node-sv"/>
+                <text x="480" y="121" text-anchor="middle" class="node-text">uvm_env</text>
+              </g>
+
+              <!-- uvm_sequence -->
+              <g class="arch-node" data-node="uvm_sequence" tabindex="0" role="button" aria-label="uvm_sequence">
+                <rect x="12" y="216" width="120" height="44" rx="12" class="node-box node-verilog"/>
+                <text x="72" y="242" text-anchor="middle" class="node-text node-sm">uvm_sequence</text>
+              </g>
+
+              <!-- sequencer -->
+              <g class="arch-node" data-node="sequencer" tabindex="0" role="button" aria-label="sequencer">
+                <rect x="182" y="216" width="130" height="44" rx="12" class="node-box node-verilog"/>
+                <text x="247" y="242" text-anchor="middle" class="node-text">sequencer</text>
+              </g>
+
+              <!-- driver -->
+              <g class="arch-node" data-node="driver" tabindex="0" role="button" aria-label="driver">
+                <rect x="415" y="216" width="130" height="44" rx="12" class="node-box node-verilog"/>
+                <text x="480" y="242" text-anchor="middle" class="node-text">driver</text>
+              </g>
+
+              <!-- monitor -->
+              <g class="arch-node" data-node="monitor" tabindex="0" role="button" aria-label="monitor">
+                <rect x="668" y="216" width="130" height="44" rx="12" class="node-box node-sv"/>
+                <text x="733" y="242" text-anchor="middle" class="node-text">monitor</text>
+              </g>
+
+              <!-- scoreboard -->
+              <g class="arch-node" data-node="scoreboard" tabindex="0" role="button" aria-label="scoreboard">
+                <rect x="832" y="216" width="118" height="44" rx="12" class="node-box node-pass"/>
+                <text x="891" y="242" text-anchor="middle" class="node-text node-sm">scoreboard</text>
+              </g>
+
+              <!-- DUT -->
+              <g class="arch-node" data-node="dut" tabindex="0" role="button" aria-label="DUT">
+                <rect x="336" y="304" width="288" height="44" rx="14" class="node-box node-dut"/>
+                <text x="480" y="331" text-anchor="middle" class="node-text">DUT (RTL under verification)</text>
+              </g>
+
+              <!-- Edge Annotations -->
+              <text x="494" y="80" class="wire-label">build / connect</text>
+              <text x="363" y="228" text-anchor="middle" class="wire-label">get_next_item</text>
+              <text x="891" y="204" text-anchor="middle" class="wire-label">analysis_port</text>
+              <text x="480" y="365" text-anchor="middle" class="wire-label">virtual interface</text>
+            </svg>
+          </div>
+
+          <div class="arch-inspector" id="arch-inspector">
+            <div class="arch-inspector-main">
+              <span class="arch-inspector-tag" id="arch-node-tag">uvm_test</span>
+              <p id="arch-node-desc">Top-level test class that configures the environment via uvm_config_db, starts stimulus sequences, and controls test lifetime with objections.</p>
+            </div>
+            <button type="button" class="arch-jump-btn" id="arch-jump-btn" data-project="uvm-uart">
+              Inspect in Waveform Explorer →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CONTACT
+         ============================================================ -->
+    <section id="contact" class="section section-contact">
+      <div class="container">
+        <div class="contact-panel glass glass-elevated glass-interactive reveal">
+          <div class="contact-copy">
+            <div class="eyebrow">Contact</div>
+            <h2>Let's talk <span class="serif-inline">silicon.</span></h2>
+            <p>
+              Open to VLSI design and verification internships, and full-time RTL/UVM roles.
+              Source for every project above is one click away — happy to walk through any of it.
+            </p>
+          </div>
+
+          <div class="contact-links">
+            <div class="contact-email-row">
+              <a href="mailto:adarshkumar.ak84@gmail.com" class="contact-pill glass glass-subtle">
+                <span class="contact-pill-main">
+                  <strong>Email</strong>
+                  <span>adarshkumar.ak84@gmail.com</span>
+                </span>
+                <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              <button type="button" class="copy-email-btn glass glass-subtle" id="copy-email-btn" aria-label="Copy email address" title="Copy email">
+                <span id="copy-email-text">Copy</span>
+              </button>
+            </div>
+
+            <a href="https://github.com/AdarshKumarSingh001" target="_blank" rel="noopener" class="contact-pill glass glass-subtle">
+              <span class="contact-pill-main">
+                <strong>GitHub</strong>
+                <span>@AdarshKumarSingh001</span>
+              </span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+
+            <a href="https://www.linkedin.com/in/adarsh--kr--singh" target="_blank" rel="noopener" class="contact-pill glass glass-subtle">
+              <span class="contact-pill-main">
+                <strong>LinkedIn</strong>
+                <span>adarsh--kr--singh</span>
+              </span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Built with HTML, CSS &amp; vanilla JS — no framework, no build step.</span>
+      <span>© <span id="year">2026</span> Adarsh Kumar Singh.</span>
     </div>
-  </section>
+  </footer>
 
-</main>
-
-<footer>
-  <div class="container">
-    Built with HTML, CSS &amp; vanilla JS — no framework, no build step. &copy; <span id="year"></span> Adarsh Kumar Singh.
-  </div>
-</footer>
-
-<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
-<script src="data.js"></script>
-<script src="script.js"></script>
+  <script src="data.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

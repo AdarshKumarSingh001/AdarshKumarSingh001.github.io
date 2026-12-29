@@ -1,46 +1,347 @@
 /* ============================================================
-   MOBILE NAV
+   OPTICAL LIQUID GLASS INTERACTION ENGINE
+   - Living refractive caustic backdrop canvas
+   - Daylight Quartz / Obsidian Wafer optical theme switching
+   - Floating dock scroll-spy sliding capsule
+   - Pointer specular light tracking on glass surfaces
+   - 60fps interactive Hero Logic Analyzer with hover probe
+   - Interactive Waveform Explorer with time cursor & sweep
+   - Mini signal sparklines on project cards + phase filters
+   - Interactive RV32I datapath preview + UVM architecture map
    ============================================================ */
-const navToggle = document.getElementById('nav-toggle');
-const navLinks = document.getElementById('nav-links');
-navToggle?.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-});
-navLinks?.querySelectorAll('a').forEach(a =>
-  a.addEventListener('click', () => navLinks.classList.remove('open'))
-);
+
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ============================================================
-   WAVEFORM RENDERER (shared by hero ambient scope + explorer)
-   Custom canvas-based renderer -- no external charting lib.
-   Grammar: '0'/'1' level, 'x' unknown, '.' hold, digit 2-9 = new
-   bus value (index into that signal's `data` array).
+   1. THEME MANAGEMENT (Daylight Quartz <-> Obsidian Wafer)
    ============================================================ */
+const rootEl = document.documentElement;
+const themeToggle = document.getElementById('theme-toggle');
+const themeLabel = document.getElementById('theme-label');
+const themeListeners = [];
+
+function onThemeChange(fn) {
+  themeListeners.push(fn);
+}
+
+function getTheme() {
+  return rootEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+}
+
+function applyTheme(theme) {
+  rootEl.setAttribute('data-theme', theme);
+  if (themeLabel) themeLabel.textContent = theme === 'dark' ? 'Obsidian' : 'Quartz';
+  try { localStorage.setItem('aks-glass-theme', theme); } catch (_) {}
+  themeListeners.forEach((fn) => {
+    try { fn(theme); } catch (_) {}
+  });
+}
+
+(function initTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem('aks-glass-theme'); } catch (_) {}
+  applyTheme(saved === 'dark' ? 'dark' : 'light');
+})();
+
+themeToggle?.addEventListener('click', () => {
+  applyTheme(getTheme() === 'dark' ? 'light' : 'dark');
+});
+
+/* ============================================================
+   2. LIVING LIQUID CAUSTIC BACKDROP (Behind the Glass)
+   ============================================================ */
+const liquidCanvas = document.getElementById('liquid-bg');
+const liquidCtx = liquidCanvas ? liquidCanvas.getContext('2d') : null;
+let pointerNorm = { x: 0.5, y: 0.3, tx: 0.5, ty: 0.3 };
+
+window.addEventListener('pointermove', (e) => {
+  pointerNorm.tx = e.clientX / Math.max(window.innerWidth, 1);
+  pointerNorm.ty = e.clientY / Math.max(window.innerHeight, 1);
+}, { passive: true });
+
+const BLOBS_LIGHT = [
+  { x: 0.14, y: 0.16, r: 0.46, sx: 0.00026, sy: 0.00021, px: 0.0,  py: 1.2, c: [24, 174, 186, 0.46] },
+  { x: 0.85, y: 0.18, r: 0.44, sx: 0.00022, sy: 0.00026, px: 2.1,  py: 0.4, c: [236, 138, 64, 0.42] },
+  { x: 0.52, y: 0.48, r: 0.48, sx: 0.00019, sy: 0.00023, px: 4.0,  py: 2.8, c: [48, 118, 232, 0.36] },
+  { x: 0.20, y: 0.80, r: 0.44, sx: 0.00024, sy: 0.00018, px: 1.4,  py: 4.5, c: [32, 186, 148, 0.34] },
+  { x: 0.82, y: 0.82, r: 0.42, sx: 0.00020, sy: 0.00022, px: 3.3,  py: 1.9, c: [242, 178, 108, 0.38] }
+];
+
+const BLOBS_DARK = [
+  { x: 0.16, y: 0.16, r: 0.48, sx: 0.00024, sy: 0.00019, px: 0.0,  py: 1.2, c: [18, 186, 194, 0.40] },
+  { x: 0.84, y: 0.20, r: 0.44, sx: 0.00021, sy: 0.00025, px: 2.1,  py: 0.4, c: [230, 132, 52, 0.30] },
+  { x: 0.52, y: 0.52, r: 0.50, sx: 0.00018, sy: 0.00022, px: 4.0,  py: 2.8, c: [38, 114, 236, 0.38] },
+  { x: 0.22, y: 0.84, r: 0.44, sx: 0.00023, sy: 0.00018, px: 1.4,  py: 4.5, c: [28, 184, 140, 0.26] },
+  { x: 0.82, y: 0.82, r: 0.40, sx: 0.00019, sy: 0.00021, px: 3.3,  py: 1.9, c: [110, 188, 240, 0.20] }
+];
+
+function resizeLiquidCanvas() {
+  if (!liquidCanvas) return;
+  const scale = 0.5;
+  liquidCanvas.width = Math.max(320, Math.floor(window.innerWidth * scale));
+  liquidCanvas.height = Math.max(320, Math.floor(window.innerHeight * scale));
+}
+resizeLiquidCanvas();
+window.addEventListener('resize', resizeLiquidCanvas);
+
+function drawLiquidBackdropFrame(now) {
+  if (!liquidCtx || !liquidCanvas) return;
+  const w = liquidCanvas.width;
+  const h = liquidCanvas.height;
+  const isDark = getTheme() === 'dark';
+
+  pointerNorm.x += (pointerNorm.tx - pointerNorm.x) * 0.045;
+  pointerNorm.y += (pointerNorm.ty - pointerNorm.y) * 0.045;
+
+  const baseGrad = liquidCtx.createLinearGradient(0, 0, w, h);
+  if (isDark) {
+    baseGrad.addColorStop(0, '#050c15');
+    baseGrad.addColorStop(0.5, '#081626');
+    baseGrad.addColorStop(1, '#06101c');
+  } else {
+    baseGrad.addColorStop(0, '#e3edf7');
+    baseGrad.addColorStop(0.52, '#dce7f3');
+    baseGrad.addColorStop(1, '#efe8df');
+  }
+  liquidCtx.fillStyle = baseGrad;
+  liquidCtx.fillRect(0, 0, w, h);
+
+  const scrollRatio = Math.min(window.scrollY / Math.max(document.body.scrollHeight - window.innerHeight, 1), 1);
+  const blobs = isDark ? BLOBS_DARK : BLOBS_LIGHT;
+  const maxDim = Math.max(w, h);
+
+  blobs.forEach((b, idx) => {
+    const t = reduceMotion ? 0 : now;
+    const driftX = Math.sin(t * b.sx + b.px) * 0.10;
+    const driftY = Math.cos(t * b.sy + b.py) * 0.09;
+    const parallaxX = (pointerNorm.x - 0.5) * (idx % 2 === 0 ? 0.07 : -0.06);
+    const parallaxY = (pointerNorm.y - 0.5) * 0.05 - scrollRatio * 0.14 * (idx % 2 === 0 ? 1 : -0.7);
+
+    const cx = (b.x + driftX + parallaxX) * w;
+    const cy = (b.y + driftY + parallaxY) * h;
+    const rad = b.r * maxDim;
+
+    const g = liquidCtx.createRadialGradient(cx, cy, rad * 0.03, cx, cy, rad);
+    const [r, gr, bl, a] = b.c;
+    g.addColorStop(0, `rgba(${r},${gr},${bl},${a})`);
+    g.addColorStop(0.48, `rgba(${r},${gr},${bl},${a * 0.44})`);
+    g.addColorStop(1, `rgba(${r},${gr},${bl},0)`);
+    liquidCtx.fillStyle = g;
+    liquidCtx.beginPath();
+    liquidCtx.arc(cx, cy, rad, 0, Math.PI * 2);
+    liquidCtx.fill();
+  });
+
+  // Subtle concentric silicon wafer optical interference arcs
+  liquidCtx.save();
+  liquidCtx.strokeStyle = isDark ? 'rgba(180, 224, 255, 0.045)' : 'rgba(20, 56, 98, 0.045)';
+  liquidCtx.lineWidth = 1;
+  const ringCx = w * 0.86 + (pointerNorm.x - 0.5) * 20;
+  const ringCy = h * 0.14 - scrollRatio * 44;
+  for (let i = 1; i <= 5; i++) {
+    liquidCtx.beginPath();
+    liquidCtx.arc(ringCx, ringCy, maxDim * (0.12 * i), 0, Math.PI * 2);
+    liquidCtx.stroke();
+  }
+  liquidCtx.restore();
+}
+
+onThemeChange(() => drawLiquidBackdropFrame(performance.now()));
+
+(function loopBackdrop() {
+  function frame(now) {
+    drawLiquidBackdropFrame(now);
+    if (!reduceMotion) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ============================================================
+   3. POINTER SPECULAR REFLECTION ON GLASS CARDS
+   ============================================================ */
+function bindGlassSpecular(scope = document) {
+  scope.querySelectorAll('.glass-interactive').forEach((el) => {
+    if (el.dataset.specularBound) return;
+    el.dataset.specularBound = '1';
+    el.addEventListener('pointermove', (e) => {
+      const rect = el.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 100;
+      const y = ((e.clientY - rect.top) / rect.height) * 100;
+      el.style.setProperty('--mx', `${x.toFixed(1)}%`);
+      el.style.setProperty('--my', `${y.toFixed(1)}%`);
+    }, { passive: true });
+  });
+}
+bindGlassSpecular();
+
+/* ============================================================
+   4. FLOATING NAVIGATION DOCK + SCROLL-SPY SLIDING PILL
+   ============================================================ */
+const navToggle = document.getElementById('nav-toggle');
+const mobileDrawer = document.getElementById('mobile-drawer');
+const navIndicator = document.getElementById('nav-indicator');
+const navAnchors = Array.from(document.querySelectorAll('.nav-links a'));
+
+navToggle?.addEventListener('click', () => {
+  const isOpen = mobileDrawer.classList.toggle('open');
+  navToggle.setAttribute('aria-expanded', String(isOpen));
+  mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
+});
+
+mobileDrawer?.querySelectorAll('a').forEach((a) => {
+  a.addEventListener('click', () => {
+    mobileDrawer.classList.remove('open');
+    navToggle?.setAttribute('aria-expanded', 'false');
+    mobileDrawer.setAttribute('aria-hidden', 'true');
+  });
+});
+
+function moveNavIndicator(target) {
+  if (!navIndicator || !target) return;
+  const parent = target.closest('.nav-links');
+  if (!parent || parent.offsetParent === null) return;
+  const pRect = parent.getBoundingClientRect();
+  const tRect = target.getBoundingClientRect();
+  navIndicator.style.width = `${tRect.width}px`;
+  navIndicator.style.transform = `translateX(${tRect.left - pRect.left - 4}px)`;
+  navIndicator.style.opacity = '1';
+}
+
+function updateActiveNav() {
+  const sections = ['about', 'skills', 'explorer', 'projects', 'capstone'];
+  const scrollPos = window.scrollY + 180;
+  let current = null;
+  for (const id of sections) {
+    const sec = document.getElementById(id);
+    if (sec && sec.offsetTop <= scrollPos) current = id;
+  }
+  navAnchors.forEach((a) => {
+    const match = a.dataset.section === current;
+    a.classList.toggle('active', match);
+    if (match) moveNavIndicator(a);
+  });
+  if (!current && navIndicator) {
+    navIndicator.style.opacity = '0';
+  }
+}
+
+window.addEventListener('scroll', updateActiveNav, { passive: true });
+window.addEventListener('resize', updateActiveNav);
+setTimeout(updateActiveNav, 120);
+
+/* ============================================================
+   5. ENHANCED WAVEFORM RENDERER (Interactive Cursor + Sweep)
+   ============================================================ */
+function parseWaveCycles(signals) {
+  const maxLen = Math.max(...signals.map((s) => s.wave.length));
+  return signals.map((sig) => {
+    const values = [];
+    let prev = '0';
+    let dataIdx = 0;
+    let curBus = '—';
+    for (let i = 0; i < maxLen; i++) {
+      const ch = sig.wave[i] ?? '.';
+      if (sig.type === 'clk') {
+        values.push(i % 2 === 0 ? '↑1' : '↓0');
+      } else if (sig.type === 'bus') {
+        if (ch === '.') {
+          values.push(curBus);
+        } else if (ch === 'x' || ch === '0') {
+          curBus = ch === 'x' ? 'X' : '0';
+          values.push(curBus);
+        } else if (/[2-9]/.test(ch)) {
+          curBus = (sig.data && sig.data[dataIdx] !== undefined) ? sig.data[dataIdx] : '';
+          dataIdx++;
+          values.push(curBus || '…');
+        } else {
+          values.push(curBus);
+        }
+      } else {
+        const lv = ch === '.' ? prev : ch;
+        prev = lv;
+        values.push(lv);
+      }
+    }
+    return { name: sig.name, type: sig.type, values };
+  });
+}
+
+function getWavePalette(phase) {
+  const dark = getTheme() === 'dark';
+  const phaseHex = phase && PHASE_META[phase]
+    ? (dark ? PHASE_META[phase].hexDark : PHASE_META[phase].hexLight)
+    : (dark ? '#3ad5cc' : '#0c8588');
+  const glowMap = {
+    verilog: dark ? 'rgba(242, 166, 90, 0.22)' : 'rgba(200, 109, 26, 0.16)',
+    sv:      dark ? 'rgba(58, 213, 204, 0.24)' : 'rgba(12, 133, 136, 0.16)',
+    uvm:     dark ? 'rgba(106, 164, 255, 0.24)' : 'rgba(36, 87, 214, 0.16)'
+  };
+  return {
+    grid:      dark ? 'rgba(200, 224, 248, 0.08)' : 'rgba(15, 36, 66, 0.08)',
+    gridVert:  dark ? 'rgba(200, 224, 248, 0.045)' : 'rgba(15, 36, 66, 0.045)',
+    label:     dark ? '#99b0c9' : '#4a5d75',
+    line:      phaseHex,
+    lineGlow:  (phase && glowMap[phase]) || (dark ? 'rgba(58, 213, 204, 0.24)' : 'rgba(12, 133, 136, 0.16)'),
+    busStroke: dark ? '#6aa4ff' : '#2457d6',
+    busFill:   dark ? 'rgba(106, 164, 255, 0.16)' : 'rgba(36, 87, 214, 0.11)',
+    busText:   dark ? '#eef5fc' : '#0f1b2e',
+    clk:       dark ? 'rgba(154, 178, 204, 0.55)' : 'rgba(74, 96, 122, 0.52)',
+    unknown:   dark ? '#5f748d' : '#8b9cb0',
+    cursorCol: dark ? 'rgba(255, 255, 255, 0.07)' : 'rgba(12, 133, 136, 0.08)',
+    cursorLn:  dark ? 'rgba(58, 213, 204, 0.85)' : 'rgba(12, 133, 136, 0.75)'
+  };
+}
+
 function renderWave(canvas, signals, opts = {}) {
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
   const cssW = canvas.clientWidth;
   const cssH = canvas.clientHeight;
-  canvas.width = cssW * dpr;
-  canvas.height = cssH * dpr;
+  if (!cssW || !cssH) return;
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, cssW, cssH);
 
-  const labelW = opts.labelW ?? 78;
+  const labelW = opts.labelW ?? 92;
+  const padRight = 10;
   const rowH = cssH / signals.length;
-  const maxLen = Math.max(...signals.map(s => s.wave.length));
-  const cellW = (cssW - labelW - 12) / maxLen;
+  const maxLen = Math.max(...signals.map((s) => s.wave.length));
+  const plotW = Math.max(cssW - labelW - padRight, 40);
+  const cellW = plotW / maxLen;
+  const progress = opts.progress !== undefined ? opts.progress : 1;
+  const clipX = labelW + plotW * progress;
+  const hoverIdx = opts.hoverIdx;
 
-  const colors = {
-    grid: 'rgba(139,147,163,0.10)',
-    line: opts.lineColor || '#4fd6d2',
-    label: '#8b93a3',
-    bus: opts.busColor || '#b18cff',
-    busText: '#0a0d12',
-    clk: '#5b6473'
-  };
+  const colors = getWavePalette(opts.phase);
+  if (opts.lineColor) colors.line = opts.lineColor;
+  if (opts.busColor) colors.busStroke = opts.busColor;
 
-  ctx.font = '11px "JetBrains Mono", monospace';
+  // Vertical cycle gridlines
+  ctx.strokeStyle = colors.gridVert;
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= maxLen; i++) {
+    const gx = labelW + i * cellW;
+    ctx.beginPath();
+    ctx.moveTo(gx, 0);
+    ctx.lineTo(gx, cssH);
+    ctx.stroke();
+  }
+
+  // Hover cycle highlight column
+  if (hoverIdx !== null && hoverIdx !== undefined && hoverIdx >= 0 && hoverIdx < maxLen) {
+    const hx = labelW + hoverIdx * cellW;
+    ctx.fillStyle = colors.cursorCol;
+    ctx.fillRect(hx, 0, cellW, cssH);
+    ctx.strokeStyle = colors.cursorLn;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    ctx.moveTo(hx + cellW * 0.5, 0);
+    ctx.lineTo(hx + cellW * 0.5, cssH);
+    ctx.stroke();
+  }
+
+  ctx.font = '500 11px "JetBrains Mono", ui-monospace, monospace';
 
   signals.forEach((sig, row) => {
     const yTop = row * rowH;
@@ -48,18 +349,28 @@ function renderWave(canvas, signals, opts = {}) {
     const yHi = yTop + rowH * 0.24;
     const yLo = yTop + rowH * 0.76;
 
-    // label
-    ctx.fillStyle = colors.label;
-    ctx.textBaseline = 'middle';
-    ctx.fillText(sig.name, 4, yMid);
+    // Row divider
+    if (row > 0) {
+      ctx.strokeStyle = colors.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, yTop);
+      ctx.lineTo(cssW, yTop);
+      ctx.stroke();
+    }
 
-    // row divider
-    ctx.strokeStyle = colors.grid;
-    ctx.lineWidth = 1;
+    // Signal name label
+    ctx.fillStyle = colors.label;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    const shortName = sig.name.length > 13 ? sig.name.slice(0, 12) + '…' : sig.name;
+    ctx.fillText(shortName, 4, yMid);
+
+    // Clip animated sweep region
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(labelW, yTop);
-    ctx.lineTo(cssW, yTop);
-    ctx.stroke();
+    ctx.rect(labelW - 2, yTop, Math.max(clipX - labelW + 4, 0), rowH);
+    ctx.clip();
 
     let x = labelW;
     let prevLevel = null;
@@ -70,23 +381,24 @@ function renderWave(canvas, signals, opts = {}) {
     const flushBus = (endX) => {
       if (busStartX === null) return;
       const w = endX - busStartX;
-      ctx.fillStyle = 'rgba(177,140,255,0.12)';
-      ctx.strokeStyle = colors.bus;
-      ctx.lineWidth = 1.4;
+      const bevel = Math.min(5, w * 0.25);
+      ctx.fillStyle = colors.busFill;
+      ctx.strokeStyle = colors.busStroke;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(busStartX + 5, yHi);
-      ctx.lineTo(endX - 5, yHi);
+      ctx.moveTo(busStartX + bevel, yHi);
+      ctx.lineTo(endX - bevel, yHi);
       ctx.lineTo(endX, yMid);
-      ctx.lineTo(endX - 5, yLo);
-      ctx.lineTo(busStartX + 5, yLo);
+      ctx.lineTo(endX - bevel, yLo);
+      ctx.lineTo(busStartX + bevel, yLo);
       ctx.lineTo(busStartX, yMid);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      if (w > 30) {
-        ctx.fillStyle = '#e7eaf0';
+      if (w > 24 && busLabel) {
+        ctx.fillStyle = colors.busText;
         ctx.textAlign = 'center';
-        ctx.fillText(busLabel, busStartX + w / 2, yMid);
+        ctx.fillText(busLabel, busStartX + w / 2, yMid + 0.5);
         ctx.textAlign = 'left';
       }
     };
@@ -97,7 +409,7 @@ function renderWave(canvas, signals, opts = {}) {
 
       if (sig.type === 'clk') {
         ctx.strokeStyle = colors.clk;
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.35;
         ctx.beginPath();
         const half = cellW / 2;
         ctx.moveTo(cx, yLo);
@@ -107,23 +419,29 @@ function renderWave(canvas, signals, opts = {}) {
         ctx.lineTo(cx + cellW, yLo);
         ctx.stroke();
       } else if (sig.type === 'bus') {
-        if (ch === '.' ) {
-          // continue current bus block
+        if (ch === '.') {
+          // continue bus block
         } else if (ch === 'x' || ch === '0') {
           flushBus(cx);
           busStartX = null;
+          // draw subtle center baseline for idle/unknown bus
+          ctx.strokeStyle = colors.unknown;
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(cx, yMid);
+          ctx.lineTo(cx + cellW, yMid);
+          ctx.stroke();
         } else if (/[2-9]/.test(ch)) {
           flushBus(cx);
           busStartX = cx;
-          busLabel = sig.data ? sig.data[dataIdx++] ?? '' : '';
+          busLabel = sig.data ? (sig.data[dataIdx++] ?? '') : '';
         }
       } else {
-        // bit lane
         let level = ch;
-        if (ch === '.') level = prevLevel;
+        if (ch === '.') level = prevLevel ?? '0';
         const y = level === '1' ? yHi : level === 'x' ? yMid : yLo;
-        ctx.strokeStyle = level === 'x' ? '#5b6473' : colors.line;
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = level === 'x' ? colors.unknown : colors.line;
+        ctx.lineWidth = 1.85;
         ctx.beginPath();
         if (prevLevel !== null && prevLevel !== level) {
           const py = prevLevel === '1' ? yHi : prevLevel === 'x' ? yMid : yLo;
@@ -134,41 +452,128 @@ function renderWave(canvas, signals, opts = {}) {
         }
         ctx.lineTo(cx + cellW, y);
         ctx.stroke();
+
+        // Subtle high-level optical fill under logic 1
+        if (level === '1') {
+          ctx.fillStyle = colors.lineGlow;
+          ctx.fillRect(cx, yHi, cellW, yLo - yHi);
+        }
         prevLevel = level;
       }
       x += cellW;
     }
     if (sig.type === 'bus') flushBus(x);
+    ctx.restore();
+  });
+
+  return { labelW, cellW, maxLen };
+}
+
+/* ============================================================
+   6. HERO LIVE LOGIC ANALYZER (Play/Pause + Hover Probe)
+   ============================================================ */
+const heroCanvas = document.getElementById('hero-canvas');
+const scopePauseBtn = document.getElementById('scope-pause');
+const scopePauseLabel = document.getElementById('scope-pause-label');
+const scopeRecDot = document.getElementById('scope-rec-dot');
+const heroProbeBar = document.getElementById('hero-probe-bar');
+const heroProbeReadout = document.getElementById('hero-probe-readout');
+
+const HERO_BASE_SIGNALS = [
+  { name: 'clk',   type: 'clk', wave: 'p'.repeat(24) },
+  { name: 'valid', type: 'bit', wave: '01111000111100001111000.' },
+  { name: 'ready', type: 'bit', wave: '00111100001111000011110.' },
+  { name: 'data',  type: 'bus', wave: 'x2.3.x4.5.x2.3.x4.5.x2.3', data: ['A5','3C','7E','D1','A5','3C','7E','D1','A5','3C'] }
+];
+
+let heroOffset = 0;
+let heroPaused = false;
+let heroHoverIdx = null;
+let heroLayout = { labelW: 54, cellW: 16, maxLen: 24 };
+
+function getRotatedHeroSignals() {
+  return HERO_BASE_SIGNALS.map((s) => {
+    const len = s.wave.length;
+    const shift = heroOffset % len;
+    return {
+      ...s,
+      wave: s.wave.slice(shift) + s.wave.slice(0, shift)
+    };
   });
 }
 
-/* ---- ambient hero scope: gentle looping demo signal ---- */
-function startHeroScope() {
-  const canvas = document.getElementById('hero-canvas');
-  if (!canvas) return;
-  const signals = [
-    { name: 'clk',    type: 'clk', wave: 'p'.repeat(24) },
-    { name: 'valid',  type: 'bit', wave: '01111000111100001111000.' },
-    { name: 'ready',  type: 'bit', wave: '00111100001111000011110.' },
-    { name: 'data',   type: 'bus', wave: 'x2.3.x2.3.x2.3.x2.3.x2.3', data: ['A5','3C','A5','3C','A5','3C','A5','3C','A5','3C'] }
-  ];
-  let offset = 0;
-  function tick() {
-    // rotate wave strings to create a slow "scrolling scope" feel
-    const rotated = signals.map(s => ({
-      ...s,
-      wave: s.wave.slice(offset % s.wave.length) + s.wave.slice(0, offset % s.wave.length)
-    }));
-    renderWave(canvas, rotated, { labelW: 56, lineColor: '#4fd6d2', busColor: '#b18cff' });
+function drawHeroScope() {
+  if (!heroCanvas) return;
+  const dark = getTheme() === 'dark';
+  const rotated = getRotatedHeroSignals();
+  const layout = renderWave(heroCanvas, rotated, {
+    labelW: 54,
+    lineColor: dark ? '#3ad5cc' : '#0c8588',
+    busColor: dark ? '#6aa4ff' : '#2457d6',
+    hoverIdx: heroHoverIdx
+  });
+  if (layout) heroLayout = layout;
+
+  if (heroProbeBar && heroProbeReadout) {
+    const hint = heroProbeBar.querySelector('.probe-hint');
+    if (heroHoverIdx !== null && heroHoverIdx >= 0 && heroHoverIdx < heroLayout.maxLen) {
+      const parsed = parseWaveCycles(rotated);
+      const validVal = parsed[1].values[heroHoverIdx];
+      const readyVal = parsed[2].values[heroHoverIdx];
+      const dataVal = parsed[3].values[heroHoverIdx];
+      const xfer = validVal === '1' && readyVal === '1';
+      if (hint) hint.style.display = 'none';
+      heroProbeReadout.innerHTML =
+        `<span class="probe-tag">t=${heroHoverIdx * 10}ns</span>` +
+        `<span class="probe-tag">valid=${validVal}</span>` +
+        `<span class="probe-tag">ready=${readyVal}</span>` +
+        `<span class="probe-tag">data=0x${dataVal}</span>` +
+        (xfer ? `<span class="probe-tag xfer">HANDSHAKE</span>` : '');
+    } else {
+      if (hint) hint.style.display = '';
+      heroProbeReadout.innerHTML = '';
+    }
   }
-  tick();
-  setInterval(() => { offset += 1; tick(); }, 900);
-  window.addEventListener('resize', tick);
 }
-startHeroScope();
+
+if (heroCanvas) {
+  drawHeroScope();
+  setInterval(() => {
+    if (!heroPaused && !reduceMotion) {
+      heroOffset += 1;
+      drawHeroScope();
+    }
+  }, 820);
+
+  heroCanvas.addEventListener('pointermove', (e) => {
+    const rect = heroCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x >= heroLayout.labelW) {
+      const idx = Math.floor((x - heroLayout.labelW) / heroLayout.cellW);
+      heroHoverIdx = Math.max(0, Math.min(heroLayout.maxLen - 1, idx));
+    } else {
+      heroHoverIdx = null;
+    }
+    drawHeroScope();
+  });
+
+  heroCanvas.addEventListener('pointerleave', () => {
+    heroHoverIdx = null;
+    drawHeroScope();
+  });
+
+  window.addEventListener('resize', drawHeroScope);
+  onThemeChange(drawHeroScope);
+}
+
+scopePauseBtn?.addEventListener('click', () => {
+  heroPaused = !heroPaused;
+  if (scopePauseLabel) scopePauseLabel.textContent = heroPaused ? 'Resume' : 'Pause';
+  scopeRecDot?.classList.toggle('paused', heroPaused);
+});
 
 /* ============================================================
-   CODE HIGHLIGHTER (lightweight, no external lib)
+   7. VERILOG / SV / UVM SYNTAX HIGHLIGHTER
    ============================================================ */
 const KEYWORDS = [
   'module','endmodule','input','output','inout','wire','reg','logic','parameter',
@@ -177,73 +582,122 @@ const KEYWORDS = [
   'endfunction','task','endtask','class','endclass','extends','virtual','interface',
   'endinterface','modport','typedef','struct','packed','enum','rand','constraint',
   'property','endproperty','assert','cover','disable','iff','import','export','new',
-  'super','this','forever','repeat','for','while','return','static','protected','local'
+  'super','this','forever','repeat','for','while','return','static','protected','local',
+  'bind','covergroup','endgroup','coverpoint','cross','bins','inside','dist','real'
 ];
-const TYPES = ['uvm_component','uvm_object','uvm_driver','uvm_monitor','uvm_scoreboard',
+const TYPES = [
+  'uvm_component','uvm_object','uvm_driver','uvm_monitor','uvm_scoreboard',
   'uvm_sequence','uvm_sequencer','uvm_sequence_item','uvm_test','uvm_env','uvm_agent',
   'uvm_analysis_port','uvm_analysis_imp','uvm_analysis_imp_push','uvm_analysis_imp_pop',
-  'uvm_phase','uvm_config_db'];
+  'uvm_phase','uvm_config_db'
+];
 
 function highlight(code) {
   let escaped = code
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-  // comments
   escaped = escaped.replace(/(\/\/.*$)/gm, '§CMT§$1§/CMT§');
-  // strings
   escaped = escaped.replace(/("(?:[^"\\]|\\.)*")/g, '§STR§$1§/STR§');
-  // numbers incl verilog sized literals
   escaped = escaped.replace(/\b(\d+'[bhdBHD][0-9a-fA-Fxz_]+|\d+\.\d+|\d+)\b/g, '§NUM§$1§/NUM§');
-  // uvm macros
   escaped = escaped.replace(/(`uvm_\w+)/g, '§FN§$1§/FN§');
-  // function-ish calls
   escaped = escaped.replace(/\b([a-zA-Z_]\w*)(?=\()/g, (m, p1) =>
     KEYWORDS.includes(p1) ? m : `§FN§${p1}§/FN§`);
-  // types
-  TYPES.forEach(t => {
+  TYPES.forEach((t) => {
     escaped = escaped.replace(new RegExp(`\\b${t}\\b`, 'g'), `§TYPE§${t}§/TYPE§`);
   });
-  // keywords
-  KEYWORDS.forEach(k => {
+  KEYWORDS.forEach((k) => {
     escaped = escaped.replace(new RegExp(`\\b${k}\\b`, 'g'), `§KW§${k}§/KW§`);
   });
 
-  escaped = escaped
+  return escaped
     .replace(/§CMT§/g, '<span class="tok-cmt">').replace(/§\/CMT§/g, '</span>')
     .replace(/§STR§/g, '<span class="tok-str">').replace(/§\/STR§/g, '</span>')
     .replace(/§NUM§/g, '<span class="tok-num">').replace(/§\/NUM§/g, '</span>')
     .replace(/§FN§/g, '<span class="tok-fn">').replace(/§\/FN§/g, '</span>')
     .replace(/§TYPE§/g, '<span class="tok-type">').replace(/§\/TYPE§/g, '</span>')
     .replace(/§KW§/g, '<span class="tok-kw">').replace(/§\/KW§/g, '</span>');
-
-  return escaped;
 }
 
 /* ============================================================
-   EXPLORER (signature interactive element)
+   8. SIGNATURE WAVEFORM EXPLORER (Sweep + Cursor Scrub + Copy)
    ============================================================ */
 const tabsEl = document.getElementById('explorer-tabs');
 const waveCanvas = document.getElementById('wave-canvas');
 const elTitle = document.getElementById('exp-title');
 const elTier = document.getElementById('exp-tier');
 const elBlurb = document.getElementById('exp-blurb');
-const elDecisionHead = document.getElementById('exp-decision-head');
 const elDecision = document.getElementById('exp-decision');
 const elConcepts = document.getElementById('exp-concepts');
 const elCode = document.getElementById('exp-code');
 const elFilename = document.getElementById('exp-filename');
+const elCursorBar = document.getElementById('wave-cursor-bar');
+const retriggerBtn = document.getElementById('exp-retrigger');
+const copyCodeBtn = document.getElementById('copy-code-btn');
 
-function renderExplorer(project) {
+let activeProject = PROJECTS[0];
+let explorerHoverIdx = null;
+let explorerLayout = { labelW: 94, cellW: 24, maxLen: 10 };
+let sweepRaf = null;
+let sweepProgress = 1;
+
+function updateExplorerCursorReadout() {
+  if (!elCursorBar || !activeProject) return;
+  if (explorerHoverIdx === null || explorerHoverIdx < 0 || explorerHoverIdx >= explorerLayout.maxLen) {
+    elCursorBar.innerHTML = '<span class="cursor-prompt">Move pointer across timing diagram to inspect cycle values</span>';
+    return;
+  }
+  const parsed = parseWaveCycles(activeProject.signals);
+  const pills = parsed.map((sig) => {
+    const v = sig.values[explorerHoverIdx] ?? '—';
+    return `<span class="cursor-pill"><strong>${sig.name}</strong>${v}</span>`;
+  });
+  elCursorBar.innerHTML = `<span class="cursor-pill"><strong>cycle</strong>#${explorerHoverIdx}</span>` + pills.join('');
+}
+
+function redrawExplorerWave() {
+  if (!waveCanvas || !activeProject) return;
+  const layout = renderWave(waveCanvas, activeProject.signals, {
+    labelW: 94,
+    phase: activeProject.phase,
+    progress: sweepProgress,
+    hoverIdx: explorerHoverIdx
+  });
+  if (layout) explorerLayout = layout;
+  updateExplorerCursorReadout();
+}
+
+function triggerWaveSweep() {
+  if (sweepRaf) cancelAnimationFrame(sweepRaf);
+  if (reduceMotion) {
+    sweepProgress = 1;
+    redrawExplorerWave();
+    return;
+  }
+  const start = performance.now();
+  const duration = 520;
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    sweepProgress = 1 - Math.pow(1 - t, 3);
+    redrawExplorerWave();
+    if (t < 1) sweepRaf = requestAnimationFrame(step);
+  }
+  sweepRaf = requestAnimationFrame(step);
+}
+
+function renderExplorer(project, animate = true) {
+  activeProject = project;
+  explorerHoverIdx = null;
   const meta = PHASE_META[project.phase];
   const ext = project.phase === 'verilog' ? '.v' : '.sv';
+
   elFilename.textContent = project.file ? project.file.split('/').pop() : project.id.replace(/-/g, '_') + ext;
   elTitle.textContent = project.title;
   elTier.textContent = `${meta.label} · ${project.tier}`;
+  elTier.style.color = meta.color;
   elBlurb.textContent = project.blurb;
   elDecision.textContent = project.decision;
-  elConcepts.innerHTML = project.concepts.map(c => `<span>${c}</span>`).join('');
+  elConcepts.innerHTML = project.concepts.map((c) => `<span>${c}</span>`).join('');
   elCode.innerHTML = highlight(project.code);
-  renderWave(waveCanvas, project.signals, { labelW: 92 });
 
   const sourceLink = document.getElementById('exp-source-link');
   if (sourceLink) {
@@ -255,87 +709,371 @@ function renderExplorer(project) {
     }
   }
 
-  tabsEl.querySelectorAll('.explorer-tab').forEach(t => {
-    t.classList.toggle('active', t.dataset.id === project.id);
-    if (t.dataset.id === project.id) {
-      t.style.setProperty('--tabcolor', meta.color);
-    }
+  tabsEl.querySelectorAll('.explorer-tab').forEach((t) => {
+    const isAct = t.dataset.id === project.id;
+    t.classList.toggle('active', isAct);
+    t.setAttribute('aria-selected', String(isAct));
   });
+
+  if (animate) triggerWaveSweep();
+  else {
+    sweepProgress = 1;
+    redrawExplorerWave();
+  }
 }
 
 function buildTabs() {
-  tabsEl.innerHTML = PROJECTS.map(p => {
+  tabsEl.innerHTML = PROJECTS.map((p) => {
     const meta = PHASE_META[p.phase];
-    return `<div class="explorer-tab" data-id="${p.id}" style="--tabcolor:${meta.color}">
-      <span class="tag" style="background:${meta.color}">${p.tier[0]}</span>
-      ${p.title}
-    </div>`;
+    return `<button type="button" role="tab" class="explorer-tab" data-id="${p.id}" style="--tabcolor:${meta.color}" aria-selected="false">
+      <span class="tag-dot" aria-hidden="true"></span>
+      <span>${p.title}</span>
+      <span class="tag-tier">${p.tier[0]}</span>
+    </button>`;
   }).join('');
 
-  tabsEl.querySelectorAll('.explorer-tab').forEach(tab => {
+  tabsEl.querySelectorAll('.explorer-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      const proj = PROJECTS.find(p => p.id === tab.dataset.id);
-      renderExplorer(proj);
+      const proj = PROJECTS.find((p) => p.id === tab.dataset.id);
+      if (proj) renderExplorer(proj, true);
     });
   });
 }
 
-buildTabs();
-renderExplorer(PROJECTS[0]);
-window.addEventListener('resize', () => {
-  const active = PROJECTS.find(p => p.id === tabsEl.querySelector('.active')?.dataset.id) || PROJECTS[0];
-  renderWave(waveCanvas, active.signals, { labelW: 92 });
+if (waveCanvas) {
+  waveCanvas.addEventListener('pointermove', (e) => {
+    const rect = waveCanvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    if (x >= explorerLayout.labelW) {
+      const idx = Math.floor((x - explorerLayout.labelW) / explorerLayout.cellW);
+      explorerHoverIdx = Math.max(0, Math.min(explorerLayout.maxLen - 1, idx));
+    } else {
+      explorerHoverIdx = null;
+    }
+    redrawExplorerWave();
+  });
+
+  waveCanvas.addEventListener('pointerleave', () => {
+    explorerHoverIdx = null;
+    redrawExplorerWave();
+  });
+}
+
+retriggerBtn?.addEventListener('click', () => triggerWaveSweep());
+
+copyCodeBtn?.addEventListener('click', async () => {
+  if (!activeProject) return;
+  try {
+    await navigator.clipboard.writeText(activeProject.code);
+    copyCodeBtn.textContent = 'Copied';
+    setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1400);
+  } catch (_) {
+    copyCodeBtn.textContent = 'Select code';
+    setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1400);
+  }
 });
 
+buildTabs();
+renderExplorer(PROJECTS[0], false);
+window.addEventListener('resize', () => redrawExplorerWave());
+onThemeChange(() => redrawExplorerWave());
+
 /* ============================================================
-   PROJECT GRID (renders all 9, click -> jump to explorer)
+   9. PROJECT GRID WITH MINI WAVEFORM SPARKLINES & PHASE FILTER
    ============================================================ */
 const gridEl = document.getElementById('project-grid');
+const filterWrap = document.getElementById('phase-filter');
 const FEATURED_ID = 'uvm-uart';
-gridEl.innerHTML = PROJECTS.map(p => {
-  const meta = PHASE_META[p.phase];
-  const featured = p.id === FEATURED_ID;
-  return `<div class="project-card${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color}">
-    <div class="project-card-top">
-      <span class="phase-tag" style="--cardcolor:${meta.color}">${meta.label}</span>
-      <span class="tier-tag">${featured ? 'Flagship · ' : ''}${p.tier}</span>
-    </div>
-    <h3>${p.title}</h3>
-    <p>${p.blurb}</p>
-    ${featured ? `<p class="featured-decision">${p.decision}</p>` : ''}
-    <span class="view-link">Open in Waveform Explorer &rarr;</span>
-  </div>`;
-}).join('');
 
-gridEl.querySelectorAll('.project-card').forEach(card => {
-  card.addEventListener('click', () => {
-    const proj = PROJECTS.find(p => p.id === card.dataset.id);
-    renderExplorer(proj);
-    document.getElementById('explorer').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    const tab = tabsEl.querySelector(`[data-id="${proj.id}"]`);
-    tab?.scrollIntoView({ behavior: 'smooth', inline: 'center' });
+function buildSparklineSvg(project) {
+  // Choose the most expressive non-clock signal with real transitions
+  const scoreSig = (s) => {
+    if (s.type === 'clk') return -1;
+    let flips = 0;
+    for (let i = 1; i < s.wave.length; i++) {
+      if (s.wave[i] !== '.' && s.wave[i] !== s.wave[i - 1]) flips++;
+    }
+    return flips + (s.type === 'bus' ? 0.5 : 0);
+  };
+  const sig = [...project.signals].sort((a, b) => scoreSig(b) - scoreSig(a))[0] || project.signals[0];
+  const wave = sig.wave;
+  const n = wave.length;
+  const w = 240;
+  const step = w / n;
+
+  if (sig.type === 'bus') {
+    let shapes = '';
+    let start = null;
+    const flush = (endX) => {
+      if (start === null) return;
+      const bw = endX - start;
+      const b = Math.min(4.5, bw * 0.25);
+      shapes += `<polygon points="${(start + b).toFixed(1)},4 ${(endX - b).toFixed(1)},4 ${endX.toFixed(1)},12 ${(endX - b).toFixed(1)},20 ${(start + b).toFixed(1)},20 ${start.toFixed(1)},12" fill="var(--cardcolor)" fill-opacity="0.14" stroke="var(--cardcolor)" stroke-width="1.4" stroke-opacity="0.88"/>`;
+    };
+    for (let i = 0; i < n; i++) {
+      const ch = wave[i];
+      const x = i * step;
+      if (ch === '.') continue;
+      if (ch === 'x' || ch === '0') {
+        flush(x);
+        start = null;
+        shapes += `<line x1="${x.toFixed(1)}" y1="12" x2="${(x + step).toFixed(1)}" y2="12" stroke="var(--cardcolor)" stroke-opacity="0.35" stroke-width="1.2"/>`;
+      } else {
+        flush(x);
+        start = x;
+      }
+    }
+    flush(w);
+    return `<svg viewBox="0 0 ${w} 24" preserveAspectRatio="none" aria-hidden="true">${shapes}</svg>`;
+  }
+
+  let d = '';
+  let prevY = 19;
+  for (let i = 0; i < n; i++) {
+    const ch = wave[i];
+    let y = prevY;
+    if (ch === '1') y = 4;
+    else if (ch === '0') y = 20;
+    else if (ch === 'x') y = 12;
+    const x = i * step;
+    if (i === 0) d += `M ${x.toFixed(1)} ${y}`;
+    else if (y !== prevY) d += ` L ${x.toFixed(1)} ${y}`;
+    d += ` L ${(x + step).toFixed(1)} ${y}`;
+    prevY = y;
+  }
+
+  return `<svg viewBox="0 0 ${w} 24" preserveAspectRatio="none" aria-hidden="true">
+    <path d="${d}" fill="none" stroke="var(--cardcolor)" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+  </svg>`;
+}
+
+function renderProjects(filterPhase = 'all') {
+  const list = filterPhase === 'all' ? PROJECTS : PROJECTS.filter((p) => p.phase === filterPhase);
+  gridEl.innerHTML = list.map((p) => {
+    const meta = PHASE_META[p.phase];
+    const featured = p.id === FEATURED_ID && filterPhase === 'all';
+    return `<article class="project-card glass glass-interactive${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color}" tabindex="0" role="button">
+      <div class="project-card-top">
+        <span class="phase-tag">${meta.label}</span>
+        <span class="tier-tag">${featured ? 'Flagship · ' : ''}${p.tier}</span>
+      </div>
+      <h3>${p.title}</h3>
+      <p>${p.blurb}</p>
+      <div class="card-sparkline">${buildSparklineSvg(p)}</div>
+      ${featured ? `
+        <p class="featured-decision">${p.decision}</p>
+        <div class="coverage-meter">
+          <span>Coverage target</span>
+          <div class="coverage-track"><div class="coverage-fill"></div></div>
+          <span>99.0%</span>
+        </div>
+      ` : ''}
+      <span class="view-link">Open in Waveform Explorer →</span>
+    </article>`;
+  }).join('');
+
+  bindGlassSpecular(gridEl);
+
+  gridEl.querySelectorAll('.project-card').forEach((card) => {
+    const openProj = () => {
+      const proj = PROJECTS.find((p) => p.id === card.dataset.id);
+      if (!proj) return;
+      renderExplorer(proj, true);
+      document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const tab = tabsEl.querySelector(`[data-id="${proj.id}"]`);
+      tab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    };
+    card.addEventListener('click', openProj);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openProj();
+      }
+    });
+  });
+}
+
+filterWrap?.querySelectorAll('.filter-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    filterWrap.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderProjects(btn.dataset.filter);
+  });
+});
+
+renderProjects('all');
+
+/* ============================================================
+   10. RV32I MINI DATAPATH INTERACTIVE STEPPER
+   ============================================================ */
+const RV_MODES = {
+  rtype: {
+    stages: ['pc', 'imem', 'reg', 'alu', 'wb'],
+    wires: ['w1', 'w2', 'w3', 'w5'],
+    inst: 'add rd, rs1, rs2',
+    ctrl: 'RegWrite=1 · ALUSrc=0 · MemRead=0 · ResultSrc=ALU'
+  },
+  load: {
+    stages: ['pc', 'imem', 'reg', 'alu', 'dmem', 'wb'],
+    wires: ['w1', 'w2', 'w3', 'w4', 'w5'],
+    inst: 'lw rd, imm(rs1)',
+    ctrl: 'RegWrite=1 · ALUSrc=1 · MemRead=1 · ResultSrc=DMEM'
+  },
+  store: {
+    stages: ['pc', 'imem', 'reg', 'alu', 'dmem'],
+    wires: ['w1', 'w2', 'w3', 'w4'],
+    inst: 'sw rs2, imm(rs1)',
+    ctrl: 'RegWrite=0 · ALUSrc=1 · MemWrite=1 · Bypass WB'
+  },
+  branch: {
+    stages: ['pc', 'imem', 'reg', 'alu'],
+    wires: ['w1', 'w2', 'w3'],
+    inst: 'beq rs1, rs2, label',
+    ctrl: 'Branch=1 · ZeroFlag→PCSrc · PC ← PC + imm'
+  }
+};
+
+const rvButtons = document.querySelectorAll('.rv-inst-btn');
+const rvStages = document.querySelectorAll('.rv-stage');
+const rvWires = document.querySelectorAll('.rv-wire');
+const rvDetail = document.getElementById('rv-detail');
+
+rvButtons.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = RV_MODES[btn.dataset.inst];
+    if (!mode) return;
+    rvButtons.forEach((b) => b.classList.toggle('active', b === btn));
+    rvStages.forEach((s) => s.classList.toggle('active', mode.stages.includes(s.dataset.stage)));
+    rvWires.forEach((w) => w.classList.toggle('active', mode.wires.includes(w.dataset.wire)));
+    if (rvDetail) {
+      rvDetail.innerHTML = `<code>${mode.inst}</code> — <span>${mode.ctrl}</span>`;
+    }
   });
 });
 
 /* ============================================================
-   REVEAL ON SCROLL (subtle, respects reduced motion)
+   11. INTERACTIVE UVM ARCHITECTURE INSPECTOR
    ============================================================ */
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ARCH_INFO = {
+  uvm_test: {
+    tag: 'uvm_test',
+    desc: 'Top-level test class that configures the environment via uvm_config_db, starts stimulus sequences, and controls run_phase completion with objections.',
+    project: 'uvm-uart'
+  },
+  uvm_env: {
+    tag: 'uvm_env',
+    desc: 'Container assembling active/passive agents, virtual sequencers, coverage collectors, and scoreboards during build_phase and connect_phase.',
+    project: 'uvm-fifo'
+  },
+  uvm_agent: {
+    tag: 'uvm_agent',
+    desc: 'Protocol-scoped verification unit encapsulating the sequencer, driver, and monitor so the entire interface can be reused across projects.',
+    project: 'uvm-fifo'
+  },
+  uvm_sequence: {
+    tag: 'uvm_sequence',
+    desc: 'Generates constrained-random transaction items (uvm_sequence_item) with weighted distributions — driving corner cases without hand-written directed tests.',
+    project: 'uvm-uart'
+  },
+  sequencer: {
+    tag: 'uvm_sequencer',
+    desc: 'Arbitrates stimulus streams from one or more sequences and hands transactions to the driver over TLM get_next_item / item_done handshakes.',
+    project: 'uvm-uart'
+  },
+  driver: {
+    tag: 'uvm_driver',
+    desc: 'Converts abstract transaction objects into cycle-accurate pin toggles on the virtual interface connected to the DUT.',
+    project: 'uvm-alu'
+  },
+  monitor: {
+    tag: 'uvm_monitor',
+    desc: 'Passively samples DUT pin activity on the virtual interface, reconstructs transactions, samples functional coverage, and broadcasts via analysis_port.',
+    project: 'uvm-uart'
+  },
+  scoreboard: {
+    tag: 'uvm_scoreboard',
+    desc: 'Runs an independent queue-based reference model subscribed to monitor analysis ports — flagging every mismatch automatically.',
+    project: 'uvm-alu'
+  },
+  dut: {
+    tag: 'DUT · RTL',
+    desc: 'The synthesizable Verilog/SystemVerilog hardware block under verification — connected exclusively through a virtual interface with zero TB hacks inside RTL.',
+    project: 'uart'
+  }
+};
+
+const archNodes = document.querySelectorAll('.arch-node');
+const archWires = document.querySelectorAll('.arch-wires .wire');
+const archTag = document.getElementById('arch-node-tag');
+const archDesc = document.getElementById('arch-node-desc');
+const archJumpBtn = document.getElementById('arch-jump-btn');
+
+function selectArchNode(nodeId) {
+  const info = ARCH_INFO[nodeId];
+  if (!info) return;
+  archNodes.forEach((n) => n.classList.toggle('active', n.dataset.node === nodeId));
+  archWires.forEach((w) => {
+    const linked = w.dataset.from === nodeId || w.dataset.to === nodeId;
+    w.classList.toggle('active', linked);
+  });
+  if (archTag) archTag.textContent = info.tag;
+  if (archDesc) archDesc.textContent = info.desc;
+  if (archJumpBtn) archJumpBtn.dataset.project = info.project;
+}
+
+archNodes.forEach((n) => {
+  n.addEventListener('click', () => selectArchNode(n.dataset.node));
+  n.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      selectArchNode(n.dataset.node);
+    }
+  });
+});
+
+archJumpBtn?.addEventListener('click', () => {
+  const proj = PROJECTS.find((p) => p.id === archJumpBtn.dataset.project);
+  if (!proj) return;
+  renderExplorer(proj, true);
+  document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const tab = tabsEl.querySelector(`[data-id="${proj.id}"]`);
+  tab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+});
+
+selectArchNode('uvm_test');
+
+/* ============================================================
+   12. COPY EMAIL + SCROLL REVEAL + YEAR
+   ============================================================ */
+const copyEmailBtn = document.getElementById('copy-email-btn');
+const copyEmailText = document.getElementById('copy-email-text');
+copyEmailBtn?.addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText('adarshkumar.ak84@gmail.com');
+    if (copyEmailText) copyEmailText.textContent = 'Copied!';
+    setTimeout(() => { if (copyEmailText) copyEmailText.textContent = 'Copy'; }, 1600);
+  } catch (_) {}
+});
+
+const yearEl = document.getElementById('year');
+if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
 if (!reduceMotion && 'IntersectionObserver' in window) {
   const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => {
+    entries.forEach((e) => {
       if (e.isIntersecting) {
-        e.target.style.transition = 'opacity .6s ease, transform .6s ease';
-        e.target.style.opacity = 1;
-        e.target.style.transform = 'translateY(0)';
+        e.target.classList.remove('pending');
+        e.target.classList.add('visible');
         io.unobserve(e.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0.08 });
 
-  document.querySelectorAll('.reveal').forEach(el => {
-    el.style.opacity = 0;
-    el.style.transform = 'translateY(18px)';
-    io.observe(el);
+  document.querySelectorAll('.reveal').forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top > window.innerHeight * 0.92) {
+      el.classList.add('pending');
+      io.observe(el);
+    }
   });
 }
