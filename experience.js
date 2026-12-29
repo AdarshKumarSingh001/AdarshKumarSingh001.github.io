@@ -519,17 +519,10 @@
   })();
 
   /* ============================================================
-     3. LEAVE A MARK: WAFER WALL
-     ------------------------------------------------------------
-     Works immediately in local mode (localStorage). To share marks
-     across all visitors on GitHub Pages, create a free Firebase
-     Firestore project and fill in WALL_CONFIG below (no SDK needed).
+     3. LEAVE A MARK: WAFER WALL (Firebase Auth + Firestore)
+     Connected to portfolio-wafer-db via wafer-firebase.js.
+     Publicly readable without login; Google Sign-In on pin.
      ============================================================ */
-  const WALL_CONFIG = {
-    firebaseProjectId: '',
-    firebaseApiKey: ''
-  };
-
   (function wall() {
     const grid = document.getElementById('wall-grid');
     if (!grid) return;
@@ -541,13 +534,15 @@
     const noteCount = document.getElementById('mark-note-count');
     const errEl = document.getElementById('mark-error');
     const submitBtn = document.getElementById('mark-submit');
+    const authText = document.getElementById('mark-auth-text');
+    const authBtn = document.getElementById('mark-auth-btn');
     const countEl = document.getElementById('wall-count');
     const latestEl = document.getElementById('wall-latest');
     const modeEl = document.getElementById('wall-mode');
     const pad = document.getElementById('mark-pad');
     const pctx = pad.getContext('2d');
 
-    /* Generate two authentic hand-drawn hardware doodles by Adarsh so the wall looks alive immediately */
+    /* Two authentic hand-drawn hardware doodles by Adarsh so the wall looks alive immediately */
     function makeDoodle(drawFn) {
       const c = document.createElement('canvas');
       c.width = 560; c.height = 340;
@@ -560,34 +555,28 @@
     }
 
     const DOODLE_DFF = makeDoodle((g) => {
-      // Hand-drawn D Flip-Flop & rising clock edge
       g.strokeStyle = '#18181c'; g.lineWidth = 4.2;
       g.beginPath();
       g.moveTo(192, 66); g.lineTo(366, 62); g.lineTo(368, 256); g.lineTo(188, 260); g.closePath();
       g.stroke();
-      // Input/output pins
       g.beginPath();
       g.moveTo(108, 114); g.lineTo(190, 114);
       g.moveTo(108, 214); g.lineTo(190, 214);
       g.moveTo(368, 114); g.lineTo(454, 114);
       g.moveTo(368, 214); g.lineTo(454, 214);
       g.stroke();
-      // Clock triangle
       g.strokeStyle = '#e8590c'; g.lineWidth = 4;
       g.beginPath(); g.moveTo(190, 198); g.lineTo(222, 214); g.lineTo(190, 230); g.stroke();
-      // Labels
       g.fillStyle = '#18181c'; g.font = '600 32px "IBM Plex Mono", monospace';
       g.fillText('D', 208, 126);
       g.fillText('Q', 324, 126);
       g.fillText('Q̅', 322, 226);
       g.fillStyle = '#e8590c'; g.font = '600 22px "IBM Plex Mono", monospace';
       g.fillText('@(posedge clk)', 176, 306);
-      // Tiny rising edge arrow on left
       g.beginPath(); g.moveTo(64, 228); g.lineTo(82, 228); g.lineTo(82, 194); g.lineTo(100, 194); g.stroke();
     });
 
     const DOODLE_CHIP = makeDoodle((g) => {
-      // Smiling little IC chip with "0ns slack!"
       g.strokeStyle = '#e8590c'; g.lineWidth = 4;
       for (let i = 0; i < 4; i++) {
         const p = 212 + i * 44;
@@ -603,7 +592,6 @@
       g.beginPath();
       g.roundRect(184, 96, 192, 134, 18);
       g.stroke();
-      // Cute smiling face
       g.fillStyle = '#18181c';
       g.beginPath(); g.arc(246, 150, 7, 0, Math.PI * 2); g.fill();
       g.beginPath(); g.arc(314, 150, 7, 0, Math.PI * 2); g.fill();
@@ -634,62 +622,64 @@
       }
     ];
 
-    /* ---------- Storage adapters ---------- */
-    const remote = !!(WALL_CONFIG.firebaseProjectId && WALL_CONFIG.firebaseApiKey);
-    const FS_BASE = remote
-      ? `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(WALL_CONFIG.firebaseProjectId)}/databases/(default)/documents/marks`
-      : '';
-    const LS_KEY = 'aks-wafer-marks';
-
-    const store = remote ? {
-      async list() {
-        const res = await fetch(`${FS_BASE}?key=${WALL_CONFIG.firebaseApiKey}&pageSize=200&orderBy=createdAt%20desc`);
-        if (!res.ok) throw new Error('load failed');
-        const json = await res.json();
-        return (json.documents || []).map((doc) => {
-          const f = doc.fields || {};
-          return {
-            id: doc.name.split('/').pop(),
-            kind: f.kind?.stringValue || 'note',
-            name: f.name?.stringValue || 'anon',
-            text: f.text?.stringValue || '',
-            image: f.image?.stringValue || '',
-            createdAt: f.createdAt?.timestampValue || doc.createTime
-          };
-        });
-      },
-      async add(m) {
-        const fields = {
-          kind: { stringValue: m.kind }, name: { stringValue: m.name },
-          createdAt: { timestampValue: m.createdAt }
-        };
-        if (m.text) fields.text = { stringValue: m.text };
-        if (m.image) fields.image = { stringValue: m.image };
-        const res = await fetch(`${FS_BASE}?key=${WALL_CONFIG.firebaseApiKey}`, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields })
-        });
-        if (!res.ok) throw new Error('save failed');
-        const doc = await res.json();
-        return { ...m, id: doc.name.split('/').pop() };
-      }
-    } : {
-      async list() {
-        try { return JSON.parse(localStorage.getItem(LS_KEY) || '[]'); } catch (_) { return []; }
-      },
-      async add(m) {
-        const all = await this.list();
-        const rec = { ...m, id: `local-${Date.now().toString(36)}` };
-        all.unshift(rec);
-        try { localStorage.setItem(LS_KEY, JSON.stringify(all.slice(0, 60))); } catch (_) { throw new Error('Storage is full in this browser.'); }
-        return rec;
-      }
-    };
-
     const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
     const fmtDate = (iso) => {
       const d = new Date(iso);
       return isNaN(d) ? '' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
     };
+
+    let fb = null;
+    let liveReady = false;
+    let marks = [];
+    let currentUser = null;
+
+    function showAuthError(err) {
+      const code = err && err.code ? String(err.code) : '';
+      const msg = err && err.message ? String(err.message) : 'Could not complete sign-in.';
+      errEl.textContent = '';
+      const isPopupIssue =
+        window.self !== window.top ||
+        code === 'auth/popup-blocked' ||
+        code === 'auth/popup-closed-by-user' ||
+        code === 'auth/cancelled-popup-request' ||
+        code === 'auth/unauthorized-domain';
+      if (isPopupIssue) {
+        const span = document.createElement('span');
+        span.textContent = code === 'auth/popup-closed-by-user'
+          ? 'Sign-in window closed before completing.'
+          : 'Browser blocked the sign-in popup.';
+        const a = document.createElement('a');
+        a.href = window.location.href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'Open in Browser to Sign In';
+        errEl.append(span, a);
+      } else {
+        errEl.textContent = msg;
+      }
+    }
+
+    function updateAuthUI() {
+      if (!authText || !authBtn) return;
+      if (currentUser) {
+        const label = currentUser.displayName || currentUser.email || 'Signed in';
+        authText.textContent = `Signed in as ${label}`;
+        authBtn.textContent = 'Sign out';
+        if (!nameIn.value.trim() && currentUser.displayName) {
+          nameIn.value = currentUser.displayName.slice(0, 32);
+        }
+        submitBtn.textContent = 'Pin it';
+      } else {
+        authText.textContent = 'Sign in with Google when you pin — keeps the wafer spam-free.';
+        authBtn.textContent = 'Sign in with Google';
+        submitBtn.textContent = 'Sign in & Pin';
+      }
+    }
+
+    function canDelete(m) {
+      if (m.owner || !fb || !currentUser) return false;
+      return m.authorUid === currentUser.uid || fb.isAdmin(currentUser);
+    }
 
     function markEl(m) {
       const h = hash(m.id + m.name);
@@ -698,6 +688,21 @@
       el.style.setProperty('--tilt', `${((h % 260) / 100 - 1.3).toFixed(2)}deg`);
       const pin = document.createElement('span'); pin.className = 'mark-pin'; pin.setAttribute('aria-hidden', 'true');
       el.appendChild(pin);
+
+      if (canDelete(m)) {
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'mark-del';
+        del.setAttribute('aria-label', 'Remove mark');
+        del.title = 'Remove mark';
+        del.textContent = '×';
+        del.addEventListener('click', async () => {
+          del.disabled = true;
+          try { await fb.deleteMark(m.id); } catch (_) { del.disabled = false; }
+        });
+        el.appendChild(del);
+      }
+
       if (m.kind === 'draw' && m.image && /^data:image\/(png|webp|jpeg);base64,/.test(m.image)) {
         const paper = document.createElement('div'); paper.className = 'mark-paper';
         const img = document.createElement('img'); img.src = m.image; img.alt = `Drawing by ${m.name}`; img.loading = 'lazy';
@@ -727,7 +732,6 @@
       return btn;
     }
 
-    let marks = [];
     function render() {
       grid.textContent = '';
       const all = [...marks, ...SEED_MARKS];
@@ -739,10 +743,54 @@
       grid.appendChild(ghostEl());
       countEl.textContent = `${all.length} ${all.length === 1 ? 'mark' : 'marks'}`;
       latestEl.textContent = marks.length ? `latest ${fmtDate(marks[0].createdAt)}` : 'be the next one';
-      modeEl.textContent = remote ? 'Live' : 'Saved in this browser';
-      modeEl.classList.toggle('local', !remote);
+      modeEl.textContent = liveReady ? 'Live · Firestore' : 'Connecting…';
+      modeEl.classList.toggle('local', !liveReady);
     }
-    store.list().then((list) => { marks = list; render(); }).catch(() => { marks = []; render(); });
+
+    function attachFirebase(api) {
+      if (fb) return;
+      fb = api;
+      fb.onAuth((user) => {
+        currentUser = user;
+        updateAuthUI();
+        render();
+      });
+      fb.subscribe(
+        (list) => {
+          marks = list;
+          liveReady = true;
+          render();
+        },
+        () => {
+          liveReady = false;
+          modeEl.textContent = 'Offline';
+          modeEl.classList.add('local');
+        }
+      );
+    }
+
+    render();
+    updateAuthUI();
+    if (window.__waferFirebase) attachFirebase(window.__waferFirebase);
+    else window.addEventListener('wafer:firebase-ready', (e) => attachFirebase(e.detail), { once: true });
+    window.addEventListener('wafer:firebase-error', () => {
+      modeEl.textContent = 'Unavailable';
+      modeEl.classList.add('local');
+    }, { once: true });
+
+    authBtn?.addEventListener('click', async () => {
+      errEl.textContent = '';
+      if (!fb) { errEl.textContent = 'Still connecting to Firebase — try again in a moment.'; return; }
+      authBtn.disabled = true;
+      try {
+        if (currentUser) await fb.signOut();
+        else await fb.signIn();
+      } catch (err) {
+        showAuthError(err);
+      } finally {
+        authBtn.disabled = false;
+      }
+    });
 
     /* ---------- Dialog & smooth quadratic drawing pad ---------- */
     let mode = 'note';
@@ -816,7 +864,10 @@
 
     function openDialog() {
       errEl.textContent = '';
-      try { nameIn.value = localStorage.getItem('aks-wafer-name') || nameIn.value; } catch (_) {}
+      if (!nameIn.value.trim() && currentUser?.displayName) {
+        nameIn.value = currentUser.displayName.slice(0, 32);
+      }
+      updateAuthUI();
       paintPad();
       if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
       setTimeout(() => (nameIn.value ? (mode === 'note' ? noteIn : pad) : nameIn).focus(), 50);
@@ -830,38 +881,39 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       errEl.textContent = '';
+      if (!fb) { errEl.textContent = 'Still connecting to Firestore — try again in a second.'; return; }
+
       const name = nameIn.value.trim().slice(0, 32);
       if (!name) { errEl.textContent = 'Add a name so people know who left it.'; nameIn.focus(); return; }
-      let lastAt = 0;
-      try { lastAt = Number(localStorage.getItem('aks-wafer-last') || 0); } catch (_) {}
-      if (Date.now() - lastAt < 15000) { errEl.textContent = 'Give the clock a few seconds before pinning another.'; return; }
 
-      const m = { name, kind: mode, createdAt: new Date().toISOString() };
+      const payload = { name, kind: mode };
       if (mode === 'note') {
-        m.text = noteIn.value.trim().slice(0, 160);
-        if (!m.text) { errEl.textContent = 'Write a line first.'; noteIn.focus(); return; }
+        payload.text = noteIn.value.trim().slice(0, 160);
+        if (!payload.text) { errEl.textContent = 'Write a line first.'; noteIn.focus(); return; }
       } else {
         if (!strokes.length) { errEl.textContent = 'Draw something first.'; return; }
-        let url = pad.toDataURL('image/webp', 0.84);
-        if (!url.startsWith('data:image/webp')) url = pad.toDataURL('image/jpeg', 0.86);
-        m.image = url;
+        let url = pad.toDataURL('image/webp', 0.80);
+        if (!url.startsWith('data:image/webp')) url = pad.toDataURL('image/jpeg', 0.82);
+        if (url.length > 180000) url = pad.toDataURL('image/jpeg', 0.65);
+        payload.image = url;
       }
-      submitBtn.disabled = true; submitBtn.textContent = 'Pinning...';
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = currentUser ? 'Pinning…' : 'Signing in…';
       try {
-        const saved = await store.add(m);
-        marks.unshift(saved);
-        render();
-        try {
-          localStorage.setItem('aks-wafer-name', name);
-          localStorage.setItem('aks-wafer-last', String(Date.now()));
-        } catch (_) {}
+        await fb.addMark(payload);
         noteIn.value = ''; noteCount.textContent = '0 / 160'; strokes = [];
         closeDialog();
         grid.firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
-        errEl.textContent = err.message === 'save failed' ? 'Could not pin that right now. Try again in a moment.' : err.message;
+        if (err && err.code && String(err.code).startsWith('auth/')) {
+          showAuthError(err);
+        } else {
+          errEl.textContent = err && err.message ? err.message : 'Could not pin that right now. Try again in a moment.';
+        }
       } finally {
-        submitBtn.disabled = false; submitBtn.textContent = 'Pin it';
+        submitBtn.disabled = false;
+        updateAuthUI();
       }
     });
   })();

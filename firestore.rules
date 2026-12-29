@@ -1,0 +1,77 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection marks (ID: auto-generated) ->
+//   authorUid: string (required, immutable, == request.auth.uid, size 1..128)
+//   name:      string (required, size 1..32, public non-PII display name)
+//   kind:      string (required, 'note' | 'draw')
+//   text:      string (required iff kind == 'note', size 1..160; absent for 'draw')
+//   image:     string (required iff kind == 'draw', base64 data:image/(webp|png|jpeg), size 32..180000; absent for 'note')
+//   createdAt: timestamp (required, immutable, == request.time on create)
+//
+// Access Matrix:
+// Collection marks ->
+//   get/list: public (portfolio visitor wall is intentionally public & PII-free)
+//   create:   authenticated user (authorUid == request.auth.uid, createdAt == request.time, valid schema)
+//   update:   none (marks are immutable once pinned)
+//   delete:   author (resource.data.authorUid == request.auth.uid) or verified admin (adarshkumar.ak84@gmail.com)
+// All other paths -> denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated()
+        && request.auth.token.email == 'adarshkumar.ak84@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidNoteMark(data) {
+      return data.kind == 'note'
+        && data.keys().hasAll(['authorUid', 'name', 'kind', 'text', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'name', 'kind', 'text', 'createdAt'])
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 160;
+    }
+
+    function isValidDrawMark(data) {
+      return data.kind == 'draw'
+        && data.keys().hasAll(['authorUid', 'name', 'kind', 'image', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'name', 'kind', 'image', 'createdAt'])
+        && data.image is string
+        && data.image.size() >= 32
+        && data.image.size() <= 180000
+        && data.image.matches('^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$');
+    }
+
+    function isValidMark(data) {
+      return data.authorUid is string
+        && data.authorUid.size() >= 1
+        && data.authorUid.size() <= 128
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 32
+        && data.createdAt is timestamp
+        && (isValidNoteMark(data) || isValidDrawMark(data));
+    }
+
+    match /marks/{markId} {
+      allow get, list: if true;
+      allow create: if isAuthenticated()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && isValidMark(request.resource.data);
+      allow update: if false;
+      allow delete: if isAuthenticated()
+        && (resource.data.authorUid == request.auth.uid || isAdmin());
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

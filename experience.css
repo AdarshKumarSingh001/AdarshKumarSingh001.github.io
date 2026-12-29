@@ -804,3 +804,53 @@ html.booting .boot.gone { display: none; }
   .boot-die { font-size: 11.5px; letter-spacing: 0.26em; }
   .mark-form { padding: 18px; }
 }
+
+/* Firebase Auth bar inside Leave a mark dialog + author/admin delete button */
+.mark-auth-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 13px;
+  border-radius: 12px;
+  background: var(--well-bg);
+  border: 0.5px solid var(--well-border);
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+.mark-auth-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mark-auth-btn {
+  flex: none;
+  border: 0.5px solid var(--control-border);
+  background: var(--control-bg);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+.mark-auth-btn:hover { border-color: rgba(255, 138, 61, 0.55); color: var(--accent); }
+.mark-error a { color: var(--accent); text-decoration: underline; margin-left: 6px; }
+
+.mark-del {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 3;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 0.5px solid var(--surface-border);
+  background: var(--bg-base);
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.mark:hover .mark-del,
+.mark-del:focus-visible { opacity: 1; }
+.mark-del:hover { color: var(--phase-alert); border-color: rgba(255, 105, 97, 0.55); }

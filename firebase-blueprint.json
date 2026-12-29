@@ -1,0 +1,49 @@
+{
+  "entities": {
+    "WaferMark": {
+      "title": "Wafer Mark",
+      "description": "A public guestbook note or hand-drawn doodle pinned to the portfolio visitor wall.",
+      "type": "object",
+      "properties": {
+        "authorUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the signed-in visitor who pinned the mark (immutable).",
+          "maxLength": 128
+        },
+        "name": {
+          "type": "string",
+          "description": "Public display name shown under the pinned mark.",
+          "maxLength": 32
+        },
+        "kind": {
+          "type": "string",
+          "description": "Mark type: either 'note' (text) or 'draw' (base64 image doodle).",
+          "pattern": "^(note|draw)$"
+        },
+        "text": {
+          "type": "string",
+          "description": "Short written note (present only when kind is 'note').",
+          "maxLength": 160
+        },
+        "image": {
+          "type": "string",
+          "description": "Compressed data URL of the hand-drawn doodle (present only when kind is 'draw').",
+          "maxLength": 180000,
+          "pattern": "^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Firestore server timestamp recorded when the mark was pinned (immutable)."
+        }
+      },
+      "required": ["authorUid", "name", "kind", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/marks/{markId}": {
+      "schema": "WaferMark",
+      "description": "Public portfolio visitor wall marks. Publicly readable without login; authenticated Google Sign-In required to pin; immutable once created; deletable only by author or site owner."
+    }
+  }
+}

@@ -1255,7 +1255,7 @@
           <div class="wall-head-copy">
             <p class="wall-kicker">the wafer remembers <svg viewBox="0 0 40 10" width="34" height="9" aria-hidden="true"><path d="M1 6c5-6 9 4 14-1s9-4 13 0 8 1 11-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></p>
             <h2 class="wall-title">Marks left on <em>the wafer.</em></h2>
-            <p class="wall-lead">Notes and doodles from people passing through. Write a line or draw one, and pin it here for good.</p>
+            <p class="wall-lead">Notes and doodles from people passing through. Sign in with Google, write a line or draw one, and pin it here for good.</p>
             <p class="wall-meta"><span id="wall-count">0 marks</span><span class="wall-meta-sep">·</span><span id="wall-latest">be the first</span><span class="wall-mode" id="wall-mode"></span></p>
           </div>
           <div class="wall-cta">
@@ -1308,6 +1308,10 @@
               </div>
             </div>
           </div>
+          <div class="mark-auth-bar" id="mark-auth-bar">
+            <span class="mark-auth-text" id="mark-auth-text">Sign in with Google when you pin — keeps the wafer spam-free.</span>
+            <button type="button" class="mark-auth-btn" id="mark-auth-btn">Sign in</button>
+          </div>
           <p class="mark-error" id="mark-error" role="alert"></p>
           <div class="mark-form-foot">
             <button type="button" class="btn btn-secondary" id="mark-cancel">Cancel</button>
@@ -1341,6 +1345,7 @@
 
   <script src="data.js"></script>
   <script src="script.js"></script>
+  <script type="module" src="wafer-firebase.js"></script>
   <script src="experience.js"></script>
 </body>
 </html>
