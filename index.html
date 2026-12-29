@@ -14,6 +14,82 @@
 <body>
   <!-- Subtle atmospheric studio refraction behind the Liquid Glass surfaces -->
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Right-Edge Magnetic Vernier Ruler Navigation (Desktop >= 1320px) -->
+  <aside class="vernier-nav" id="vernier-nav" aria-label="Section ruler navigation">
+    <div class="vernier-track" id="vernier-track">
+      <div class="vernier-group" data-target="about">
+        <a href="#about" class="vernier-major" data-section="about">
+          <span class="vernier-label">About</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="experience">
+        <a href="#experience" class="vernier-major" data-section="experience">
+          <span class="vernier-label">Experience</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="education">
+        <a href="#education" class="vernier-major" data-section="education">
+          <span class="vernier-label">Education</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="explorer">
+        <a href="#explorer" class="vernier-major" data-section="explorer">
+          <span class="vernier-label">Waveforms</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="projects">
+        <a href="#projects" class="vernier-major" data-section="projects">
+          <span class="vernier-label">Projects</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="capstone">
+        <a href="#capstone" class="vernier-major" data-section="capstone">
+          <span class="vernier-label">Systems</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="achievements">
+        <a href="#achievements" class="vernier-major" data-section="achievements">
+          <span class="vernier-label">Achievements</span>
+          <span class="vernier-tick major"></span>
+        </a>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+        <span class="vernier-tick minor"></span>
+      </div>
+      <div class="vernier-group" data-target="contact">
+        <a href="#contact" class="vernier-major" data-section="contact">
+          <span class="vernier-label">Contact</span>
+          <span class="vernier-tick major"></span>
+        </a>
+      </div>
+    </div>
+  </aside>
 
   <!-- Floating Apple Liquid Glass Navigation Capsule -->
   <nav class="nav-shell" aria-label="Primary navigation">
@@ -32,7 +108,8 @@
       <ul class="nav-links" id="nav-links">
         <li class="nav-indicator" id="nav-indicator" aria-hidden="true"></li>
         <li><a href="#about" data-section="about">About</a></li>
-        <li><a href="#skills" data-section="skills">Skills</a></li>
+        <li><a href="#experience" data-section="experience">Experience</a></li>
+        <li><a href="#education" data-section="education">Education</a></li>
         <li><a href="#explorer" data-section="explorer">Waveforms</a></li>
         <li><a href="#projects" data-section="projects">Projects</a></li>
         <li><a href="#capstone" data-section="capstone">Systems</a></li>
@@ -67,11 +144,13 @@
     <!-- Mobile Liquid Glass Menu Sheet -->
     <div class="mobile-drawer liquid-glass" id="mobile-drawer" aria-hidden="true">
       <a href="#about">About</a>
-      <a href="#skills">Skills</a>
+      <a href="#experience">Experience &amp; Roles</a>
+      <a href="#education">Education</a>
+      <a href="#skills">Skills &amp; EDA Stack</a>
       <a href="#explorer">Waveform Explorer</a>
       <a href="#projects">Projects</a>
       <a href="#capstone">Flagship Systems</a>
-      <a href="#architecture">UVM Architecture</a>
+      <a href="#achievements">Achievements</a>
       <a href="#contact" class="mobile-drawer-cta">Contact</a>
     </div>
   </nav>
@@ -83,40 +162,42 @@
     <header class="hero" id="top">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="hero-profile surface-card">
+          <div class="hero-profile surface-card hero-anim" style="--d:0ms">
             <div class="hero-avatar-frame">
               <img src="assets/portrait-blazer.jpg" alt="Adarsh Kumar Singh in a navy blazer" width="84" height="100" fetchpriority="high" decoding="async">
             </div>
             <div class="hero-profile-meta">
               <strong class="hero-name">Adarsh Kumar Singh</strong>
-              <span class="hero-org">M.Tech ECE, IIIT Allahabad</span>
-              <span class="hero-avail">Open to VLSI Design &amp; Verification roles</span>
+              <span class="hero-org">M.Tech ECE, IIIT Allahabad · CGPA 8.54</span>
+              <span class="hero-avail">Placement Coordinator (ECE) · VLSI Design &amp; Verification</span>
             </div>
           </div>
 
-          <h1>
+          <h1 class="hero-anim" style="--d:70ms">
             Designing and verifying digital hardware, from gate to signoff.
           </h1>
 
-          <p class="lead">
+          <p class="lead hero-anim" style="--d:140ms">
             I write synthesizable RTL and build self-checking testbenches to catch edge cases early:
-            <strong>Verilog</strong> for core hardware, <strong>SystemVerilog</strong> for interfaces and assertions,
-            and <strong>UVM</strong> when a verification environment needs to scale.
+            <span class="domain-token" data-tone="verilog">Verilog</span> for core hardware,
+            <span class="domain-token" data-tone="sv">SystemVerilog</span> for interfaces and SVA assertions,
+            <span class="domain-token" data-tone="uvm">UVM</span> for scalable closure, and
+            <span class="domain-token" data-tone="pass">SV-RNM</span> for mixed-signal verification.
           </p>
 
-          <div class="hero-actions">
+          <div class="hero-actions hero-anim" style="--d:210ms">
             <a href="#explorer" class="btn btn-primary">Open Waveform Explorer</a>
             <a href="#projects" class="btn btn-secondary">Browse 10 projects</a>
           </div>
 
-          <div class="hero-metrics">
+          <div class="hero-metrics hero-anim" style="--d:280ms">
             <div class="metric-chip surface-subtle">
               <span class="metric-val">10</span>
               <span class="metric-lbl">RTL &amp; TB builds</span>
             </div>
             <div class="metric-chip surface-subtle">
-              <span class="metric-val">37</span>
-              <span class="metric-lbl">Verified concepts</span>
+              <span class="metric-val">8.54</span>
+              <span class="metric-lbl">M.Tech CGPA (IIITA)</span>
             </div>
             <div class="metric-chip surface-subtle">
               <span class="metric-val">2</span>
@@ -126,7 +207,7 @@
         </div>
 
         <!-- Apple Liquid Glass Live Logic Analyzer -->
-        <div class="hero-scope liquid-glass glass-interactive" id="hero-scope-card">
+        <div class="hero-scope liquid-glass glass-interactive hero-anim" style="--d:160ms" id="hero-scope-card">
           <div class="scope-topbar">
             <div class="scope-status">
               <span class="rec-indicator" id="scope-rec-dot" aria-hidden="true"></span>
@@ -194,7 +275,7 @@
             </aside>
 
             <figure class="about-photo-card">
-              <img src="assets/candid-drive.jpg" alt="Adarsh Kumar Singh on a golden-hour drive" width="1179" height="1544" loading="lazy" decoding="async">
+              <img src="assets/candid-drive.jpg" alt="Adarsh Kumar Singh on a golden-hour drive" width="1179" height="1544" decoding="async">
               <figcaption>
                 <span>Off the bench</span>
                 <small>IIIT Allahabad, placement coordination &amp; weekend drives</small>
@@ -202,8 +283,8 @@
             </figure>
           </div>
 
-          <div class="arc-column">
-            <div class="arc-step surface-card" style="--step-color:var(--phase-verilog)">
+          <div class="arc-column stagger-group">
+            <div class="arc-step surface-card stagger-item" style="--step-color:var(--phase-verilog);--i:0">
               <div class="arc-step-head">
                 <span class="arc-num">01</span>
                 <h3>Verilog</h3>
@@ -215,7 +296,7 @@
               </p>
             </div>
 
-            <div class="arc-step surface-card" style="--step-color:var(--phase-sv)">
+            <div class="arc-step surface-card stagger-item" style="--step-color:var(--phase-sv);--i:1">
               <div class="arc-step-head">
                 <span class="arc-num">02</span>
                 <h3>SystemVerilog</h3>
@@ -227,21 +308,329 @@
               </p>
             </div>
 
-            <div class="arc-step surface-card" style="--step-color:var(--phase-uvm)">
+            <div class="arc-step surface-card stagger-item" style="--step-color:var(--phase-uvm);--i:2">
               <div class="arc-step-head">
                 <span class="arc-num">03</span>
-                <h3>UVM</h3>
+                <h3>UVM &amp; SV-RNM</h3>
                 <span class="arc-badge">Scalable closure</span>
               </div>
               <p>
                 Reusable team-scale testbenches built from drivers, monitors, reference-model
-                scoreboards, sequences, and coverage-driven test closure.
+                scoreboards, mixed-signal SV-RNM models, and coverage-driven closure.
               </p>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
+
+    <!-- ============================================================
+         EXPERIENCE & POSITIONS OF RESPONSIBILITY (Interactive Master-Detail)
+         ============================================================ -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Experience &amp; roles</p>
+            <h2 class="display-heading">Experience and Responsibility</h2>
+          </div>
+          <p>
+            Industry production discipline, hands-on Verilog internship work, and semiconductor
+            placement leadership at IIIT Allahabad. Select a role to inspect impact.
+          </p>
+        </div>
+
+        <div class="exp-shell reveal">
+          <div class="exp-rail" id="exp-rail" role="tablist" aria-label="Experience and positions of responsibility">
+            <div class="exp-rail-indicator" id="exp-rail-indicator" aria-hidden="true"></div>
+
+            <button type="button" class="exp-tab active" role="tab" aria-selected="true" data-role="placement" id="exp-tab-placement" aria-controls="exp-panel">
+              <span class="exp-tab-icon" style="--tone:var(--accent)">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M13.5 16v-1.2a2.8 2.8 0 0 0-2.8-2.8H6.3a2.8 2.8 0 0 0-2.8 2.8V16"/>
+                  <circle cx="8.5" cy="6.8" r="2.7"/>
+                  <path d="M16.5 16v-1a2.6 2.6 0 0 0-1.8-2.5M13.2 4.3a2.6 2.6 0 0 1 0 5"/>
+                </svg>
+              </span>
+              <span class="exp-tab-meta">
+                <strong>Placement Coordinator, M.Tech ECE</strong>
+                <small>IIIT Allahabad · Mar 2026 to Present</small>
+              </span>
+            </button>
+
+            <button type="button" class="exp-tab" role="tab" aria-selected="false" data-role="hcl" id="exp-tab-hcl" aria-controls="exp-panel">
+              <span class="exp-tab-icon" style="--tone:var(--phase-sv)">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <ellipse cx="10" cy="5.2" rx="6" ry="2.4"/>
+                  <path d="M4 5.2v9.6c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4V5.2"/>
+                  <path d="M4 10c0 1.3 2.7 2.4 6 2.4s6-1.1 6-2.4"/>
+                </svg>
+              </span>
+              <span class="exp-tab-meta">
+                <strong>Graduate Engineer Trainee (DBA)</strong>
+                <small>HCL Tech, Noida · Sep 2023 to Nov 2024</small>
+              </span>
+            </button>
+
+            <button type="button" class="exp-tab" role="tab" aria-selected="false" data-role="nielit" id="exp-tab-nielit" aria-controls="exp-panel">
+              <span class="exp-tab-icon" style="--tone:var(--phase-verilog)">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="5" y="5" width="10" height="10" rx="2"/>
+                  <path d="M8 2v3M12 2v3M8 15v3M12 15v3M2 8h3M2 12h3M15 8h3M15 12h3"/>
+                </svg>
+              </span>
+              <span class="exp-tab-meta">
+                <strong>VLSI Design Intern (Verilog)</strong>
+                <small>NIELIT, Haridwar · Dec 2020 to Jan 2021</small>
+              </span>
+            </button>
+
+            <button type="button" class="exp-tab" role="tab" aria-selected="false" data-role="campus" id="exp-tab-campus" aria-controls="exp-panel">
+              <span class="exp-tab-icon" style="--tone:var(--phase-pass)">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 4h8v4a4 4 0 0 1-8 0V4Z"/>
+                  <path d="M6 5.5H3.8a1.8 1.8 0 0 0 0 3.6H6M14 5.5h2.2a1.8 1.8 0 0 1 0 3.6H14"/>
+                  <path d="M10 12v4M7 16h6"/>
+                </svg>
+              </span>
+              <span class="exp-tab-meta">
+                <strong>Logistics Lead &amp; Team Captain</strong>
+                <small>IIIT Allahabad · Career Connect &amp; Effervescence 2026</small>
+              </span>
+            </button>
+          </div>
+
+          <div class="exp-panel liquid-glass glass-interactive" id="exp-panel" role="tabpanel" aria-labelledby="exp-tab-placement">
+            <div class="exp-panel-inner" id="exp-panel-inner">
+              <div class="exp-panel-top">
+                <div>
+                  <span class="exp-role-badge" id="exp-role-badge">Leadership · Active</span>
+                  <h3 id="exp-role-title">Placement Coordinator, M.Tech ECE</h3>
+                  <p class="exp-role-org" id="exp-role-org">Indian Institute of Information Technology, Allahabad</p>
+                </div>
+                <span class="exp-role-period" id="exp-role-period">Mar 2026 to Present</span>
+              </div>
+
+              <div class="exp-skills-wrap">
+                <h4>Focus areas</h4>
+                <div class="exp-skill-chips" id="exp-role-skills"></div>
+              </div>
+
+              <div class="exp-resp-wrap">
+                <h4>Key contributions</h4>
+                <ul class="exp-resp-list" id="exp-role-bullets"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
+
+    <!-- ============================================================
+         EDUCATION & CORE COURSEWORK (Surpassing Reference #Education)
+         ============================================================ -->
+    <section id="education" class="section">
+      <div class="container">
+        <div class="section-head section-head-right reveal">
+          <p class="edu-head-sub">
+            Graduate specialization in Communication &amp; VLSI Engineering at IIIT Allahabad,
+            backed by digital IC, RFIC, architecture, and applied machine learning coursework.
+          </p>
+          <div class="head-align-right">
+            <p class="kicker">Education</p>
+            <h2 class="display-heading">Academic foundation</h2>
+          </div>
+        </div>
+
+        <!-- Primary Degree Card (Apple Liquid Glass + Animated CGPA Bar) -->
+        <div class="edu-hero liquid-glass glass-interactive reveal">
+          <div class="edu-hero-accent" aria-hidden="true"></div>
+          <div class="edu-hero-top">
+            <div class="edu-hero-main">
+              <div class="edu-inst-row">
+                <span class="edu-inst-icon" aria-hidden="true">
+                  <svg viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 8.5 11 4l9 4.5-9 4.5-9-4.5Z"/>
+                    <path d="M5.5 10.5v4.8c0 1.4 2.5 2.7 5.5 2.7s5.5-1.3 5.5-2.7v-4.8"/>
+                    <path d="M19.5 9.2v5.3"/>
+                  </svg>
+                </span>
+                <h3>Indian Institute of Information Technology, Allahabad</h3>
+              </div>
+              <p class="edu-degree">M.Tech in Electronics &amp; Communication Engineering (Communication Engineering)</p>
+            </div>
+
+            <div class="edu-hero-stats">
+              <span class="edu-date">Present</span>
+              <div class="edu-cgpa-box">
+                <span class="edu-cgpa-lbl">CGPA</span>
+                <strong class="edu-cgpa-val">8.54 <span>/ 10</span></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="edu-meter-row">
+            <div class="edu-meter-track" aria-label="M.Tech CGPA 8.54 out of 10">
+              <div class="edu-meter-fill" data-fill="85.4" style="--fill: 85.4%"></div>
+            </div>
+            <span class="edu-meter-note">GATE 2025 (ECE) Qualified · Placement Coordinator (M.Tech ECE)</span>
+          </div>
+        </div>
+
+        <!-- Prior Academic Milestones -->
+        <div class="edu-prior-grid stagger-group">
+          <div class="edu-prior-card surface-card stagger-item" style="--i:0">
+            <div class="edu-prior-top">
+              <strong>Graphic Era University</strong>
+              <span class="edu-prior-year">2023</span>
+            </div>
+            <p>Bachelor of Technology (B.Tech)</p>
+            <div class="edu-prior-score">
+              <div class="mini-bar"><span class="edu-meter-fill" data-fill="84.8" style="--fill: 84.8%"></span></div>
+              <code>8.48 CGPA</code>
+            </div>
+          </div>
+
+          <div class="edu-prior-card surface-card stagger-item" style="--i:1">
+            <div class="edu-prior-top">
+              <strong>CBSE Board · Class XII</strong>
+              <span class="edu-prior-year">2019</span>
+            </div>
+            <p>Higher Secondary Education</p>
+            <div class="edu-prior-score">
+              <div class="mini-bar"><span class="edu-meter-fill" data-fill="81.7" style="--fill: 81.7%"></span></div>
+              <code>81.7%</code>
+            </div>
+          </div>
+
+          <div class="edu-prior-card surface-card stagger-item" style="--i:2">
+            <div class="edu-prior-top">
+              <strong>CBSE Board · Class X</strong>
+              <span class="edu-prior-year">2017</span>
+            </div>
+            <p>High School Education</p>
+            <div class="edu-prior-score">
+              <div class="mini-bar"><span class="edu-meter-fill" data-fill="81.6" style="--fill: 81.6%"></span></div>
+              <code>81.6%</code>
+            </div>
+          </div>
+        </div>
+
+        <!-- Core Coursework Grid (6 Real Resume Courses) -->
+        <div class="edu-subhead reveal">
+          <h3>Key coursework studied</h3>
+          <span>Core hardware, RFIC, DSP, and applied ML modules</span>
+        </div>
+
+        <div class="course-grid stagger-group">
+          <article class="course-card surface-card stagger-item" style="--i:0;--course-tone:var(--phase-verilog)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4.5" y="4.5" width="11" height="11" rx="2.2"/>
+                  <path d="M8 2v2.5M12 2v2.5M8 15.5V18M12 15.5V18M2 8h2.5M2 12h2.5M15.5 8H18M15.5 12H18"/>
+                </svg>
+              </span>
+              <div>
+                <h4>Digital IC Design</h4>
+                <span class="course-tag">Hardware Core</span>
+              </div>
+            </div>
+            <p>CMOS inverter dynamics, logical effort, static timing budgets, clock distribution, and dynamic/leakage power analysis.</p>
+          </article>
+
+          <article class="course-card surface-card stagger-item" style="--i:1;--course-tone:var(--accent)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h14M3 10h14M3 14h14"/>
+                  <rect x="6" y="4" width="4" height="4" rx="1"/>
+                  <rect x="11" y="8" width="4" height="4" rx="1"/>
+                  <rect x="7" y="12" width="4" height="4" rx="1"/>
+                </svg>
+              </span>
+              <div>
+                <h4>VLSI Architecture</h4>
+                <span class="course-tag">RTL &amp; Datapath</span>
+              </div>
+            </div>
+            <p>Processor datapaths, pipelined execution trade-offs, hardware-software partitioning, and synthesizable RTL architecture.</p>
+          </article>
+
+          <article class="course-card surface-card stagger-item" style="--i:2;--course-tone:var(--phase-sv)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 10c1.4-4 3.2-4 4.6 0s3.2 4 4.6 0 3.2-4 4.6 0"/>
+                  <circle cx="10" cy="10" r="7.5" stroke-opacity="0.35"/>
+                </svg>
+              </span>
+              <div>
+                <h4>RFIC Design</h4>
+                <span class="course-tag">Analog &amp; Mixed-Signal</span>
+              </div>
+            </div>
+            <p>High-frequency analog front-ends, impedance matching networks, noise figure budgeting, and mixed-signal linearity constraints.</p>
+          </article>
+
+          <article class="course-card surface-card stagger-item" style="--i:3;--course-tone:var(--phase-uvm)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="5" cy="6" r="2"/>
+                  <circle cx="5" cy="14" r="2"/>
+                  <circle cx="15" cy="10" r="2"/>
+                  <path d="M7 6.8 13.1 9.3M7 13.2 13.1 10.7"/>
+                </svg>
+              </span>
+              <div>
+                <h4>Introduction to Machine Learning</h4>
+                <span class="course-tag">ML Foundations</span>
+              </div>
+            </div>
+            <p>Statistical modeling, gradient optimization, classification, regularization, and experimental evaluation across real datasets.</p>
+          </article>
+
+          <article class="course-card surface-card stagger-item" style="--i:4;--course-tone:var(--phase-pass)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 3v3M10 14v3M3 10h3M14 10h3"/>
+                  <circle cx="10" cy="10" r="3.5"/>
+                  <path d="M5.2 5.2 7.4 7.4M12.6 12.6l2.2 2.2M14.8 5.2l-2.2 2.2M7.4 12.6l-2.2 2.2"/>
+                </svg>
+              </span>
+              <div>
+                <h4>Recent Advances in Machine Learning</h4>
+                <span class="course-tag">Applied AI &amp; Agents</span>
+              </div>
+            </div>
+            <p>Modern deep architectures and autonomous feedback agents, directly applied to closed-loop AMS UVM coverage closure.</p>
+          </article>
+
+          <article class="course-card surface-card stagger-item" style="--i:5;--course-tone:var(--phase-verilog)">
+            <div class="course-head">
+              <span class="course-icon" aria-hidden="true">
+                <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 10v0M6 7v6M9 4v12M12 6v8M15 8v4M18 10v0"/>
+                </svg>
+              </span>
+              <div>
+                <h4>Speech Processing and Coding</h4>
+                <span class="course-tag">Signal Processing</span>
+              </div>
+            </div>
+            <p>Short-time spectral analysis, linear predictive coding, digital filter banks, and quantization for real-time audio pipelines.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
 
     <!-- ============================================================
          SKILLS
@@ -251,62 +640,68 @@
         <div class="section-head reveal">
           <div>
             <p class="kicker">Skills</p>
-            <h2>Tools and hardware stack</h2>
+            <h2 class="display-heading">Tools and hardware stack</h2>
           </div>
-          <p>The languages, verification constructs, and tooling used directly in the projects below.</p>
+          <p>Languages, verification constructs, and EDA tools used across RTL design, mixed-signal modeling, and simulation.</p>
         </div>
 
         <div class="pinout surface-card reveal">
           <div class="pinout-row" style="--pin-color:var(--phase-verilog)">
             <span class="pin-num">01</span>
-            <span class="pin-label">RTL Design</span>
+            <span class="pin-label">RTL &amp; Languages</span>
             <div class="pin-chips">
               <span>Verilog</span>
-              <span>Parameterized modules</span>
-              <span>FSM design</span>
-              <span>CDC &amp; Gray-code FIFOs</span>
-              <span>Synthesis-aware RTL</span>
+              <span>SystemVerilog</span>
+              <span>UVM</span>
+              <span>C / C++</span>
+              <span>Python</span>
+              <span>SQL</span>
             </div>
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-sv)">
             <span class="pin-num">02</span>
-            <span class="pin-label">SystemVerilog</span>
+            <span class="pin-label">Verification</span>
             <div class="pin-chips">
-              <span>logic / struct / interface</span>
-              <span>OOP classes</span>
               <span>Constrained randomization</span>
               <span>SVA assertions</span>
-              <span>Functional coverage</span>
+              <span>Functional &amp; PVT coverage</span>
+              <span>SV Real-Number Modeling</span>
+              <span>AMS Verification</span>
+              <span>CDC &amp; Gray-code FIFOs</span>
             </div>
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-uvm)">
             <span class="pin-num">03</span>
-            <span class="pin-label">Verification (UVM)</span>
+            <span class="pin-label">EDA &amp; Simulators</span>
             <div class="pin-chips">
-              <span>Driver / monitor / scoreboard</span>
-              <span>Sequences &amp; sequencers</span>
-              <span>Config DB &amp; factory</span>
-              <span>Coverage-driven closure</span>
+              <span>Cadence Virtuoso</span>
+              <span>Xilinx Vivado</span>
+              <span>ModelSim</span>
+              <span>Verilator 5.038</span>
+              <span>Icarus Verilog &amp; GTKWave</span>
+              <span>MATLAB &amp; Ansys HFSS</span>
             </div>
           </div>
 
           <div class="pinout-row" style="--pin-color:var(--phase-pass)">
             <span class="pin-num">04</span>
-            <span class="pin-label">Tooling &amp; Foundations</span>
+            <span class="pin-label">Foundations</span>
             <div class="pin-chips">
-              <span>Icarus Verilog &amp; Verilator</span>
-              <span>GTKWave VCD debug</span>
-              <span>Python</span>
-              <span>SQL</span>
+              <span>OOP verification classes</span>
+              <span>C++ stdin/stdout co-sim</span>
               <span>Signal processing</span>
+              <span>MySQL &amp; DBA operations</span>
               <span>Git &amp; Linux</span>
+              <span>Networking</span>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
 
     <!-- ============================================================
          INTERACTIVE WAVEFORM EXPLORER (Apple Liquid Glass Workbench)
@@ -316,7 +711,7 @@
         <div class="section-head reveal">
           <div>
             <p class="kicker">Interactive workbench</p>
-            <h2>Waveform Explorer</h2>
+            <h2 class="display-heading">Waveform Explorer</h2>
           </div>
           <p>
             Pick any project and toggle between <strong>RTL Design</strong> and <strong>Verification TB</strong>.
@@ -411,28 +806,46 @@
       </div>
     </section>
 
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
+
     <!-- ============================================================
-         PROJECTS (10 Builds + Segmented Phase Filter + Sparklines)
+         PROJECTS (10 Builds + Live Search + Segmented Phase Filter)
          ============================================================ -->
     <section id="projects" class="section">
       <div class="container">
         <div class="section-head reveal">
           <div>
             <p class="kicker">Projects</p>
-            <h2>Ten builds across three phases</h2>
+            <h2 class="display-heading">Ten builds across three phases</h2>
           </div>
 
-          <div class="phase-filter glass-capsule" id="phase-filter" role="group" aria-label="Filter projects by phase">
-            <button type="button" class="filter-btn active" data-filter="all">All <span>10</span></button>
-            <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>4</span></button>
-            <button type="button" class="filter-btn" data-filter="sv">SystemVerilog <span>3</span></button>
-            <button type="button" class="filter-btn" data-filter="uvm">UVM <span>3</span></button>
+          <div class="projects-toolbar">
+            <label class="project-search-box" aria-label="Search hardware projects">
+              <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="5.5"/>
+                <path d="m13.3 13.3 3.7 3.7"/>
+              </svg>
+              <input type="search" id="project-search" placeholder="Search FIFO, UART, UVM, SVA..." autocomplete="off">
+            </label>
+
+            <div class="phase-filter glass-capsule" id="phase-filter" role="group" aria-label="Filter projects by phase">
+              <button type="button" class="filter-btn active" data-filter="all">All <span>10</span></button>
+              <button type="button" class="filter-btn" data-filter="verilog">Verilog <span>4</span></button>
+              <button type="button" class="filter-btn" data-filter="sv">SystemVerilog <span>3</span></button>
+              <button type="button" class="filter-btn" data-filter="uvm">UVM <span>3</span></button>
+            </div>
           </div>
         </div>
 
         <div class="project-grid reveal" id="project-grid"></div>
+        <div class="project-empty surface-card" id="project-empty" hidden>
+          <p>No hardware builds matched that filter.</p>
+          <button type="button" class="btn btn-secondary" id="project-reset-btn">Reset filters</button>
+        </div>
       </div>
     </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
 
     <!-- ============================================================
          FLAGSHIP SYSTEMS (Interactive Dedicated Pages)
@@ -442,7 +855,7 @@
         <div class="section-head reveal">
           <div>
             <p class="kicker">Flagship systems</p>
-            <h2>Full-scale verification and processor builds</h2>
+            <h2 class="display-heading">Full-scale verification and processor builds</h2>
           </div>
           <p>
             Two larger hardware systems with dedicated interactive workbenches where you can step through
@@ -669,6 +1082,64 @@
               Open in Waveform Explorer
             </button>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="container"><div class="section-divider" aria-hidden="true"></div></div>
+
+    <!-- ============================================================
+         ACHIEVEMENTS & TECHNICAL WRITING
+         ============================================================ -->
+    <section id="achievements" class="section">
+      <div class="container">
+        <div class="section-head section-head-right reveal">
+          <p class="edu-head-sub">
+            National engineering qualification, consistent technical publishing in digital design,
+            and campus operations leadership at IIIT Allahabad.
+          </p>
+          <div class="head-align-right">
+            <p class="kicker">Achievements</p>
+            <h2 class="display-heading">Milestones and recognition</h2>
+          </div>
+        </div>
+
+        <div class="ach-grid stagger-group">
+          <article class="ach-card surface-card stagger-item" style="--i:0;--ach-tone:var(--accent)">
+            <div class="ach-top">
+              <span class="ach-badge">National Exam</span>
+              <span class="ach-year">2025</span>
+            </div>
+            <h3>Qualified GATE 2025 (ECE)</h3>
+            <p>Qualified the Graduate Aptitude Test in Engineering in Electronics &amp; Communication Engineering, earning admission to M.Tech ECE at IIIT Allahabad.</p>
+          </article>
+
+          <article class="ach-card surface-card stagger-item" style="--i:1;--ach-tone:var(--phase-sv)">
+            <div class="ach-top">
+              <span class="ach-badge">Technical Writing</span>
+              <span class="ach-year">37 Parts</span>
+            </div>
+            <h3>Digital Design &amp; HDL Series</h3>
+            <p>Authored a 37-part LinkedIn technical series covering digital logic, Verilog, SystemVerilog, and verification fundamentals, each paired with a companion guide.</p>
+          </article>
+
+          <article class="ach-card surface-card stagger-item" style="--i:2;--ach-tone:var(--phase-verilog)">
+            <div class="ach-top">
+              <span class="ach-badge">Operations</span>
+              <span class="ach-year">IIITA 2026</span>
+            </div>
+            <h3>Logistics Team Lead</h3>
+            <p>Directed logistics and execution for Career &amp; Industry Connect 2026 at IIIT Allahabad, coordinating industry sessions and corporate engagement.</p>
+          </article>
+
+          <article class="ach-card surface-card stagger-item" style="--i:3;--ach-tone:var(--phase-pass)">
+            <div class="ach-top">
+              <span class="ach-badge">Champions</span>
+              <span class="ach-year">Effervescence 2026</span>
+            </div>
+            <h3>IIITA Tug of War Team Lead</h3>
+            <p>Led the IIIT Allahabad Tug of War squad during Effervescence 2026 to the championship finish.</p>
+          </article>
         </div>
       </div>
     </section>

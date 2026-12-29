@@ -181,22 +181,43 @@ function moveNavIndicator(target) {
   navIndicator.style.opacity = '1';
 }
 
+const scrollProgressEl = document.getElementById('scroll-progress');
+const vernierLinks = Array.from(document.querySelectorAll('.vernier-major[data-section]'));
+
 function updateActiveNav() {
-  const sections = ['about', 'skills', 'explorer', 'projects', 'capstone'];
-  const scrollPos = window.scrollY + 180;
-  let current = null;
-  for (const id of sections) {
-    const sec = document.getElementById(id);
-    if (sec && sec.offsetTop <= scrollPos) current = id;
+  const scrollDoc = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+  if (scrollProgressEl) {
+    const prog = Math.min(Math.max(window.scrollY / scrollDoc, 0), 1);
+    scrollProgressEl.style.transform = `scaleX(${prog.toFixed(4)})`;
   }
+
+  const allSections = ['about', 'experience', 'education', 'skills', 'explorer', 'projects', 'capstone', 'achievements', 'contact'];
+  const navSections = new Set(navAnchors.map((a) => a.dataset.section));
+  const scrollPos = window.scrollY + 200;
+  let currentAll = null;
+  let currentNav = null;
+  for (const id of allSections) {
+    const sec = document.getElementById(id);
+    if (sec && sec.offsetTop <= scrollPos) {
+      currentAll = id;
+      if (navSections.has(id)) currentNav = id;
+    }
+  }
+
   navAnchors.forEach((a) => {
-    const match = a.dataset.section === current;
+    const match = a.dataset.section === currentNav;
     a.classList.toggle('active', match);
     if (match) moveNavIndicator(a);
   });
-  if (!current && navIndicator) {
+  if (!currentNav && navIndicator) {
     navIndicator.style.opacity = '0';
   }
+
+  vernierLinks.forEach((link) => {
+    const target = link.dataset.section;
+    const match = target === currentAll || (currentAll === 'skills' && target === 'education');
+    link.classList.toggle('active', match);
+  });
 }
 
 window.addEventListener('scroll', updateActiveNav, { passive: true });
@@ -934,12 +955,42 @@ function buildSparklineSvg(project) {
   </svg>`;
 }
 
-function renderProjects(filterPhase = 'all') {
-  const list = filterPhase === 'all' ? PROJECTS : PROJECTS.filter((p) => p.phase === filterPhase);
-  gridEl.innerHTML = list.map((p) => {
+const projectSearchEl = document.getElementById('project-search');
+const projectEmptyEl = document.getElementById('project-empty');
+const projectResetBtn = document.getElementById('project-reset-btn');
+let activePhaseFilter = 'all';
+let activeSearchQuery = '';
+
+function renderProjects(filterPhase = activePhaseFilter, searchQuery = activeSearchQuery) {
+  activePhaseFilter = filterPhase;
+  activeSearchQuery = searchQuery;
+  const q = searchQuery.trim().toLowerCase();
+
+  const list = PROJECTS.filter((p) => {
+    if (filterPhase !== 'all' && p.phase !== filterPhase) return false;
+    if (!q) return true;
+    const haystack = [
+      p.title,
+      p.blurb,
+      p.tier,
+      p.phase,
+      PHASE_META[p.phase]?.label || '',
+      p.decision || '',
+      p.rtlFile || '',
+      p.tbFile || '',
+      ...(p.concepts || [])
+    ].join(' ').toLowerCase();
+    return haystack.includes(q);
+  });
+
+  if (projectEmptyEl) {
+    projectEmptyEl.hidden = list.length > 0;
+  }
+
+  gridEl.innerHTML = list.map((p, idx) => {
     const meta = PHASE_META[p.phase];
-    const featured = p.id === FEATURED_ID && filterPhase === 'all';
-    return `<article class="project-card surface-card${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color}" tabindex="0" role="button">
+    const featured = p.id === FEATURED_ID && filterPhase === 'all' && !q;
+    return `<article class="project-card surface-card${featured ? ' featured' : ''}" data-id="${p.id}" style="--cardcolor:${meta.color};--i:${idx}" tabindex="0" role="button">
       <div class="project-card-top">
         <span class="phase-tag">${meta.label}</span>
         <span class="tier-tag">${featured ? 'Flagship · ' : ''}${p.tier}</span>
@@ -984,11 +1035,21 @@ filterWrap?.querySelectorAll('.filter-btn').forEach((btn) => {
   btn.addEventListener('click', () => {
     filterWrap.querySelectorAll('.filter-btn').forEach((b) => b.classList.remove('active'));
     btn.classList.add('active');
-    renderProjects(btn.dataset.filter);
+    renderProjects(btn.dataset.filter, activeSearchQuery);
   });
 });
 
-renderProjects('all');
+projectSearchEl?.addEventListener('input', (e) => {
+  renderProjects(activePhaseFilter, e.target.value || '');
+});
+
+projectResetBtn?.addEventListener('click', () => {
+  if (projectSearchEl) projectSearchEl.value = '';
+  filterWrap?.querySelectorAll('.filter-btn').forEach((b) => b.classList.toggle('active', b.dataset.filter === 'all'));
+  renderProjects('all', '');
+});
+
+renderProjects('all', '');
 
 /* ============================================================
    10. RV32I MINI DATAPATH INTERACTIVE STEPPER
@@ -1189,7 +1250,211 @@ archJumpBtn?.addEventListener('click', () => {
 selectArchNode('uvm_test');
 
 /* ============================================================
-   12. COPY EMAIL + SCROLL REVEAL + YEAR
+   12. EXPERIENCE & POSITIONS OF RESPONSIBILITY SWITCHER
+   ============================================================ */
+const EXPERIENCE_ROLES = {
+  placement: {
+    badge: 'Leadership · Active',
+    title: 'Placement Coordinator, M.Tech ECE',
+    org: 'Indian Institute of Information Technology, Allahabad',
+    period: 'Mar 2026 to Present',
+    skills: ['Semiconductor Outreach', 'Recruiter Relations', 'Placement Brochure', 'Campus Hiring'],
+    bullets: [
+      'Coordinate placement outreach and communication with semiconductor and hardware recruiters including <strong>Qualcomm, Renesas, Infineon, Cadence, and NXP</strong>.',
+      'Create recruitment materials, including LinkedIn placement announcements and a redesigned placement brochure for the <strong>2026–27 placement cycle</strong>.'
+    ]
+  },
+  hcl: {
+    badge: 'Industry Experience',
+    title: 'Graduate Engineer Trainee (Database Administrator)',
+    org: 'HCL Tech, Noida',
+    period: 'Sep 2023 to Nov 2024',
+    skills: ['SQL & MySQL', 'Backup & Recovery', 'Job Scheduling', 'Change Management'],
+    bullets: [
+      'Assisted with enterprise user management, scheduled backups, job automation, performance monitoring, and production log review.',
+      'Prepared operational documentation and followed structured <strong>change management procedures</strong> for production database updates.'
+    ]
+  },
+  nielit: {
+    badge: 'Hardware Internship',
+    title: 'VLSI Design Intern (Verilog)',
+    org: 'NIELIT, Haridwar, Uttarakhand',
+    period: 'Dec 2020 to Jan 2021',
+    skills: ['Verilog RTL', 'Combinational & Sequential Logic', 'Testbenches', 'Waveform Analysis'],
+    bullets: [
+      'Designed and simulated combinational and sequential Verilog modules including <strong>adders, multiplexers, counters, and registers</strong>.',
+      'Authored testbenches and performed waveform analysis to validate timing behavior and functional correctness.'
+    ]
+  },
+  campus: {
+    badge: 'Campus Leadership · IIITA',
+    title: 'Logistics Team Lead & Tug of War Captain',
+    org: 'Career & Industry Connect 2026 · Effervescence 2026, IIIT Allahabad',
+    period: '2026',
+    skills: ['Event Logistics', 'Team Leadership', 'Industry Coordination', 'Operations'],
+    bullets: [
+      'Served as <strong>Logistics Team Lead</strong> for Career &amp; Industry Connect 2026 at IIIT Allahabad, coordinating event schedules and recruiter operations.',
+      'Captained the <strong>IIITA Tug of War (Effervescence 2026)</strong> squad to the championship title.'
+    ]
+  }
+};
+
+(function initExperienceTabs() {
+  const rail = document.getElementById('exp-rail');
+  const indicator = document.getElementById('exp-rail-indicator');
+  const panel = document.getElementById('exp-panel');
+  const panelInner = document.getElementById('exp-panel-inner');
+  const tabs = Array.from(document.querySelectorAll('.exp-tab[data-role]'));
+  if (!rail || !tabs.length) return;
+
+  const elBadge = document.getElementById('exp-role-badge');
+  const elTitle = document.getElementById('exp-role-title');
+  const elOrg = document.getElementById('exp-role-org');
+  const elPeriod = document.getElementById('exp-role-period');
+  const elSkills = document.getElementById('exp-role-skills');
+  const elBullets = document.getElementById('exp-role-bullets');
+  let switchTimer = null;
+
+  function positionIndicator(tab) {
+    if (!indicator || !tab) return;
+    indicator.style.transform = `translateY(${tab.offsetTop}px)`;
+    indicator.style.height = `${tab.offsetHeight}px`;
+  }
+
+  function populateRole(key) {
+    const data = EXPERIENCE_ROLES[key];
+    if (!data) return;
+    if (elBadge) elBadge.textContent = data.badge;
+    if (elTitle) elTitle.textContent = data.title;
+    if (elOrg) elOrg.textContent = data.org;
+    if (elPeriod) elPeriod.textContent = data.period;
+    if (elSkills) elSkills.innerHTML = data.skills.map((s) => `<span>${s}</span>`).join('');
+    if (elBullets) elBullets.innerHTML = data.bullets.map((b) => `<li>${b}</li>`).join('');
+  }
+
+  function activateTab(tab, animate = true) {
+    const key = tab.dataset.role;
+    tabs.forEach((t) => {
+      const act = t === tab;
+      t.classList.toggle('active', act);
+      t.setAttribute('aria-selected', String(act));
+    });
+    if (panel) panel.setAttribute('aria-labelledby', tab.id);
+    positionIndicator(tab);
+
+    if (!animate || reduceMotion || !panelInner) {
+      populateRole(key);
+      return;
+    }
+    clearTimeout(switchTimer);
+    panelInner.classList.add('switching');
+    switchTimer = setTimeout(() => {
+      populateRole(key);
+      panelInner.classList.remove('switching');
+    }, 150);
+  }
+
+  tabs.forEach((tab, idx) => {
+    tab.addEventListener('click', () => activateTab(tab, true));
+    tab.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const nextIdx = e.key === 'ArrowDown'
+          ? (idx + 1) % tabs.length
+          : (idx - 1 + tabs.length) % tabs.length;
+        tabs[nextIdx].focus();
+        activateTab(tabs[nextIdx], true);
+      }
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    const active = tabs.find((t) => t.classList.contains('active')) || tabs[0];
+    positionIndicator(active);
+  });
+
+  activateTab(tabs[0], false);
+  setTimeout(() => positionIndicator(tabs[0]), 80);
+})();
+
+/* ============================================================
+   13. RIGHT-EDGE MAGNETIC VERNIER RULER (Spring Physics)
+   ============================================================ */
+(function initVernierNav() {
+  const nav = document.getElementById('vernier-nav');
+  const track = document.getElementById('vernier-track');
+  if (!nav || !track) return;
+
+  const ticks = Array.from(track.querySelectorAll('.vernier-tick')).map((el) => ({
+    el,
+    isMajor: el.classList.contains('major'),
+    base: el.classList.contains('major') ? 22 : 11,
+    current: el.classList.contains('major') ? 22 : 11,
+    target: el.classList.contains('major') ? 22 : 11
+  }));
+
+  let rafId = null;
+
+  function stepSpring() {
+    let moving = false;
+    for (const t of ticks) {
+      const diff = t.target - t.current;
+      if (Math.abs(diff) > 0.12) {
+        t.current += diff * 0.24;
+        t.el.style.width = `${t.current.toFixed(1)}px`;
+        moving = true;
+      } else if (t.current !== t.target) {
+        t.current = t.target;
+        t.el.style.width = `${t.current.toFixed(1)}px`;
+      }
+    }
+    rafId = moving ? requestAnimationFrame(stepSpring) : null;
+  }
+
+  function kickSpring() {
+    if (reduceMotion) {
+      ticks.forEach((t) => {
+        t.current = t.target;
+        t.el.style.width = `${t.current.toFixed(1)}px`;
+      });
+      return;
+    }
+    if (!rafId) rafId = requestAnimationFrame(stepSpring);
+  }
+
+  track.addEventListener('pointerenter', () => {
+    nav.classList.add('expanded');
+    ticks.forEach((t) => {
+      if (t.isMajor) t.target = 34;
+    });
+    kickSpring();
+  });
+
+  track.addEventListener('pointermove', (e) => {
+    const py = e.clientY;
+    for (const t of ticks) {
+      const rect = t.el.getBoundingClientRect();
+      const centerY = rect.top + rect.height * 0.5;
+      const dist = Math.abs(py - centerY);
+      const influence = Math.exp(-(dist * dist) / (2 * 64 * 64));
+      t.target = t.isMajor
+        ? 30 + influence * 34
+        : 12 + influence * 46;
+    }
+    kickSpring();
+  });
+
+  track.addEventListener('pointerleave', () => {
+    nav.classList.remove('expanded');
+    ticks.forEach((t) => {
+      t.target = t.base;
+    });
+    kickSpring();
+  });
+})();
+
+/* ============================================================
+   14. COPY EMAIL + SCROLL CHOREOGRAPHY + CASE-INSENSITIVE HASH + YEAR
    ============================================================ */
 const copyEmailBtn = document.getElementById('copy-email-btn');
 const copyEmailText = document.getElementById('copy-email-text');
@@ -1204,22 +1469,63 @@ copyEmailBtn?.addEventListener('click', async () => {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
+// Support capitalized hash links such as #Education, #Experience, #Projects (initial load & same-page hashchange)
+function handleCaseInsensitiveHash() {
+  const hash = window.location.hash;
+  if (!hash || hash.length < 2) return;
+  const raw = hash.slice(1);
+  if (document.getElementById(raw)) return;
+  const lower = document.getElementById(raw.toLowerCase());
+  if (lower) {
+    setTimeout(() => lower.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }), 60);
+  }
+}
+handleCaseInsensitiveHash();
+window.addEventListener('hashchange', handleCaseInsensitiveHash);
+
 if (!reduceMotion && 'IntersectionObserver' in window) {
-  const io = new IntersectionObserver((entries) => {
+  const revealIo = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (e.isIntersecting) {
         e.target.classList.remove('pending');
         e.target.classList.add('visible');
-        io.unobserve(e.target);
+        revealIo.unobserve(e.target);
       }
     });
-  }, { threshold: 0.08 });
+  }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
 
-  document.querySelectorAll('.reveal').forEach((el) => {
+  document.querySelectorAll('.reveal, .stagger-group').forEach((el) => {
     const rect = el.getBoundingClientRect();
-    if (rect.top > window.innerHeight * 0.92) {
+    if (rect.top > window.innerHeight * 0.94) {
       el.classList.add('pending');
-      io.observe(el);
+      revealIo.observe(el);
+    } else {
+      el.classList.add('visible');
     }
   });
+
+  // Observe non-collapsed parent meter tracks so scaleX(0) children never get skipped
+  const animateEduBars = () => {
+    document.querySelectorAll('.edu-meter-fill').forEach((bar) => bar.classList.add('animated'));
+  };
+  const eduSec = document.getElementById('education');
+  if (eduSec) {
+    const eduRect = eduSec.getBoundingClientRect();
+    if (eduRect.top < window.innerHeight && eduRect.bottom > 0) {
+      animateEduBars();
+    } else {
+      const eduIo = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          animateEduBars();
+          eduIo.disconnect();
+        }
+      }, { threshold: 0.04 });
+      eduIo.observe(eduSec);
+    }
+  } else {
+    animateEduBars();
+  }
+} else {
+  document.querySelectorAll('.edu-meter-fill').forEach((bar) => bar.classList.add('animated'));
+  document.querySelectorAll('.stagger-group').forEach((g) => g.classList.add('visible'));
 }
