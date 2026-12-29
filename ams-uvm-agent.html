@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,7 +7,7 @@
 <meta name="description" content="Closed-loop AI verification agent co-simulated with a Verilator 5.038 SV-RNM 4-bit trimmable LDO, scaling 27-bin PVT cross-coverage from 55.6% to 100% in 3 iterations with automated mixed-signal fault triage.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='3.5' fill='%230066cc'/%3E%3Crect x='8.5' y='8.5' width='7' height='7' rx='1.5' fill='%23ffffff' fill-opacity='0.92'/%3E%3Cpath stroke='%230066cc' stroke-width='1.5' stroke-linecap='round' d='M9 2v3M12 2v3M15 2v3M9 19v3M12 19v3M15 19v3M2 9h3M2 12h3M2 15h3M19 9h3M19 12h3M19 15h3'/%3E%3C/svg%3E">
 <style>
   :root,
@@ -567,9 +567,71 @@
     section.content-sec.pending { opacity: 1; transform: none; }
     *, *::before, *::after { transition-duration: 0.001ms !important; }
   }
+
+  /* Unified Obsidian-Copper Premium Theme + Page-Wide Cursor Light */
+  :root { --copper-hi: #ffb070; --font-serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif; }
+  [data-theme="dark"] {
+    --bg-base: #09090b;
+    --copper: #ff8a3d;
+    --copper-soft: rgba(255, 138, 61, 0.16);
+    --surface-bg: rgba(17, 18, 22, 0.78);
+    --surface-border: rgba(255, 255, 255, 0.085);
+    --cta-bg: #f6f4f0;
+    --cta-text: #0b0b0d;
+  }
+  body { overflow-x: clip; }
+  ::selection { background: rgba(255, 122, 26, 0.34); color: inherit; }
+  .hero h1 em, h1 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--copper-hi); }
+  .cursor-glow, .cursor-sheen, .cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; pointer-events: none; will-change: transform; }
+  .cursor-glow {
+    z-index: 1; width: 780px; height: 780px; margin: -390px 0 0 -390px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 128, 36, 0.22) 0%, rgba(255, 110, 22, 0.10) 28%, rgba(255, 92, 16, 0.03) 52%, transparent 68%);
+    opacity: 0; transition: opacity 0.45s ease;
+  }
+  [data-theme="light"] .cursor-glow {
+    background: radial-gradient(circle, rgba(255, 122, 26, 0.16) 0%, rgba(255, 122, 26, 0.06) 34%, transparent 66%);
+  }
+  .cursor-sheen {
+    z-index: 9996; width: 440px; height: 440px; margin: -220px 0 0 -220px; border-radius: 50%; mix-blend-mode: screen;
+    background: radial-gradient(circle, rgba(255, 136, 48, 0.12) 0%, rgba(255, 122, 26, 0.045) 36%, transparent 68%);
+    opacity: 0; transition: opacity 0.45s ease;
+  }
+  [data-theme="light"] .cursor-sheen {
+    mix-blend-mode: normal;
+    background: radial-gradient(circle, rgba(255, 122, 26, 0.09) 0%, rgba(255, 122, 26, 0.025) 38%, transparent 68%);
+  }
+  .cursor-dot {
+    z-index: 9999; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+    background: #ff9c54; box-shadow: 0 0 12px 2px rgba(255, 122, 26, 0.85); opacity: 0; transition: opacity 0.25s ease;
+  }
+  [data-theme="light"] .cursor-dot { background: #d95d12; box-shadow: 0 0 10px 1px rgba(217, 93, 18, 0.45); }
+  .cursor-ring {
+    z-index: 9998; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+    border: 1px solid rgba(255, 150, 74, 0.48); box-shadow: 0 0 18px -4px rgba(255, 122, 26, 0.28);
+    opacity: 0; transition: opacity 0.28s ease, width 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.28s cubic-bezier(0.22, 1, 0.36, 1), margin 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, border-color 0.25s ease;
+  }
+  .cursor-on .cursor-glow, .cursor-on .cursor-sheen, .cursor-on .cursor-dot, .cursor-on .cursor-ring { opacity: 1; }
+  .cursor-hover .cursor-ring { width: 56px; height: 56px; margin: -28px 0 0 -28px; background-color: rgba(255, 122, 26, 0.08); border-color: rgba(255, 156, 84, 0.78); }
+  .cursor-down .cursor-ring { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  @media (pointer: coarse), (prefers-reduced-motion: reduce) { .cursor-glow, .cursor-sheen, .cursor-dot, .cursor-ring { display: none; } }
+  .surface-card { position: relative; overflow: hidden; --gx: -500px; --gy: -500px; }
+  .surface-card::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: radial-gradient(420px circle at var(--gx) var(--gy), rgba(255, 138, 61, 0.11), transparent 62%); z-index: 0;
+  }
+  .grain {
+    position: fixed; inset: -50%; z-index: 9995; pointer-events: none; opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  [data-theme="light"] .grain { opacity: 0.03; mix-blend-mode: multiply; }
 </style>
 </head>
 <body>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+  <div class="cursor-sheen" id="cursor-sheen" aria-hidden="true"></div>
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
   <canvas id="liquid-bg" aria-hidden="true"></canvas>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
@@ -927,7 +989,7 @@
   (function initTheme() {
     let saved = null;
     try { saved = localStorage.getItem('aks-glass-theme'); } catch (_) {}
-    applyTheme(saved === 'dark' ? 'dark' : 'light');
+    applyTheme(saved === 'light' ? 'light' : 'dark');
   })();
   themeToggle?.addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark'));
 
@@ -942,17 +1004,17 @@
     { x: 0.84, y: 0.82, r: 0.48, c: [204, 214, 236, 0.24] }
   ];
   const WASH_DARK = [
-    { x: 0.16, y: 0.14, r: 0.56, c: [52, 122, 214, 0.22] },
-    { x: 0.86, y: 0.20, r: 0.50, c: [44, 132, 152, 0.16] },
-    { x: 0.50, y: 0.72, r: 0.58, c: [84, 108, 158, 0.14] },
-    { x: 0.82, y: 0.84, r: 0.48, c: [132, 92, 62, 0.12] }
+    { x: 0.12, y: 0.10, r: 0.60, c: [255, 112, 28, 0.13] },
+    { x: 0.88, y: 0.22, r: 0.50, c: [60, 96, 170, 0.12] },
+    { x: 0.50, y: 0.78, r: 0.60, c: [190, 74, 18, 0.09] },
+    { x: 0.84, y: 0.90, r: 0.46, c: [255, 150, 60, 0.07] }
   ];
 
   function drawBg() {
     if (!bgCtx || !bgCanvas) return;
     const w = bgCanvas.width, h = bgCanvas.height, dark = getTheme() === 'dark';
     const base = bgCtx.createLinearGradient(0, 0, w, h);
-    if (dark) { base.addColorStop(0, '#090b10'); base.addColorStop(0.55, '#0e1118'); base.addColorStop(1, '#090a0e'); }
+    if (dark) { base.addColorStop(0, '#0a0908'); base.addColorStop(0.55, '#0c0c0e'); base.addColorStop(1, '#08080a'); }
     else { base.addColorStop(0, '#edf2f9'); base.addColorStop(0.55, '#f4f5f8'); base.addColorStop(1, '#f6f2ec'); }
     bgCtx.fillStyle = base; bgCtx.fillRect(0, 0, w, h);
 
@@ -1392,6 +1454,51 @@
   themeListeners.push(drawAmsWaveform);
   renderWorkbench();
 })();
+
+  // Page-wide Obsidian-Copper Cursor Light (matches main portfolio)
+  (function initFlagshipCursor() {
+    const rootEl = document.documentElement;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+    const glow = document.getElementById('cursor-glow');
+    const sheen = document.getElementById('cursor-sheen');
+    const dot = document.getElementById('cursor-dot');
+    const ring = document.getElementById('cursor-ring');
+    if (!glow || !ring) return;
+    let tx = innerWidth / 2, ty = innerHeight / 2, gx = tx, gy = ty, rx = tx, ry = ty, raf = 0;
+    const HOVER_SEL = 'a, button, [role="tab"], input, select, summary, .glass-interactive';
+    const cards = Array.from(document.querySelectorAll('.surface-card, .glass'));
+    function tick() {
+      gx += (tx - gx) * 0.14; gy += (ty - gy) * 0.14;
+      rx += (tx - rx) * 0.28; ry += (ty - ry) * 0.28;
+      glow.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+      if (sheen) sheen.style.transform = `translate3d(${gx}px, ${gy}px, 0)`;
+      if (dot) dot.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+      ring.style.transform = `translate3d(${rx}px, ${ry}px, 0)`;
+      cards.forEach((c) => {
+        const r = c.getBoundingClientRect();
+        if (r.bottom < -120 || r.top > innerHeight + 120) return;
+        const lx = gx - r.left, ly = gy - r.top;
+        c.style.setProperty('--gx', `${lx.toFixed(0)}px`);
+        c.style.setProperty('--gy', `${ly.toFixed(0)}px`);
+      });
+      if (Math.abs(tx - gx) + Math.abs(ty - gy) + Math.abs(tx - rx) + Math.abs(ty - ry) > 0.35) raf = requestAnimationFrame(tick);
+      else raf = 0;
+    }
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      tx = e.clientX; ty = e.clientY;
+      rootEl.classList.add('cursor-on');
+      rootEl.classList.toggle('cursor-hover', !!(e.target.closest && e.target.closest(HOVER_SEL)));
+      kick();
+    }, { passive: true });
+    window.addEventListener('scroll', kick, { passive: true });
+    document.addEventListener('pointerleave', () => rootEl.classList.remove('cursor-on'));
+    document.documentElement.addEventListener('mouseleave', () => rootEl.classList.remove('cursor-on'));
+    window.addEventListener('pointerdown', () => rootEl.classList.add('cursor-down'));
+    window.addEventListener('pointerup', () => rootEl.classList.remove('cursor-down'));
+  })();
+
 </script>
 </body>
 </html>

@@ -77,13 +77,16 @@ async function initWaferFirebase() {
     const ts = d.createdAt && typeof d.createdAt.toDate === 'function'
       ? d.createdAt.toDate().toISOString()
       : (typeof d.createdAt === 'string' ? d.createdAt : new Date().toISOString());
+    const kind = d.kind === 'draw' ? 'draw' : (d.kind === 'gif' ? 'gif' : 'note');
     return {
       id: snap.id,
       authorUid: d.authorUid || '',
-      kind: d.kind === 'draw' ? 'draw' : 'note',
+      kind,
       name: d.name || 'Visitor',
       text: d.text || '',
       image: d.image || '',
+      gifUrl: d.gifUrl || '',
+      caption: d.caption || '',
       createdAt: ts
     };
   }
@@ -144,16 +147,21 @@ async function initWaferFirebase() {
         user = await this.signIn();
         if (!user) throw new Error('Sign in with Google to pin your mark.');
       }
+      const kind = input.kind === 'draw' ? 'draw' : (input.kind === 'gif' ? 'gif' : 'note');
       const payload = {
         authorUid: user.uid,
         name: String(input.name || user.displayName || 'Visitor').trim().slice(0, 32),
-        kind: input.kind === 'draw' ? 'draw' : 'note',
+        kind,
         createdAt: serverTimestamp()
       };
-      if (payload.kind === 'note') {
+      if (kind === 'note') {
         payload.text = String(input.text || '').trim().slice(0, 160);
-      } else {
+      } else if (kind === 'draw') {
         payload.image = String(input.image || '');
+      } else {
+        payload.gifUrl = String(input.gifUrl || '').trim().slice(0, 500);
+        const cap = String(input.caption || '').trim().slice(0, 80);
+        if (cap) payload.caption = cap;
       }
       try {
         const ref = await addDoc(marksCol, payload);
@@ -164,6 +172,8 @@ async function initWaferFirebase() {
           name: payload.name,
           text: payload.text || '',
           image: payload.image || '',
+          gifUrl: payload.gifUrl || '',
+          caption: payload.caption || '',
           createdAt: new Date().toISOString()
         };
       } catch (err) {

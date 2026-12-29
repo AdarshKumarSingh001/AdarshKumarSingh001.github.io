@@ -191,7 +191,7 @@ function updateActiveNav() {
     scrollProgressEl.style.transform = `scaleX(${prog.toFixed(4)})`;
   }
 
-  const allSections = ['about', 'experience', 'education', 'skills', 'explorer', 'projects', 'capstone', 'achievements', 'contact', 'wall'];
+  const allSections = ['profile-hub', 'work-hub', 'contact', 'wall'];
   const navSections = new Set(navAnchors.map((a) => a.dataset.section));
   const scrollPos = window.scrollY + 200;
   let currentAll = null;
@@ -204,8 +204,9 @@ function updateActiveNav() {
     }
   }
 
+  const activeWorkPane = document.querySelector('#work-hub .hub-pane.active')?.dataset.pane;
   navAnchors.forEach((a) => {
-    const match = a.dataset.section === currentNav;
+    const match = a.dataset.section === currentNav && (!a.dataset.jumpPane || currentNav !== 'work-hub' || a.dataset.jumpPane === activeWorkPane);
     a.classList.toggle('active', match);
     if (match) moveNavIndicator(a);
   });
@@ -1016,8 +1017,9 @@ function renderProjects(filterPhase = activePhaseFilter, searchQuery = activeSea
     const openProj = () => {
       const proj = PROJECTS.find((p) => p.id === card.dataset.id);
       if (!proj) return;
+      window.activateHubPane?.('explorer', false);
       renderExplorer(proj, true);
-      document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      document.getElementById('work-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       const tab = tabsEl.querySelector(`[data-id="${proj.id}"]`);
       tab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
     };
@@ -1241,8 +1243,9 @@ archNodes.forEach((n) => {
 archJumpBtn?.addEventListener('click', () => {
   const proj = PROJECTS.find((p) => p.id === archJumpBtn.dataset.project);
   if (!proj) return;
+  window.activateHubPane?.('explorer', false);
   renderExplorer(proj, true);
-  document.getElementById('explorer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('work-hub')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const tab = tabsEl.querySelector(`[data-id="${proj.id}"]`);
   tab?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
 });

@@ -703,10 +703,19 @@
         el.appendChild(del);
       }
 
+      const GIF_RE = /^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9._\/%-]+(\.gif|\.webp)(\?[a-zA-Z0-9._=&%-]*)?$/;
       if (m.kind === 'draw' && m.image && /^data:image\/(png|webp|jpeg);base64,/.test(m.image)) {
         const paper = document.createElement('div'); paper.className = 'mark-paper';
         const img = document.createElement('img'); img.src = m.image; img.alt = `Drawing by ${m.name}`; img.loading = 'lazy';
         paper.appendChild(img); el.appendChild(paper);
+      } else if (m.kind === 'gif' && m.gifUrl && GIF_RE.test(m.gifUrl)) {
+        const wrap = document.createElement('div'); wrap.className = 'mark-gif-wrap';
+        const img = document.createElement('img'); img.src = m.gifUrl; img.alt = m.caption || `GIF pinned by ${m.name}`; img.loading = 'lazy';
+        wrap.appendChild(img); el.appendChild(wrap);
+        if (m.caption) {
+          const cap = document.createElement('p'); cap.className = 'mark-gif-caption'; cap.textContent = m.caption;
+          el.appendChild(cap);
+        }
       } else {
         const p = document.createElement('p'); p.className = 'mark-note'; p.textContent = m.text;
         el.appendChild(p);
@@ -727,7 +736,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mark-ghost';
-      btn.innerHTML = '<span class="mark-ghost-plus" aria-hidden="true">+</span><strong>Pin your mark</strong><span>Write a line or sketch a doodle</span>';
+      btn.innerHTML = '<span class="mark-ghost-plus" aria-hidden="true">+</span><strong>Pin your mark</strong><span>Note, doodle, or reaction GIF</span>';
       btn.addEventListener('click', openDialog);
       return btn;
     }
@@ -795,11 +804,63 @@
     /* ---------- Dialog & smooth quadratic drawing pad ---------- */
     let mode = 'note';
     const tabs = Array.from(form.querySelectorAll('.mark-tab'));
+    const gifPicksEl = document.getElementById('mark-gif-picks');
+    const gifUrlIn = document.getElementById('mark-gif-url');
+    const gifCapIn = document.getElementById('mark-gif-caption');
+    const capCount = document.getElementById('mark-caption-count');
+    const gifPrevWrap = document.getElementById('mark-gif-preview');
+    const gifPrevImg = document.getElementById('mark-gif-preview-img');
+    const GIF_URL_RE = /^https:\/\/[a-zA-Z0-9.-]+\/[a-zA-Z0-9._\/%-]+(\.gif|\.webp)(\?[a-zA-Z0-9._=&%-]*)?$/;
+
+    const QUICK_GIFS = [
+      { label: 'Itachi', url: 'https://media.giphy.com/media/CchzkJJ6UrQmQ/giphy.gif' },
+      { label: 'Coding', url: 'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif' },
+      { label: 'Mind blown', url: 'https://media.giphy.com/media/26ufdipQqU2lhNA4g/giphy.gif' },
+      { label: 'This is fine', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' },
+      { label: 'Say hi', url: 'https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif' },
+      { label: 'Cat typing', url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif' },
+      { label: 'Nice!', url: 'https://media.giphy.com/media/111ebonMs90YLu/giphy.gif' },
+      { label: 'Matrix', url: 'https://media.giphy.com/media/MC6eSuC3yypCU/giphy.gif' }
+    ];
+
+    function updateGifPreview(url) {
+      const clean = (url || '').trim();
+      gifPicksEl?.querySelectorAll('.mark-gif-pick').forEach((b) => b.classList.toggle('active', b.dataset.url === clean));
+      if (GIF_URL_RE.test(clean) && gifPrevWrap && gifPrevImg) {
+        gifPrevImg.src = clean;
+        gifPrevWrap.hidden = false;
+      } else if (gifPrevWrap) {
+        gifPrevWrap.hidden = true;
+      }
+    }
+
+    if (gifPicksEl) {
+      QUICK_GIFS.forEach((g) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'mark-gif-pick';
+        b.dataset.url = g.url;
+        b.innerHTML = `<img src="${g.url}" alt="${g.label}" loading="lazy"><span>${g.label}</span>`;
+        b.addEventListener('click', () => {
+          if (gifUrlIn) gifUrlIn.value = g.url;
+          updateGifPreview(g.url);
+          errEl.textContent = '';
+        });
+        gifPicksEl.appendChild(b);
+      });
+    }
+    gifUrlIn?.addEventListener('input', () => updateGifPreview(gifUrlIn.value));
+    gifCapIn?.addEventListener('input', () => {
+      if (capCount) capCount.textContent = `${gifCapIn.value.length} / 80`;
+    });
+
     function setMode(m) {
       mode = m;
       tabs.forEach((t) => { const on = t.dataset.mode === m; t.classList.toggle('active', on); t.setAttribute('aria-selected', String(on)); });
       document.getElementById('mark-pane-note').hidden = m !== 'note';
       document.getElementById('mark-pane-draw').hidden = m !== 'draw';
+      const gifPane = document.getElementById('mark-pane-gif');
+      if (gifPane) gifPane.hidden = m !== 'gif';
       errEl.textContent = '';
     }
     tabs.forEach((t) => t.addEventListener('click', () => setMode(t.dataset.mode)));
@@ -890,12 +951,22 @@
       if (mode === 'note') {
         payload.text = noteIn.value.trim().slice(0, 160);
         if (!payload.text) { errEl.textContent = 'Write a line first.'; noteIn.focus(); return; }
-      } else {
+      } else if (mode === 'draw') {
         if (!strokes.length) { errEl.textContent = 'Draw something first.'; return; }
         let url = pad.toDataURL('image/webp', 0.80);
         if (!url.startsWith('data:image/webp')) url = pad.toDataURL('image/jpeg', 0.82);
         if (url.length > 180000) url = pad.toDataURL('image/jpeg', 0.65);
         payload.image = url;
+      } else {
+        const gUrl = (gifUrlIn?.value || '').trim();
+        if (!GIF_URL_RE.test(gUrl)) {
+          errEl.textContent = 'Pick a GIF above or paste a direct https://...gif / .webp URL.';
+          gifUrlIn?.focus();
+          return;
+        }
+        payload.gifUrl = gUrl.slice(0, 500);
+        const cap = (gifCapIn?.value || '').trim().slice(0, 80);
+        if (cap) payload.caption = cap;
       }
 
       submitBtn.disabled = true;
@@ -903,6 +974,10 @@
       try {
         await fb.addMark(payload);
         noteIn.value = ''; noteCount.textContent = '0 / 160'; strokes = [];
+        if (gifUrlIn) gifUrlIn.value = '';
+        if (gifCapIn) gifCapIn.value = '';
+        if (capCount) capCount.textContent = '0 / 80';
+        updateGifPreview('');
         closeDialog();
         grid.firstElementChild?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } catch (err) {
@@ -919,39 +994,33 @@
   })();
 
   /* ============================================================
-     4. KINETIC ENDING LINE (vertical slot-roll word swapper)
-     "> built with sweat, chai and silicon"
+     4. SMOOTH NON-OVERLAPPING ENDING LINE
+     Exits current word cleanly up & out, smoothly morphs width,
+     then glides the next word up from below — zero text collision.
      ============================================================ */
   (function endingLine() {
     const slots = Array.from(document.querySelectorAll('.ending-slot'));
     if (!slots.length) return;
 
-    function buildWordSpan(word, extraClass) {
-      const wrap = document.createElement('span');
-      wrap.className = 'ending-word' + (extraClass ? ' ' + extraClass : '');
-      for (const ch of word) {
-        const s = document.createElement('span');
-        s.className = 'ending-ch' + (extraClass === 'incoming' ? ' pre' : '');
-        s.textContent = ch === ' ' ? '\u00a0' : ch;
-        wrap.appendChild(s);
-      }
-      return wrap;
-    }
-
     const state = slots.map((el) => {
       const words = el.dataset.words.split('|');
       el.textContent = '';
-      el.appendChild(buildWordSpan(words[0]));
-      return { el, words, idx: 0 };
+      const span = document.createElement('span');
+      span.className = 'ending-word in';
+      span.textContent = words[0];
+      el.appendChild(span);
+      return { el, span, words, idx: 0 };
     });
 
     let visible = false, busy = false, lastSlot = -1, timer = 0;
 
-    function measureWord(slotEl, word) {
-      const probe = buildWordSpan(word);
-      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;';
+    function measureWidth(slotEl, text) {
+      const probe = document.createElement('span');
+      probe.className = 'ending-word';
+      probe.style.cssText = 'position:absolute;visibility:hidden;pointer-events:none;left:0;top:0;';
+      probe.textContent = text;
       slotEl.appendChild(probe);
-      const w = probe.getBoundingClientRect().width;
+      const w = Math.ceil(probe.getBoundingClientRect().width);
       probe.remove();
       return w;
     }
@@ -959,6 +1028,7 @@
     function swap() {
       if (busy || !visible) return;
       busy = true;
+
       let si;
       do { si = (Math.random() * state.length) | 0; } while (si === lastSlot && state.length > 1);
       lastSlot = si;
@@ -969,56 +1039,129 @@
       const nextWord = s.words[ni];
 
       if (prefersReduced) {
-        s.el.textContent = '';
-        s.el.appendChild(buildWordSpan(nextWord));
+        s.span.textContent = nextWord;
         busy = false;
         return;
       }
 
-      const oldWrap = s.el.querySelector('.ending-word');
-      const startW = s.el.getBoundingClientRect().width;
-      const targetW = measureWord(s.el, nextWord);
+      const startW = Math.ceil(s.el.getBoundingClientRect().width);
+      const targetW = measureWidth(s.el, nextWord);
 
+      // Phase 1: lock width & glide current word cleanly up and out of the clip window
       s.el.style.width = `${startW}px`;
-      const newWrap = buildWordSpan(nextWord, 'incoming');
-      s.el.appendChild(newWrap);
-
-      // Force layout, then smoothly animate slot width + staggered vertical character roll
       void s.el.offsetWidth;
-      s.el.style.width = `${targetW}px`;
+      s.span.classList.remove('in');
+      s.span.classList.add('out');
 
-      const oldChars = Array.from(oldWrap.children);
-      const newChars = Array.from(newWrap.children);
-      const stagger = 24;
-
-      oldChars.forEach((ch, i) => {
-        setTimeout(() => ch.classList.add('out'), i * stagger);
-      });
-      newChars.forEach((ch, i) => {
-        setTimeout(() => { ch.classList.remove('pre'); ch.classList.add('in'); }, 70 + i * stagger);
-      });
-
-      const totalMs = Math.max(oldChars.length, newChars.length) * stagger + 440;
+      // Smoothly morph slot width slightly after exit begins
       setTimeout(() => {
-        oldWrap.remove();
-        newWrap.classList.remove('incoming');
+        s.el.style.width = `${targetW}px`;
+      }, 90);
+
+      // Phase 2: once outgoing word is completely invisible, swap text below the window and glide in
+      setTimeout(() => {
+        s.span.classList.remove('out');
+        s.span.classList.add('pre');
+        s.span.textContent = nextWord;
+        void s.span.offsetWidth;
+        s.span.classList.remove('pre');
+        s.span.classList.add('in');
+      }, 260);
+
+      // Phase 3: release fixed width so responsive reflow remains fluid
+      setTimeout(() => {
         s.el.style.width = '';
         busy = false;
-      }, totalMs);
+      }, 660);
     }
 
     function loop() {
       clearTimeout(timer);
       if (!visible) return;
       swap();
-      timer = setTimeout(loop, 2200 + Math.random() * 800);
+      timer = setTimeout(loop, 2400 + Math.random() * 800);
     }
 
     const line = slots[0].closest('.ending-line');
     new IntersectionObserver((en) => {
       visible = en[0].isIntersecting;
-      if (visible) timer = setTimeout(loop, 800);
+      if (visible) timer = setTimeout(loop, 900);
       else clearTimeout(timer);
     }, { threshold: 0.15 }).observe(line);
+  })();
+
+  /* ============================================================
+     5. CHAPTER HUB CONTROLLER (eliminates endless vertical scroll)
+     ============================================================ */
+  (function chapterHubs() {
+    const paneMap = new Map();
+    document.querySelectorAll('.hub-pane[data-pane]').forEach((pane) => {
+      paneMap.set(pane.dataset.pane, { hub: pane.dataset.hub, pane });
+    });
+
+    function activateHubPane(paneId, shouldScroll) {
+      const info = paneMap.get(paneId);
+      if (!info) return false;
+      const hubRoot = document.querySelector(`.hub-chapter[data-hub-root="${info.hub}"]`);
+      if (!hubRoot) return false;
+
+      hubRoot.querySelectorAll('.hub-tab').forEach((btn) => {
+        const on = btn.dataset.paneTarget === paneId;
+        btn.classList.toggle('active', on);
+        btn.setAttribute('aria-selected', String(on));
+      });
+
+      hubRoot.querySelectorAll('.hub-pane').forEach((p) => {
+        const on = p.dataset.pane === paneId;
+        p.hidden = !on;
+        p.classList.toggle('active', on);
+        if (on) {
+          p.querySelectorAll('.reveal, .stagger-group').forEach((el) => {
+            el.classList.remove('pending');
+            el.classList.add('visible');
+          });
+          if (paneId === 'education') {
+            p.querySelectorAll('.edu-meter-fill').forEach((bar) => bar.classList.add('animated'));
+          }
+        }
+      });
+
+      // Notify canvases (Waveform Explorer), Experience indicator rail, and scroll-spy nav
+      requestAnimationFrame(() => {
+        window.dispatchEvent(new Event('resize'));
+        window.dispatchEvent(new Event('scroll'));
+      });
+
+      if (shouldScroll) {
+        hubRoot.scrollIntoView({ behavior: prefersReduced ? 'auto' : 'smooth', block: 'start' });
+      }
+      return true;
+    }
+
+    window.activateHubPane = activateHubPane;
+
+    document.querySelectorAll('.hub-tab[data-pane-target]').forEach((btn) => {
+      btn.addEventListener('click', () => activateHubPane(btn.dataset.paneTarget, false));
+    });
+
+    // Intercept anchor clicks pointing to any tabbed pane (#about, #experience, #explorer, #projects, #capstone, etc.)
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const targetId = (a.dataset.jumpPane || a.getAttribute('href').slice(1)).toLowerCase();
+      if (paneMap.has(targetId)) {
+        e.preventDefault();
+        activateHubPane(targetId, true);
+        history.replaceState(null, '', `#${targetId}`);
+      }
+    });
+
+    // Handle initial hash or hashchange targeting a tabbed pane
+    function syncHash() {
+      const raw = (location.hash || '').slice(1).toLowerCase();
+      if (paneMap.has(raw)) activateHubPane(raw, true);
+    }
+    if (location.hash) setTimeout(syncHash, 80);
+    window.addEventListener('hashchange', syncHash);
   })();
 })();

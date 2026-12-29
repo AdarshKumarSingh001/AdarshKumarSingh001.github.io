@@ -3,30 +3,34 @@ rules_version = '2';
 // Assumed Data Model:
 // Collection marks (ID: auto-generated) ->
 //   authorUid: string (required, immutable, == request.auth.uid, size 1..128)
-//   name:      string (required, size 1..32, public non-PII display name)
-//   kind:      string (required, 'note' | 'draw')
-//   text:      string (required iff kind == 'note', size 1..160; absent for 'draw')
-//   image:     string (required iff kind == 'draw', base64 data:image/(webp|png|jpeg), size 32..180000; absent for 'note')
+//   name:      string (required, trimmed size >= 1, size <= 32, public non-PII display name)
+//   kind:      string (required, 'note' | 'draw' | 'gif')
+//   text:      string (required iff kind == 'note', trimmed size >= 1, size <= 160; absent otherwise)
+//   image:     string (required iff kind == 'draw', base64 data:image/(webp|png|jpeg), size 32..180000; absent otherwise)
+//   gifUrl:    string (required iff kind == 'gif', HTTPS .gif/.webp URL, size 12..500; absent otherwise)
+//   caption:   string (optional iff kind == 'gif', size <= 80; absent otherwise)
 //   createdAt: timestamp (required, immutable, == request.time on create)
 //
 // Access Matrix:
 // Collection marks ->
-//   get/list: public (portfolio visitor wall is intentionally public & PII-free)
-//   create:   authenticated user (authorUid == request.auth.uid, createdAt == request.time, valid schema)
-//   update:   none (marks are immutable once pinned)
-//   delete:   author (resource.data.authorUid == request.auth.uid) or verified admin (adarshkumar.ak84@gmail.com)
+//   get:    public (portfolio visitor wall is intentionally public & PII-free)
+//   list:   public with query limit <= 100 (caps read amplification)
+//   create: authenticated non-anonymous user (authorUid == request.auth.uid, createdAt == request.time, valid schema)
+//   update: none (marks are immutable once pinned)
+//   delete: verified admin (adarshkumar.ak84@gmail.com) or author (resource.data.get('authorUid', '') == request.auth.uid)
 // All other paths -> denied by default.
 
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAuthenticated() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
     }
 
     function isAdmin() {
       return isAuthenticated()
-        && request.auth.token.email == 'adarshkumar.ak84@gmail.com'
-        && request.auth.token.email_verified == true;
+        && request.auth.token.get('email_verified', false) == true
+        && request.auth.token.get('email', '') == 'adarshkumar.ak84@gmail.com';
     }
 
     function isValidNoteMark(data) {
@@ -34,7 +38,7 @@ service cloud.firestore {
         && data.keys().hasAll(['authorUid', 'name', 'kind', 'text', 'createdAt'])
         && data.keys().hasOnly(['authorUid', 'name', 'kind', 'text', 'createdAt'])
         && data.text is string
-        && data.text.size() >= 1
+        && data.text.trim().size() >= 1
         && data.text.size() <= 160;
     }
 
@@ -48,26 +52,38 @@ service cloud.firestore {
         && data.image.matches('^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$');
     }
 
+    function isValidGifMark(data) {
+      return data.kind == 'gif'
+        && data.keys().hasAll(['authorUid', 'name', 'kind', 'gifUrl', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'name', 'kind', 'gifUrl', 'caption', 'createdAt'])
+        && data.gifUrl is string
+        && data.gifUrl.size() >= 12
+        && data.gifUrl.size() <= 500
+        && data.gifUrl.matches('^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9._/%-]+([.]gif|[.]webp)([?][a-zA-Z0-9._=&%-]*)?$')
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 80));
+    }
+
     function isValidMark(data) {
       return data.authorUid is string
         && data.authorUid.size() >= 1
         && data.authorUid.size() <= 128
         && data.name is string
-        && data.name.size() >= 1
+        && data.name.trim().size() >= 1
         && data.name.size() <= 32
         && data.createdAt is timestamp
-        && (isValidNoteMark(data) || isValidDrawMark(data));
+        && (isValidNoteMark(data) || isValidDrawMark(data) || isValidGifMark(data));
     }
 
     match /marks/{markId} {
-      allow get, list: if true;
+      allow get: if true;
+      allow list: if request.query.limit != null && request.query.limit <= 100;
       allow create: if isAuthenticated()
         && request.resource.data.authorUid == request.auth.uid
         && request.resource.data.createdAt == request.time
         && isValidMark(request.resource.data);
       allow update: if false;
       allow delete: if isAuthenticated()
-        && (resource.data.authorUid == request.auth.uid || isAdmin());
+        && (isAdmin() || resource.data.get('authorUid', '') == request.auth.uid);
     }
 
     match /{document=**} {

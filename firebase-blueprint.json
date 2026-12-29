@@ -2,7 +2,7 @@
   "entities": {
     "WaferMark": {
       "title": "Wafer Mark",
-      "description": "A public guestbook note or hand-drawn doodle pinned to the portfolio visitor wall.",
+      "description": "A public guestbook note, hand-drawn doodle, or reaction GIF pinned to the portfolio visitor wall.",
       "type": "object",
       "properties": {
         "authorUid": {
@@ -17,8 +17,8 @@
         },
         "kind": {
           "type": "string",
-          "description": "Mark type: either 'note' (text) or 'draw' (base64 image doodle).",
-          "pattern": "^(note|draw)$"
+          "description": "Mark type: 'note' (text), 'draw' (base64 doodle), or 'gif' (HTTPS GIF URL).",
+          "pattern": "^(note|draw|gif)$"
         },
         "text": {
           "type": "string",
@@ -30,6 +30,17 @@
           "description": "Compressed data URL of the hand-drawn doodle (present only when kind is 'draw').",
           "maxLength": 180000,
           "pattern": "^data:image/(webp|png|jpeg);base64,[A-Za-z0-9+/=]+$"
+        },
+        "gifUrl": {
+          "type": "string",
+          "description": "Direct HTTPS GIF or animated WebP URL (present only when kind is 'gif').",
+          "maxLength": 500,
+          "pattern": "^https://[a-zA-Z0-9.-]+/[a-zA-Z0-9._/%-]+([.]gif|[.]webp)([?][a-zA-Z0-9._=&%-]*)?$"
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional short caption for a GIF mark (present only when kind is 'gif').",
+          "maxLength": 80
         },
         "createdAt": {
           "type": "string",
@@ -43,7 +54,7 @@
   "firestore": {
     "/marks/{markId}": {
       "schema": "WaferMark",
-      "description": "Public portfolio visitor wall marks. Publicly readable without login; authenticated Google Sign-In required to pin; immutable once created; deletable only by author or site owner."
+      "description": "Public portfolio visitor wall marks (notes, doodles, and GIFs). Publicly readable without login (paginated <= 100); authenticated Google Sign-In required to pin; immutable once created; deletable only by author or site owner."
     }
   }
 }
