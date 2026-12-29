@@ -315,7 +315,9 @@ function renderWave(canvas, signals, opts = {}) {
 
   const colors = getWavePalette(opts.phase);
   if (opts.lineColor) colors.line = opts.lineColor;
+  if (opts.lineGlow) colors.lineGlow = opts.lineGlow;
   if (opts.busColor) colors.busStroke = opts.busColor;
+  if (opts.busFill) colors.busFill = opts.busFill;
 
   // Vertical cycle gridlines
   ctx.strokeStyle = colors.gridVert;
@@ -583,7 +585,9 @@ const KEYWORDS = [
   'endinterface','modport','typedef','struct','packed','enum','rand','constraint',
   'property','endproperty','assert','cover','disable','iff','import','export','new',
   'super','this','forever','repeat','for','while','return','static','protected','local',
-  'bind','covergroup','endgroup','coverpoint','cross','bins','inside','dist','real'
+  'bind','covergroup','endgroup','coverpoint','cross','bins','inside','dist','real',
+  'initial','integer','bit','int','void','string','package','endpackage','genvar',
+  'generate','endgenerate'
 ];
 const TYPES = [
   'uvm_component','uvm_object','uvm_driver','uvm_monitor','uvm_scoreboard',
@@ -599,7 +603,7 @@ function highlight(code) {
   escaped = escaped.replace(/(\/\/.*$)/gm, '§CMT§$1§/CMT§');
   escaped = escaped.replace(/("(?:[^"\\]|\\.)*")/g, '§STR§$1§/STR§');
   escaped = escaped.replace(/\b(\d+'[bhdBHD][0-9a-fA-Fxz_]+|\d+\.\d+|\d+)\b/g, '§NUM§$1§/NUM§');
-  escaped = escaped.replace(/(`uvm_\w+)/g, '§FN§$1§/FN§');
+  escaped = escaped.replace(/(`uvm_\w+|\$[a-zA-Z_]\w*)/g, '§FN§$1§/FN§');
   escaped = escaped.replace(/\b([a-zA-Z_]\w*)(?=\()/g, (m, p1) =>
     KEYWORDS.includes(p1) ? m : `§FN§${p1}§/FN§`);
   TYPES.forEach((t) => {
@@ -619,10 +623,13 @@ function highlight(code) {
 }
 
 /* ============================================================
-   8. SIGNATURE WAVEFORM EXPLORER (Sweep + Cursor Scrub + Copy)
+   8. SIGNATURE WAVEFORM EXPLORER (Dual RTL + Verification TB)
    ============================================================ */
 const tabsEl = document.getElementById('explorer-tabs');
 const waveCanvas = document.getElementById('wave-canvas');
+const waveStageEl = document.querySelector('.wave-stage');
+const elWaveModeLabel = document.getElementById('wave-mode-label');
+const elSimOutput = document.getElementById('exp-sim-output');
 const elTitle = document.getElementById('exp-title');
 const elTier = document.getElementById('exp-tier');
 const elBlurb = document.getElementById('exp-blurb');
@@ -631,22 +638,55 @@ const elConcepts = document.getElementById('exp-concepts');
 const elCode = document.getElementById('exp-code');
 const elFilename = document.getElementById('exp-filename');
 const elCursorBar = document.getElementById('wave-cursor-bar');
+const elDlRtl = document.getElementById('dl-rtl-btn');
+const elDlTb = document.getElementById('dl-tb-btn');
+const elSimCmd = document.getElementById('exp-sim-cmd');
 const retriggerBtn = document.getElementById('exp-retrigger');
 const copyCodeBtn = document.getElementById('copy-code-btn');
+const copyCmdBtn = document.getElementById('copy-cmd-btn');
+const viewModeBtns = Array.from(document.querySelectorAll('.view-mode-btn'));
+
+const TB_DEFAULT_IDS = new Set(['sva-checker', 'sv-uart-cov', 'uvm-alu', 'uvm-fifo', 'uvm-uart']);
 
 let activeProject = PROJECTS[0];
+let activeViewMode = 'rtl';
 let explorerHoverIdx = null;
 let explorerLayout = { labelW: 94, cellW: 24, maxLen: 10 };
 let sweepRaf = null;
 let sweepProgress = 1;
 
+function getActiveSignals(project = activeProject) {
+  if (!project) return [];
+  if (activeViewMode === 'tb' && Array.isArray(project.tbSignals) && project.tbSignals.length) {
+    return project.tbSignals;
+  }
+  return project.signals || [];
+}
+
+function getActiveCode(project = activeProject) {
+  if (!project) return '';
+  return activeViewMode === 'tb'
+    ? (project.tbCode || project.rtlCode || '')
+    : (project.rtlCode || project.tbCode || '');
+}
+
+function getActiveFile(project = activeProject) {
+  if (!project) return '';
+  return activeViewMode === 'tb'
+    ? (project.tbFile || project.rtlFile || project.file || '')
+    : (project.rtlFile || project.file || '');
+}
+
 function updateExplorerCursorReadout() {
   if (!elCursorBar || !activeProject) return;
+  const sigs = getActiveSignals();
   if (explorerHoverIdx === null || explorerHoverIdx < 0 || explorerHoverIdx >= explorerLayout.maxLen) {
-    elCursorBar.innerHTML = '<span class="cursor-prompt">Move pointer across timing diagram to inspect cycle values</span>';
+    elCursorBar.innerHTML = activeViewMode === 'tb'
+      ? '<span class="cursor-prompt">Move pointer across verification trace to inspect scoreboard &amp; check values</span>'
+      : '<span class="cursor-prompt">Move pointer across timing diagram to inspect cycle values</span>';
     return;
   }
-  const parsed = parseWaveCycles(activeProject.signals);
+  const parsed = parseWaveCycles(sigs);
   const pills = parsed.map((sig) => {
     const v = sig.values[explorerHoverIdx] ?? '—';
     return `<span class="cursor-pill"><strong>${sig.name}</strong>${v}</span>`;
@@ -656,9 +696,16 @@ function updateExplorerCursorReadout() {
 
 function redrawExplorerWave() {
   if (!waveCanvas || !activeProject) return;
-  const layout = renderWave(waveCanvas, activeProject.signals, {
+  const dark = getTheme() === 'dark';
+  const sigs = getActiveSignals();
+  const isTb = activeViewMode === 'tb';
+  const layout = renderWave(waveCanvas, sigs, {
     labelW: 94,
     phase: activeProject.phase,
+    lineColor: isTb ? (dark ? '#4ade9c' : '#0f8b63') : undefined,
+    lineGlow: isTb ? (dark ? 'rgba(74, 222, 156, 0.22)' : 'rgba(15, 139, 99, 0.16)') : undefined,
+    busColor: isTb ? (dark ? '#3ad5cc' : '#0c8588') : undefined,
+    busFill: isTb ? (dark ? 'rgba(58, 213, 204, 0.16)' : 'rgba(12, 133, 136, 0.11)') : undefined,
     progress: sweepProgress,
     hoverIdx: explorerHoverIdx
   });
@@ -684,29 +731,70 @@ function triggerWaveSweep() {
   sweepRaf = requestAnimationFrame(step);
 }
 
-function renderExplorer(project, animate = true) {
+function renderExplorer(project, animate = true, viewMode = null) {
+  const switchedProject = !activeProject || activeProject.id !== project.id;
   activeProject = project;
+  if (viewMode === 'rtl' || viewMode === 'tb') {
+    activeViewMode = viewMode;
+  } else if (switchedProject) {
+    activeViewMode = TB_DEFAULT_IDS.has(project.id) ? 'tb' : 'rtl';
+  }
   explorerHoverIdx = null;
+
   const meta = PHASE_META[project.phase];
   const ext = project.phase === 'verilog' ? '.v' : '.sv';
+  const activeFile = getActiveFile(project);
+  const isTb = activeViewMode === 'tb';
 
-  elFilename.textContent = project.file ? project.file.split('/').pop() : project.id.replace(/-/g, '_') + ext;
+  viewModeBtns.forEach((btn) => {
+    const isAct = btn.dataset.view === activeViewMode;
+    btn.classList.toggle('active', isAct);
+    btn.setAttribute('aria-selected', String(isAct));
+  });
+
+  if (waveStageEl) waveStageEl.classList.toggle('tb-mode', isTb);
+  if (elWaveModeLabel) {
+    elWaveModeLabel.textContent = isTb
+      ? 'Verification TB & Scoreboard Trace'
+      : 'RTL Hardware Timing Diagram';
+  }
+  if (elSimOutput) {
+    elSimOutput.textContent = project.simOutput || '';
+  }
+
+  elFilename.textContent = activeFile ? activeFile.split('/').pop() : project.id.replace(/-/g, '_') + ext;
   elTitle.textContent = project.title;
   elTier.textContent = `${meta.label} · ${project.tier}`;
   elTier.style.color = meta.color;
   elBlurb.textContent = project.blurb;
   elDecision.textContent = project.decision;
   elConcepts.innerHTML = project.concepts.map((c) => `<span>${c}</span>`).join('');
-  elCode.innerHTML = highlight(project.code);
+  elCode.innerHTML = highlight(getActiveCode(project));
 
   const sourceLink = document.getElementById('exp-source-link');
   if (sourceLink) {
-    if (project.file) {
-      sourceLink.href = project.file;
+    if (activeFile) {
+      sourceLink.href = activeFile;
       sourceLink.style.display = '';
     } else {
       sourceLink.style.display = 'none';
     }
+  }
+
+  if (elDlRtl && project.rtlFile) {
+    const rtlName = project.rtlFile.split('/').pop();
+    elDlRtl.href = project.rtlFile;
+    elDlRtl.setAttribute('download', rtlName);
+    elDlRtl.textContent = `↓ RTL (${rtlName})`;
+  }
+  if (elDlTb && project.tbFile) {
+    const tbName = project.tbFile.split('/').pop();
+    elDlTb.href = project.tbFile;
+    elDlTb.setAttribute('download', tbName);
+    elDlTb.textContent = `↓ Verify TB (${tbName})`;
+  }
+  if (elSimCmd && project.simCmd) {
+    elSimCmd.textContent = project.simCmd;
   }
 
   tabsEl.querySelectorAll('.explorer-tab').forEach((t) => {
@@ -740,6 +828,13 @@ function buildTabs() {
   });
 }
 
+viewModeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    if (!activeProject || btn.dataset.view === activeViewMode) return;
+    renderExplorer(activeProject, true, btn.dataset.view);
+  });
+});
+
 if (waveCanvas) {
   waveCanvas.addEventListener('pointermove', (e) => {
     const rect = waveCanvas.getBoundingClientRect();
@@ -764,7 +859,7 @@ retriggerBtn?.addEventListener('click', () => triggerWaveSweep());
 copyCodeBtn?.addEventListener('click', async () => {
   if (!activeProject) return;
   try {
-    await navigator.clipboard.writeText(activeProject.code);
+    await navigator.clipboard.writeText(getActiveCode(activeProject));
     copyCodeBtn.textContent = 'Copied';
     setTimeout(() => { copyCodeBtn.textContent = 'Copy'; }, 1400);
   } catch (_) {
@@ -773,8 +868,20 @@ copyCodeBtn?.addEventListener('click', async () => {
   }
 });
 
+copyCmdBtn?.addEventListener('click', async () => {
+  if (!activeProject || !activeProject.simCmd) return;
+  try {
+    await navigator.clipboard.writeText(activeProject.simCmd);
+    copyCmdBtn.textContent = 'Copied!';
+    setTimeout(() => { copyCmdBtn.textContent = 'Copy cmd'; }, 1400);
+  } catch (_) {
+    copyCmdBtn.textContent = 'Copy manually';
+    setTimeout(() => { copyCmdBtn.textContent = 'Copy cmd'; }, 1400);
+  }
+});
+
 buildTabs();
-renderExplorer(PROJECTS[0], false);
+renderExplorer(PROJECTS[0], false, 'rtl');
 window.addEventListener('resize', () => redrawExplorerWave());
 onThemeChange(() => redrawExplorerWave());
 
@@ -868,7 +975,7 @@ function renderProjects(filterPhase = 'all') {
           <span>99.0%</span>
         </div>
       ` : ''}
-      <span class="view-link">Open in Waveform Explorer →</span>
+      <span class="view-link">Inspect RTL &amp; TB waveforms →</span>
     </article>`;
   }).join('');
 

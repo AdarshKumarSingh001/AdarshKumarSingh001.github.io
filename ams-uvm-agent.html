@@ -359,7 +359,7 @@
   .section-num { font-family: var(--mono); font-size: 11.5px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.12em; text-transform: uppercase; }
   h2 { font-family: var(--display); font-size: clamp(1.65rem, 3vw, 2.3rem); margin: 8px 0 0; font-weight: 700; letter-spacing: -0.028em; }
   .section-sub { color: var(--text-secondary); max-width: 64ch; margin-top: 10px; font-size: 15.5px; }
-  code { font-family: var(--mono); font-size: 0.88em; padding: 1px 6px; border-radius: 6px; background: var(--well-bg); border: 1px solid var(--well-border); color: var(--text); }
+  code { font-family: var(--mono); font-size: 0.88em; padding: 1px 6px; border-radius: 6px; background: var(--well-bg); border: 1px solid var(--well-border); color: var(--text); white-space: nowrap; }
 
   /* ARCHITECTURE PIPELINE & CARDS */
   .loop-flow {
@@ -426,9 +426,110 @@
   .footer-row a { color: var(--text); font-weight: 600; text-decoration: none; }
   .footer-row a:hover { color: var(--signal); }
 
+  /* DOWNLOAD & SIMULATE LOCALLY DOCK */
+  .sim-local-card {
+    margin-top: 18px;
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .sim-local-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .sim-local-info { min-width: 0; }
+  .sim-local-eyebrow {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--pass);
+    margin-bottom: 3px;
+  }
+  .sim-local-info p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+  .sim-local-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .sim-file-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 15px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    background: var(--pill-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: inset 0 1px 0.5px var(--glass-highlight);
+    transition: transform 0.22s var(--spring), border-color 0.18s ease;
+  }
+  .sim-file-btn:hover { transform: translateY(-1px); border-color: var(--cobalt); }
+  .sim-file-btn.tb-btn {
+    color: var(--pass);
+    border-color: rgba(15, 139, 99, 0.34);
+  }
+  [data-theme="dark"] .sim-file-btn.tb-btn {
+    border-color: rgba(74, 222, 156, 0.34);
+  }
+  .sim-cmd-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--code-bg);
+    border: 1px solid var(--code-border);
+    min-width: 0;
+  }
+  .sim-cmd-bar code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--code-text);
+    scrollbar-width: none;
+  }
+  .sim-cmd-bar code::-webkit-scrollbar { display: none; }
+  .sim-copy-btn {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.09);
+    color: #eef5fc;
+    cursor: pointer;
+    transition: background 0.18s ease;
+  }
+  .sim-copy-btn:hover { background: rgba(255, 255, 255, 0.18); }
+
   @media (max-width: 560px) {
     .wrap { padding: 0 18px; }
     .workbench { padding: 18px 16px; }
+    .sim-local-card { padding: 16px; }
+    .sim-file-btn { width: 100%; justify-content: center; }
     .hero { padding: 44px 0 24px; }
     section.content-sec { padding: 44px 0; }
   }
@@ -600,6 +701,23 @@
               <div id="agent-log-body"></div>
             </div>
           </div>
+        </div>
+      </div>
+
+      <div class="sim-local-card glass glass-elevated">
+        <div class="sim-local-top">
+          <div class="sim-local-info">
+            <div class="sim-local-eyebrow">Download &amp; Simulate Locally · Verilator 5.038 + GTKWave</div>
+            <p>Self-contained SV-RNM LDO and mixed-signal testbench with 4 assertions, 27-bin PVT sweep, VCD tracing, and <code>+FAULT_TRIM2</code> stuck-at-0 fault injection.</p>
+          </div>
+          <div class="sim-local-btns">
+            <a class="sim-file-btn" href="sim/ldo_rnm.sv" download="ldo_rnm.sv">&darr; Download SV-RNM LDO</a>
+            <a class="sim-file-btn tb-btn" href="sim/ldo_rnm_tb.sv" download="ldo_rnm_tb.sv">&darr; Download Mixed-Signal TB</a>
+          </div>
+        </div>
+        <div class="sim-cmd-bar">
+          <code id="sim-local-cmd">verilator --binary -Wall --trace ldo_rnm.sv ldo_rnm_tb.sv &amp;&amp; ./obj_dir/Vldo_rnm +FAULT_TRIM2</code>
+          <button type="button" class="sim-copy-btn" id="copy-sim-cmd">Copy cmd</button>
         </div>
       </div>
     </section>
@@ -1203,6 +1321,17 @@
     });
     amsCanvas.addEventListener('pointerleave', () => { hoverIdx = null; drawAmsWaveform(); });
   }
+
+  const copySimBtn = document.getElementById('copy-sim-cmd');
+  const simCmdEl = document.getElementById('sim-local-cmd');
+  copySimBtn?.addEventListener('click', async () => {
+    if (!simCmdEl) return;
+    try {
+      await navigator.clipboard.writeText(simCmdEl.textContent.trim());
+      copySimBtn.textContent = 'Copied!';
+      setTimeout(() => { copySimBtn.textContent = 'Copy cmd'; }, 1400);
+    } catch (_) {}
+  });
 
   window.addEventListener('resize', drawAmsWaveform);
   themeListeners.push(drawAmsWaveform);
